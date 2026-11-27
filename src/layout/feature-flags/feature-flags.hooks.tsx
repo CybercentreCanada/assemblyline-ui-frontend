@@ -1,5 +1,5 @@
-import type { FeatureFlag, FeatureFlagType } from 'layout/feature-flag/feature-flag.models';
-import { useAppFeatureFlagStore, useAppSetFeatureFlagStore } from 'layout/feature-flag/feature-flag.providers';
+import type { FeatureFlag, FeatureFlagType } from 'layout/feature-flags/feature-flags.models';
+import { useAppFeatureFlagStore, useAppSetFeatureFlagStore } from 'layout/feature-flags/feature-flags.providers';
 import { useCallback } from 'react';
 
 /**

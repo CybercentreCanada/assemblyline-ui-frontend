@@ -1,5 +1,5 @@
-import type { FeatureFlagType } from 'layout/feature-flag';
-import { useIsFeatureEnabled } from 'layout/feature-flag/feature-flag.hooks';
+import { useIsFeatureEnabled } from 'layout/feature-flags/feature-flags.hooks';
+import type { FeatureFlagType } from 'layout/feature-flags/feature-flags.models';
 import type { PropsWithChildren } from 'react';
 import { memo } from 'react';
 

@@ -1,7 +1,7 @@
 import { useTheme } from '@mui/material';
-import { ALL_FEATURE_FLAG_DEFINITIONS } from 'app/layout.feature-flag';
+import { ALL_FEATURE_FLAG_DEFINITIONS } from 'app/layout.feature-flags';
 import useALContext from 'core/config/useALContext';
-import { ManageFeatureFlags } from 'layout/feature-flag/components/ManageFeatureFlags';
+import { ManageFeatureFlags } from 'layout/feature-flags/components/ManageFeatureFlags';
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useForm } from 'routes/settings/settings.form';

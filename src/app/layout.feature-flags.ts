@@ -1,4 +1,4 @@
-import type { FeatureFlagStore } from 'layout/feature-flag';
+import type { FeatureFlagStore } from 'layout/feature-flags';
 
 export const FEATURE_FLAGS_STORAGE_KEY = 'assemblyline.featureFlags';
 

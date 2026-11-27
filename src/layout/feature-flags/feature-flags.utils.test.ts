@@ -1,6 +1,21 @@
-import type { FeatureFlagStore } from 'layout/feature-flag/feature-flag.models';
-import { loadFeatureFlags, saveFeatureFlags } from 'layout/feature-flag/feature-flag.persistence';
+import type { FeatureFlagStore } from 'layout/feature-flags/feature-flags.models';
+import { isUserFeatureFlagAdmin, loadFeatureFlags, saveFeatureFlags } from 'layout/feature-flags/feature-flags.utils';
+import type { CustomUser } from 'models/api/user';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+
+describe('isUserFeatureFlagAdmin', () => {
+  it('allows an administrator', () => {
+    expect(isUserFeatureFlagAdmin({ is_admin: true } as CustomUser)).toBe(true);
+  });
+
+  it('rejects a non-administrator', () => {
+    expect(isUserFeatureFlagAdmin({ is_admin: false } as CustomUser)).toBe(false);
+  });
+
+  it.each([null, undefined, {}])('rejects a user without administrator information: %s', user => {
+    expect(isUserFeatureFlagAdmin(user as CustomUser)).toBe(false);
+  });
+});
 
 afterEach(() => {
   vi.restoreAllMocks();

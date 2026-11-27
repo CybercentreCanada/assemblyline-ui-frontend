@@ -2,14 +2,14 @@ import { Delete } from '@mui/icons-material';
 import { Button, FormControlLabel, Switch, Typography, useTheme, type Theme } from '@mui/material';
 import useALContext from 'core/config/useALContext';
 import PageFullSize from 'core/template/branding/AppPageCenter';
-import { useIsFeatureEnabled, useUpdateFeatureFlag } from 'layout/feature-flag/feature-flag.hooks';
-import { EMPTY_FEATURE_FLAG_STATE, type FeatureFlagStore } from 'layout/feature-flag/feature-flag.models';
+import { FeatureFlagged } from 'layout/feature-flags/feature-flags.components';
+import { useIsFeatureEnabled, useUpdateFeatureFlag } from 'layout/feature-flags/feature-flags.hooks';
+import { EMPTY_FEATURE_FLAG_STATE, type FeatureFlagStore } from 'layout/feature-flags/feature-flags.models';
 import {
   AppFeatureFlagProvider,
   AppFeatureFlagStoreProvider,
   useAppSetFeatureFlagStore
-} from 'layout/feature-flag/feature-flag.providers';
-import { FeatureFlagged } from 'layout/feature-flag/feature-flagged.component';
+} from 'layout/feature-flags/feature-flags.providers';
 import type { ChangeEvent, CSSProperties } from 'react';
 import { memo, useCallback, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -21,7 +21,7 @@ const DEMO_FLAG = 'demo.flag';
 const DEMO_STATE: FeatureFlagStore = { flags: [{ flag: DEMO_FLAG, enabled: false }] };
 const DELETE_ICON = <Delete />;
 
-const DECLARE_EXAMPLE = `// app/core.feature-flag.ts
+const DECLARE_EXAMPLE = `// app/layout.feature-flags.ts
 export const PREVIEW_FLAG: FeatureFlagType = 'preview';
 export const PREVIEW_FLAG_DEF: FeatureFlagDefinition = {
   flag: PREVIEW_FLAG,
@@ -29,21 +29,21 @@ export const PREVIEW_FLAG_DEF: FeatureFlagDefinition = {
   state: 'alpha'
 };`;
 
-const REGISTER_EXAMPLE = `// app/core.feature-flag.ts
+const REGISTER_EXAMPLE = `// app/layout.feature-flags.ts
 export const DEFAULT_FEATURE_FLAG_STATE: FeatureFlagStore = {
   flags: [{ flag: PREVIEW_FLAG, enabled: false }]
 };`;
 
-const HOOK_EXAMPLE = `import { PREVIEW_FLAG } from 'app/core.feature-flag';
-import { useIsFeatureEnabled } from 'core/feature-flag';
+const HOOK_EXAMPLE = `import { PREVIEW_FLAG } from 'app/layout.feature-flags';
+import { useIsFeatureEnabled } from 'layout/feature-flags';
 
 const Preview = () => {
   const enabled = useIsFeatureEnabled(PREVIEW_FLAG);
   return <Typography color={enabled ? 'success' : 'error'}> Foo </Typography>;
 };`;
 
-const COMPONENT_EXAMPLE = `import { PREVIEW_FLAG } from 'app/core.feature-flag';
-import { FeatureFlagged } from 'core/feature-flag';
+const COMPONENT_EXAMPLE = `import { PREVIEW_FLAG } from 'app/layout.feature-flags';
+import { FeatureFlagged } from 'layout/feature-flags';
 
 <FeatureFlagged flag={PREVIEW_FLAG}>
   <PreviewContent />

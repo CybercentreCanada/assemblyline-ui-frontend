@@ -3,9 +3,9 @@ import {
   useIsFeatureEnabled,
   useToggleFeatureFlag,
   useUpdateFeatureFlag
-} from 'layout/feature-flag/feature-flag.hooks';
-import type { FeatureFlagStore } from 'layout/feature-flag/feature-flag.models';
-import { AppFeatureFlagStoreProvider, useAppFeatureFlagStore } from 'layout/feature-flag/feature-flag.providers';
+} from 'layout/feature-flags/feature-flags.hooks';
+import type { FeatureFlagStore } from 'layout/feature-flags/feature-flags.models';
+import { AppFeatureFlagStoreProvider, useAppFeatureFlagStore } from 'layout/feature-flags/feature-flags.providers';
 import type { PropsWithChildren } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 

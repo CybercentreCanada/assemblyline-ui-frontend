@@ -1,9 +1,8 @@
 import useALContext from 'core/config/useALContext';
 import { createAppStore } from 'features/store';
-import { isUserFeatureFlagAdmin } from 'layout/feature-flag/feature-flag.guard';
-import type { FeatureFlagStore } from 'layout/feature-flag/feature-flag.models';
-import { EMPTY_FEATURE_FLAG_STATE } from 'layout/feature-flag/feature-flag.models';
-import { loadFeatureFlags, saveFeatureFlags } from 'layout/feature-flag/feature-flag.persistence';
+import type { FeatureFlagStore } from 'layout/feature-flags/feature-flags.models';
+import { EMPTY_FEATURE_FLAG_STATE } from 'layout/feature-flags/feature-flags.models';
+import { isUserFeatureFlagAdmin, loadFeatureFlags, saveFeatureFlags } from 'layout/feature-flags/feature-flags.utils';
 import type { PropsWithChildren } from 'react';
 import { memo, useEffect } from 'react';
 

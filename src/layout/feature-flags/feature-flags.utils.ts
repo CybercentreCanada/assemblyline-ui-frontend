@@ -1,5 +1,15 @@
-import type { FeatureFlagStore } from 'layout/feature-flag/feature-flag.models';
+import type { FeatureFlagStore } from 'layout/feature-flags/feature-flags.models';
 import { z } from 'zod';
+
+/**
+ * Checks if the user is a feature flag admin.
+ *
+ * @param user CustomUser
+ * @returns boolean
+ */
+export const isUserFeatureFlagAdmin = (user: CustomUser) => {
+  return user?.is_admin ?? false;
+};
 
 /*
  * Utility functions for loading and saving feature flags to localStorage.
