@@ -1,4 +1,3 @@
-export { ManageFeatureFlags, type ManageFeatureFlagProps } from './components/ManageFeatureFlags';
 export { AppFeatureFlagEnabled } from './feature-flags.components';
 export { createAppFeatureFlags } from './feature-flags.factories';
 export {

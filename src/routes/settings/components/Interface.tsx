@@ -1,9 +1,9 @@
 import { useTheme } from '@mui/material';
 import { ALL_FEATURE_FLAG_DEFINITIONS } from 'app/layout.feature-flags';
 import useALContext from 'core/config/useALContext';
-import { ManageFeatureFlags } from 'layout/feature-flags/components/ManageFeatureFlags';
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ManageFeatureFlags } from 'routes/settings/components/ManageFeatureFlags';
 import { useForm } from 'routes/settings/settings.form';
 import { getProfileNames } from 'routes/settings/settings.utils';
 import { BooleanListInput } from 'ui/list-inputs/BooleanListInput';
