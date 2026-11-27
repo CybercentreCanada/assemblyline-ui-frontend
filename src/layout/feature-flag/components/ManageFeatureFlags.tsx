@@ -1,6 +1,11 @@
 import { Typography, useTheme } from '@mui/material';
-import { useFeatureFlags, useUpdateFeatureFlag, type FeatureFlag, type FeatureFlagDefinition } from 'core/feature-flag';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
+import {
+  useFeatureFlags,
+  useUpdateFeatureFlag,
+  type FeatureFlag,
+  type FeatureFlagDefinition
+} from 'layout/feature-flag';
 import { memo, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BooleanListInput } from 'ui/list-inputs/BooleanListInput';

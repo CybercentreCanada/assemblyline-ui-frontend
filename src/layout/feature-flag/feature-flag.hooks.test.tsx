@@ -1,7 +1,11 @@
 import { act, cleanup, renderHook } from '@testing-library/react';
-import { useIsFeatureEnabled, useToggleFeatureFlag, useUpdateFeatureFlag } from 'core/feature-flag/feature-flag.hooks';
-import type { FeatureFlagStore } from 'core/feature-flag/feature-flag.models';
-import { AppFeatureFlagStoreProvider, useAppFeatureFlagStore } from 'core/feature-flag/feature-flag.providers';
+import {
+  useIsFeatureEnabled,
+  useToggleFeatureFlag,
+  useUpdateFeatureFlag
+} from 'layout/feature-flag/feature-flag.hooks';
+import type { FeatureFlagStore } from 'layout/feature-flag/feature-flag.models';
+import { AppFeatureFlagStoreProvider, useAppFeatureFlagStore } from 'layout/feature-flag/feature-flag.providers';
 import type { PropsWithChildren } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 

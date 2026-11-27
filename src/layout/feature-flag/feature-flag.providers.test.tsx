@@ -1,11 +1,11 @@
 import { act, cleanup, renderHook } from '@testing-library/react';
 import useALContext from 'core/config/useALContext';
-import type { FeatureFlagStore } from 'core/feature-flag/feature-flag.models';
+import type { FeatureFlagStore } from 'layout/feature-flag/feature-flag.models';
 import {
   AppFeatureFlagProvider,
   AppFeatureFlagStoreProvider,
   useAppFeatureFlagStoreApi
-} from 'core/feature-flag/feature-flag.providers';
+} from 'layout/feature-flag/feature-flag.providers';
 import type { PropsWithChildren } from 'react';
 import { StrictMode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';

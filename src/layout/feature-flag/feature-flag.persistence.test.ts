@@ -1,5 +1,5 @@
-import type { FeatureFlagStore } from 'core/feature-flag/feature-flag.models';
-import { loadFeatureFlags, saveFeatureFlags } from 'core/feature-flag/feature-flag.persistence';
+import type { FeatureFlagStore } from 'layout/feature-flag/feature-flag.models';
+import { loadFeatureFlags, saveFeatureFlags } from 'layout/feature-flag/feature-flag.persistence';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 afterEach(() => {

@@ -1,4 +1,4 @@
-import type { FeatureFlagStore } from 'core/feature-flag/feature-flag.models';
+import type { FeatureFlagStore } from 'layout/feature-flag/feature-flag.models';
 import { z } from 'zod';
 
 /*
