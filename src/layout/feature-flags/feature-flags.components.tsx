@@ -4,9 +4,9 @@ import type { PropsWithChildren } from 'react';
 import { memo } from 'react';
 
 /** Props of the AppFeatureFlagEnabled component. */
-export type AppFeatureFlagEnabledProps = PropsWithChildren<{
+export type AppFeatureFlagEnabledProps<F extends AppFeatureFlagType = AppFeatureFlagType> = PropsWithChildren<{
   /** Feature flag controlling whether children are rendered. */
-  flag: AppFeatureFlagType;
+  flag: F;
 }>;
 
 /**

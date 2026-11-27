@@ -23,30 +23,26 @@ const DEMO_STATE: AppFeatureFlagStore = { flags: [{ flag: DEMO_FLAG, enabled: fa
 const DELETE_ICON = <Delete />;
 
 const DECLARE_EXAMPLE = `// app/layout.feature-flags.ts
-export const PREVIEW_FLAG: AppFeatureFlagType = 'preview';
-export const PREVIEW_FLAG_DEF: AppFeatureFlagDefinition = {
-  flag: PREVIEW_FLAG,
-  descriptionKey: 'featureFlags.preview',
-  state: 'alpha'
-};`;
+export const ALL_FEATURE_FLAG_DEFINITIONS = [
+  { flag: 'preview', descriptionKey: 'featureFlags.preview', state: 'alpha' }
+] as const satisfies readonly AppFeatureFlagDefinition[];`;
 
 const REGISTER_EXAMPLE = `// app/layout.feature-flags.ts
 export const DEFAULT_FEATURE_FLAG_STATE: AppFeatureFlagStore = {
-  flags: [{ flag: PREVIEW_FLAG, enabled: false }]
+  flags: [{ flag: 'preview', enabled: false }]
 };`;
 
-const HOOK_EXAMPLE = `import { PREVIEW_FLAG } from 'app/layout.feature-flags';
-import { useIsAppFeatureFlagEnabled } from 'layout/feature-flags';
+const HOOK_EXAMPLE = `import { useIsAppFeatureFlagEnabled } from 'app/layout.feature-flags';
 
 const Preview = () => {
-  const enabled = useIsAppFeatureFlagEnabled(PREVIEW_FLAG);
+  // 'preview' is autocompleted from ALL_FEATURE_FLAG_DEFINITIONS
+  const enabled = useIsAppFeatureFlagEnabled('preview');
   return <Typography color={enabled ? 'success' : 'error'}> Foo </Typography>;
 };`;
 
-const COMPONENT_EXAMPLE = `import { PREVIEW_FLAG } from 'app/layout.feature-flags';
-import { AppFeatureFlagEnabled } from 'layout/feature-flags';
+const COMPONENT_EXAMPLE = `import { AppFeatureFlagEnabled } from 'app/layout.feature-flags';
 
-<AppFeatureFlagEnabled flag={PREVIEW_FLAG}>
+<AppFeatureFlagEnabled flag="preview">
   <PreviewContent />
 </AppFeatureFlagEnabled>`;
 

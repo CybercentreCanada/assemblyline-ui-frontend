@@ -14,7 +14,7 @@ type AppFeatureFlagDefinitionState = AppFeatureFlagDefinition & AppFeatureFlag;
 /** Props of the ManageFeatureFlags component. */
 export type ManageFeatureFlagProps = {
   /** Feature flag definitions that can be toggled. */
-  definitions: AppFeatureFlagDefinition[];
+  definitions: readonly AppFeatureFlagDefinition[];
 };
 
 /**

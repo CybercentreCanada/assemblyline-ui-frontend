@@ -5,6 +5,10 @@ are being developed and tested.
 
 - Use `useIsAppFeatureFlagEnabled` for conditional behaviour or `AppFeatureFlagEnabled` to
   conditionally render a component subtree.
+- Flag names are type-checked: add a definition to `ALL_FEATURE_FLAG_DEFINITIONS` in
+  `app/layout.feature-flags.ts` and import the hooks and `AppFeatureFlagEnabled` from there (they are
+  created by `createAppFeatureFlags`). They autocomplete and only accept the defined names. The same
+  exports from `layout/feature-flags` accept any `string`.
 - Unknown or missing flags are resolved as disabled.
 - Store providers support scoped flag state, with administrator-only loading
   and saving of application flags in localStorage.
