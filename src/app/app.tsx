@@ -25,8 +25,8 @@ import LoadingScreen from 'layout/auth/loading/loading';
 import LockedPage from 'layout/auth/locked/locked.route';
 import LoginScreen from 'layout/auth/log-in/login';
 import Tos from 'layout/auth/terms-of-service/terms-of-service.route';
-import { EMPTY_FEATURE_FLAG_STATE } from 'layout/feature-flags';
-import { AppFeatureFlagProvider, AppFeatureFlagStoreProvider } from 'layout/feature-flags/feature-flags.providers';
+import { APP_FEATURE_FLAGS_EMPTY_STATE } from 'layout/feature-flags';
+import { AppFeatureFlagsProvider, AppFeatureFlagsStoreProvider } from 'layout/feature-flags/feature-flags.providers';
 import QuotaProvider from 'layout/quota/quota.providers';
 import SafeResultsProvider from 'layout/safe-results/safe-results.providers';
 import type { CustomUser } from 'models/api/user';
@@ -128,12 +128,12 @@ export const MyApp: React.FC = () => {
                 user={myUser}
                 // search={mySearch}
               >
-                <AppFeatureFlagProvider
+                <AppFeatureFlagsProvider
                   storageKey={FEATURE_FLAGS_STORAGE_KEY}
                   defaultState={DEFAULT_FEATURE_FLAG_STATE}
                 >
                   <MyAppMain />
-                </AppFeatureFlagProvider>
+                </AppFeatureFlagsProvider>
               </AppProvider>
             </QuotaProvider>
           </SafeResultsProvider>
@@ -151,7 +151,7 @@ const AppStores = memo(({ children }: PropsWithChildren) => (
   <AppConfigStoreProvider data={DEFAULT_APP_CONFIG_STORE}>
     <AppInterfaceStoreProvider data={DEFAULT_APP_INTERFACE_STORE}>
       <AppPreferenceStoreProvider data={DEFAULT_APP_PREFERENCE_STORE}>
-        <AppFeatureFlagStoreProvider data={EMPTY_FEATURE_FLAG_STATE}>{children}</AppFeatureFlagStoreProvider>
+        <AppFeatureFlagsStoreProvider data={APP_FEATURE_FLAGS_EMPTY_STATE}>{children}</AppFeatureFlagsStoreProvider>
       </AppPreferenceStoreProvider>
     </AppInterfaceStoreProvider>
   </AppConfigStoreProvider>

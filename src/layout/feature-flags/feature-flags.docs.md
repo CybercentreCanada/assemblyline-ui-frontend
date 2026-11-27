@@ -3,7 +3,7 @@
 Feature flags control access to experimental frontend behaviour while features
 are being developed and tested.
 
-- Use `useIsFeatureEnabled` for conditional behaviour or `FeatureFlagged` to
+- Use `useIsAppFeatureFlagEnabled` for conditional behaviour or `AppFeatureFlagEnabled` to
   conditionally render a component subtree.
 - Unknown or missing flags are resolved as disabled.
 - Store providers support scoped flag state, with administrator-only loading

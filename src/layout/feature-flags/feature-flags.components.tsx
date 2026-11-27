@@ -1,20 +1,22 @@
-import { useIsFeatureEnabled } from 'layout/feature-flags/feature-flags.hooks';
-import type { FeatureFlagType } from 'layout/feature-flags/feature-flags.models';
+import { useIsAppFeatureFlagEnabled } from 'layout/feature-flags/feature-flags.hooks';
+import type { AppFeatureFlagType } from 'layout/feature-flags/feature-flags.models';
 import type { PropsWithChildren } from 'react';
 import { memo } from 'react';
 
-export type FeatureFlaggedProps = PropsWithChildren<{
+/** Props of the AppFeatureFlagEnabled component. */
+export type AppFeatureFlagEnabledProps = PropsWithChildren<{
   /** Feature flag controlling whether children are rendered. */
-  flag: FeatureFlagType;
+  flag: AppFeatureFlagType;
 }>;
 
 /**
- * Renders children only if the specified feature flag is enabled.
+ * @name AppFeatureFlagEnabled
+ * @description Renders children only if the specified feature flag is enabled.
  */
-export const FeatureFlagged = memo(({ children, flag }: FeatureFlaggedProps) => {
-  const enabled = useIsFeatureEnabled(flag);
+export const AppFeatureFlagEnabled = memo(({ children, flag }: AppFeatureFlagEnabledProps) => {
+  const enabled = useIsAppFeatureFlagEnabled(flag);
 
   return enabled ? <>{children}</> : null;
 });
 
-FeatureFlagged.displayName = 'FeatureFlagged';
+AppFeatureFlagEnabled.displayName = 'AppFeatureFlagEnabled';

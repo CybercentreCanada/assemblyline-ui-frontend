@@ -1,30 +1,33 @@
 import { Typography, useTheme } from '@mui/material';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
-import {
-  useFeatureFlags,
-  useUpdateFeatureFlag,
-  type FeatureFlag,
-  type FeatureFlagDefinition
-} from 'layout/feature-flags';
+import type { AppFeatureFlag, AppFeatureFlagDefinition } from 'layout/feature-flags';
+import { useAppFeatureFlags, useUpdateAppFeatureFlag } from 'layout/feature-flags';
 import { memo, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BooleanListInput } from 'ui/list-inputs/BooleanListInput';
 import { List } from 'ui/list/List';
 import { ListHeader } from 'ui/list/ListHeader';
 
-type FeatureFlagDefinitionState = FeatureFlagDefinition & FeatureFlag;
+/** Feature flag definition combined with its current enabled state. */
+type AppFeatureFlagDefinitionState = AppFeatureFlagDefinition & AppFeatureFlag;
 
+/** Props of the ManageFeatureFlags component. */
 export type ManageFeatureFlagProps = {
-  definitions: FeatureFlagDefinition[];
+  /** Feature flag definitions that can be toggled. */
+  definitions: AppFeatureFlagDefinition[];
 };
 
+/**
+ * @name ManageFeatureFlags
+ * @description Lists the feature flag definitions with a toggle for each one and shows a message when a flag is updated.
+ */
 export const ManageFeatureFlags = memo(({ definitions }: ManageFeatureFlagProps) => {
   const { t } = useTranslation(['featureFlags', 'translation']);
   const theme = useTheme();
-  const updateFeatureFlag = useUpdateFeatureFlag();
+  const updateFeatureFlag = useUpdateAppFeatureFlag();
   const { showSuccessMessage } = useMySnackbar();
 
-  const storeFlags = useFeatureFlags();
+  const storeFlags = useAppFeatureFlags();
 
   const updateFlag = useCallback(
     (flag: string, enabled: boolean) => {
@@ -34,7 +37,7 @@ export const ManageFeatureFlags = memo(({ definitions }: ManageFeatureFlagProps)
     [showSuccessMessage, updateFeatureFlag, t]
   );
 
-  const flagDefs: FeatureFlagDefinitionState[] = definitions
+  const flagDefs: AppFeatureFlagDefinitionState[] = definitions
     .toSorted((a, b) => a.flag.localeCompare(b.flag))
     .map(definition => {
       const enabled = storeFlags.find(flag => flag.flag === definition.flag)?.enabled ?? false;

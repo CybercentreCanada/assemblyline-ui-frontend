@@ -1,18 +1,29 @@
-export type FeatureFlagType = string;
+/** Unique identifier of a feature flag. */
+export type AppFeatureFlagType = string;
 
-export type FeatureFlagDefinition = {
-  flag: FeatureFlagType;
+/** Static description of a feature flag that administrators can manage. */
+export type AppFeatureFlagDefinition = {
+  /** Translation key, in the `translation` namespace, describing what the flag controls. */
   descriptionKey: string;
+  /** Identifier of the feature flag. */
+  flag: AppFeatureFlagType;
+  /** Maturity of the feature behind the flag. */
   state: 'alpha' | 'beta';
 };
 
-export type FeatureFlag = {
-  flag: FeatureFlagType;
+/** Enabled state of a single feature flag. */
+export type AppFeatureFlag = {
+  /** Whether the feature behind the flag is enabled. */
   enabled: boolean;
+  /** Identifier of the feature flag. */
+  flag: AppFeatureFlagType;
 };
 
-export type FeatureFlagStore = {
-  flags: FeatureFlag[];
+/** Feature flag state held in the store and persisted to localStorage. */
+export type AppFeatureFlagStore = {
+  /** Feature flags known to the store. */
+  flags: AppFeatureFlag[];
 };
 
-export const EMPTY_FEATURE_FLAG_STATE: FeatureFlagStore = { flags: [] };
+/** Store state without any feature flags, used until the flags are loaded. */
+export const APP_FEATURE_FLAGS_EMPTY_STATE: AppFeatureFlagStore = { flags: [] };

@@ -1,17 +1,22 @@
 export { ManageFeatureFlags, type ManageFeatureFlagProps } from './components/ManageFeatureFlags';
-export { FeatureFlagged } from './feature-flags.components';
+export { AppFeatureFlagEnabled } from './feature-flags.components';
 export {
-  useFeatureFlags,
-  useIsFeatureEnabled,
-  useToggleFeatureFlag,
-  useUpdateFeatureFlag
+  useAppFeatureFlags,
+  useIsAppFeatureFlagEnabled,
+  useToggleAppFeatureFlag,
+  useUpdateAppFeatureFlag
 } from './feature-flags.hooks';
-export { EMPTY_FEATURE_FLAG_STATE } from './feature-flags.models';
-export type { FeatureFlag, FeatureFlagDefinition, FeatureFlagStore, FeatureFlagType } from './feature-flags.models';
+export { APP_FEATURE_FLAGS_EMPTY_STATE } from './feature-flags.models';
+export type {
+  AppFeatureFlag,
+  AppFeatureFlagDefinition,
+  AppFeatureFlagStore,
+  AppFeatureFlagType
+} from './feature-flags.models';
 export {
-  AppFeatureFlagProvider,
-  AppFeatureFlagStoreProvider,
-  useAppFeatureFlagStore,
-  useAppSetFeatureFlagStore
+  AppFeatureFlagsProvider,
+  AppFeatureFlagsStoreProvider,
+  useAppFeatureFlagsStore,
+  useAppSetFeatureFlagsStore
 } from './feature-flags.providers';
-export type { AppFeatureFlagProviderProps } from './feature-flags.providers';
+export type { AppFeatureFlagsProviderProps } from './feature-flags.providers';

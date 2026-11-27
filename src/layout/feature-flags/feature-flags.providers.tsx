@@ -1,48 +1,63 @@
 import useALContext from 'core/config/useALContext';
 import { createAppStore } from 'features/store';
-import type { FeatureFlagStore } from 'layout/feature-flags/feature-flags.models';
-import { EMPTY_FEATURE_FLAG_STATE } from 'layout/feature-flags/feature-flags.models';
-import { isUserFeatureFlagAdmin, loadFeatureFlags, saveFeatureFlags } from 'layout/feature-flags/feature-flags.utils';
+import type { AppFeatureFlagStore } from 'layout/feature-flags/feature-flags.models';
+import { APP_FEATURE_FLAGS_EMPTY_STATE } from 'layout/feature-flags/feature-flags.models';
+import {
+  isUserAppFeatureFlagAdmin,
+  loadAppFeatureFlags,
+  saveAppFeatureFlags
+} from 'layout/feature-flags/feature-flags.utils';
 import type { PropsWithChildren } from 'react';
 import { memo, useEffect } from 'react';
 
 export const {
-  StoreProvider: AppFeatureFlagStoreProvider,
-  useStore: useAppFeatureFlagStore,
-  useSetStore: useAppSetFeatureFlagStore,
-  useStoreApi: useAppFeatureFlagStoreApi
-} = createAppStore(EMPTY_FEATURE_FLAG_STATE);
+  /** Provides an isolated feature flag store to its children. */
+  StoreProvider: AppFeatureFlagsStoreProvider,
+  /** Selects a value from the feature flag store. */
+  useStore: useAppFeatureFlagsStore,
+  /** Returns the setter that updates the feature flag store. */
+  useSetStore: useAppSetFeatureFlagsStore,
+  /** Returns the feature flag store API (get, set and subscribe). */
+  useStoreApi: useAppFeatureFlagsStoreApi
+} = createAppStore(APP_FEATURE_FLAGS_EMPTY_STATE);
 
-AppFeatureFlagStoreProvider.displayName = 'AppFeatureFlagStoreProvider';
+AppFeatureFlagsStoreProvider.displayName = 'AppFeatureFlagsStoreProvider';
 
-export type AppFeatureFlagProviderProps = PropsWithChildren<{
+/** Props of the AppFeatureFlagsProvider component. */
+export type AppFeatureFlagsProviderProps = PropsWithChildren<{
+  /** Feature flag store used when nothing valid is stored in localStorage. */
+  defaultState: AppFeatureFlagStore;
+  /** localStorage key under which the feature flags are loaded and saved. */
   storageKey: string;
-  defaultState: FeatureFlagStore;
 }>;
 
-export const AppFeatureFlagProvider = memo(({ children, storageKey, defaultState }: AppFeatureFlagProviderProps) => {
-  const featureFlagStoreApi = useAppFeatureFlagStoreApi();
-  const setFeatureFlagStore = useAppSetFeatureFlagStore();
+/**
+ * @name AppFeatureFlagsProvider
+ * @description Loads the feature flags from localStorage into the store and saves every store change back to localStorage. Only active for feature flag administrators; children render without waiting for the flags to load.
+ */
+export const AppFeatureFlagsProvider = memo(({ children, storageKey, defaultState }: AppFeatureFlagsProviderProps) => {
+  const featureFlagStoreApi = useAppFeatureFlagsStoreApi();
+  const setFeatureFlagStore = useAppSetFeatureFlagsStore();
   const { user } = useALContext();
 
   // Load feature flags from localStorage if the user is an admin
   // If user is not an admin, no-op
   useEffect(() => {
-    if (!isUserFeatureFlagAdmin(user)) return;
+    if (!isUserAppFeatureFlagAdmin(user)) return;
 
-    setFeatureFlagStore(loadFeatureFlags(storageKey, defaultState));
+    setFeatureFlagStore(loadAppFeatureFlags(storageKey, defaultState));
   }, [setFeatureFlagStore, storageKey, user]);
 
   // Subscribe to feature flag store changes and save to localStorage
   // only if the user is an admin
   useEffect(() => {
-    if (!isUserFeatureFlagAdmin(user)) return;
+    if (!isUserAppFeatureFlagAdmin(user)) return;
 
     // Return the function callback to unsubscribe from store changes on unmount
     return featureFlagStoreApi.subscribe(store => {
       if (!store) return;
 
-      saveFeatureFlags(storageKey, store);
+      saveAppFeatureFlags(storageKey, store);
     });
   }, [featureFlagStoreApi, storageKey, user]);
 
@@ -50,4 +65,4 @@ export const AppFeatureFlagProvider = memo(({ children, storageKey, defaultState
   return <>{children}</>;
 });
 
-AppFeatureFlagProvider.displayName = 'AppFeatureFlagProvider';
+AppFeatureFlagsProvider.displayName = 'AppFeatureFlagsProvider';
