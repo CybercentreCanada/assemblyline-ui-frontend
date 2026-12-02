@@ -1,5 +1,5 @@
 import { useTheme } from '@mui/material';
-import { ALL_FEATURE_FLAG_DEFINITIONS } from 'app/layout.feature-flags';
+import { APP_FEATURE_FLAGS_DEFINITIONS } from 'app/layout.feature-flags';
 import useALContext from 'core/config/useALContext';
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -171,7 +171,7 @@ export const InterfaceSection = React.memo(() => {
           </div>
 
           {/* Feature flags (admin only) */}
-          {currentUser?.is_admin && <ManageFeatureFlags definitions={ALL_FEATURE_FLAG_DEFINITIONS} />}
+          {currentUser?.is_admin && <ManageFeatureFlags definitions={APP_FEATURE_FLAGS_DEFINITIONS} />}
         </div>
       )}
     </form.Subscribe>

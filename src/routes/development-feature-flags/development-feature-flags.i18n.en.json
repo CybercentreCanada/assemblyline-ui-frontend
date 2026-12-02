@@ -7,7 +7,7 @@
   "demo.clear": "Clear demo flag",
   "demo.component.consoleHint": "(Inspect the console logs to see when the flagged component is mounted and unmounted)",
   "demo.component.content": "!!! This content is rendered by AppFeatureFlagEnabled !!!",
-  "demo.component.description": "Use AppFeatureFlagEnabled to show or hide a subtree. It uses the same enabled-state hook and renders nothing when the flag is disabled.",
+  "demo.component.description": "Use AppFeatureFlagEnabled when the children only need to know whether the flag is enabled; they decide what to render. Use AppFeatureFlagSubscribe when the children also need the flag's definition (description key and state). Both subscribe to the same store state.",
   "demo.component.disabled": "Disabled: gated content is not mounted.",
   "demo.component.enabled": "Enabled: gated content is mounted.",
   "demo.component.title": "Component result (AppFeatureFlagEnabled)",
@@ -22,8 +22,8 @@
   "security.title": "Permissions",
   "start.declare.subtitle": "Add the descriptionKey text to the relevant English and French translation files.",
   "start.declare.title": "Declare the flag",
-  "start.register.subtitle": "Toggling an unregistered flag will add it to the store.",
-  "start.register.title": "(Optional) Add flag to the default state",
+  "start.register.subtitle": "Pass the provider the storage key and the default state built from the definitions. Each flag starts with the enabled value of its definition, or disabled.",
+  "start.register.title": "Provide the flags",
   "title": "Feature Flags",
   "title.sub": "Keep experimental behaviour behind an explicit flag until it is ready to ship."
 }

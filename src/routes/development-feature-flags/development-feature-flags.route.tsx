@@ -2,15 +2,16 @@ import { Delete } from '@mui/icons-material';
 import { Button, FormControlLabel, Switch, Typography, useTheme, type Theme } from '@mui/material';
 import useALContext from 'core/config/useALContext';
 import PageFullSize from 'core/template/branding/AppPageCenter';
-import { AppFeatureFlagEnabled } from 'layout/feature-flags/feature-flags.components';
-import { useIsAppFeatureFlagEnabled, useUpdateAppFeatureFlag } from 'layout/feature-flags/feature-flags.hooks';
-import type { AppFeatureFlagStore } from 'layout/feature-flags/feature-flags.models';
-import { APP_FEATURE_FLAGS_EMPTY_STATE } from 'layout/feature-flags/feature-flags.models';
+import type { AppFeatureFlagStore } from 'layout/feature-flags';
 import {
+  APP_FEATURE_FLAGS_EMPTY_STATE,
+  AppFeatureFlagEnabled,
   AppFeatureFlagsProvider,
   AppFeatureFlagsStoreProvider,
-  useAppSetFeatureFlagsStore
-} from 'layout/feature-flags/feature-flags.providers';
+  useIsAppFeatureFlagEnabled,
+  useAppSetFeatureFlagsStore,
+  useUpdateAppFeatureFlag
+} from 'layout/feature-flags';
 import type { ChangeEvent, CSSProperties } from 'react';
 import { memo, useCallback, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -18,33 +19,41 @@ import { Navigate } from 'react-router';
 import { PageHeader } from 'ui/layouts/PageHeader';
 
 const DEMO_KEY = 'assemblyline.development.feature-flags.preview';
-const DEMO_FLAG = 'demo.flag';
+const DEMO_FLAG = 'demo.flag' as AppFeatureFlags;
 const DEMO_STATE: AppFeatureFlagStore = { flags: [{ flag: DEMO_FLAG, enabled: false }] };
 const DELETE_ICON = <Delete />;
 
 const DECLARE_EXAMPLE = `// app/layout.feature-flags.ts
-export const ALL_FEATURE_FLAG_DEFINITIONS = [
+export const APP_FEATURE_FLAGS_DEFINITIONS = [
   { flag: 'preview', descriptionKey: 'featureFlags.preview', state: 'alpha' }
 ] as const satisfies readonly AppFeatureFlagDefinition[];`;
 
-const REGISTER_EXAMPLE = `// app/layout.feature-flags.ts
-export const DEFAULT_FEATURE_FLAG_STATE: AppFeatureFlagStore = {
-  flags: [{ flag: 'preview', enabled: false }]
-};`;
+const REGISTER_EXAMPLE = `// app/app.tsx
+<AppFeatureFlagsProvider
+  storageKey={APP_FEATURE_FLAGS_STORAGE_KEY}
+  defaultState={APP_FEATURE_FLAGS_DEFAULT_STATE}
+>
+  <MyAppMain />
+</AppFeatureFlagsProvider>`;
 
-const HOOK_EXAMPLE = `import { useIsAppFeatureFlagEnabled } from 'app/layout.feature-flags';
+const HOOK_EXAMPLE = `import { useIsAppFeatureFlagEnabled } from 'layout/feature-flags';
 
 const Preview = () => {
-  // 'preview' is autocompleted from ALL_FEATURE_FLAG_DEFINITIONS
   const enabled = useIsAppFeatureFlagEnabled('preview');
   return <Typography color={enabled ? 'success' : 'error'}> Foo </Typography>;
 };`;
 
-const COMPONENT_EXAMPLE = `import { AppFeatureFlagEnabled } from 'app/layout.feature-flags';
+const COMPONENT_EXAMPLE = `import { AppFeatureFlagEnabled, AppFeatureFlagSubscribe } from 'layout/feature-flags';
 
+// Receives whether the flag is enabled; the children decide what to render
 <AppFeatureFlagEnabled flag="preview">
-  <PreviewContent />
-</AppFeatureFlagEnabled>`;
+  {enabled => (enabled ? <PreviewContent /> : null)}
+</AppFeatureFlagEnabled>
+
+// Receives the flag's definition combined with its enabled state
+<AppFeatureFlagSubscribe flag="preview" definitions={APP_FEATURE_FLAGS_DEFINITIONS}>
+  {({ descriptionKey, enabled, state }) => (enabled ? <PreviewContent state={state} /> : <Fallback />)}
+</AppFeatureFlagSubscribe>`;
 
 const codeStyle = (theme: Theme): CSSProperties => ({
   margin: 0,
@@ -180,7 +189,7 @@ const FeatureFlagExample = memo(() => {
 
               <div style={borderStyles}>
                 <AppFeatureFlagEnabled flag={DEMO_FLAG}>
-                  <ComponentPreviewContent />
+                  {isEnabled => (isEnabled ? <ComponentPreviewContent /> : null)}
                 </AppFeatureFlagEnabled>
               </div>
             </section>

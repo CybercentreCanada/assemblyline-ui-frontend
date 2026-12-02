@@ -1,31 +1,23 @@
-import type { AppFeatureFlagDefinition, AppFeatureFlagStore } from 'layout/feature-flags';
-import { createAppFeatureFlags } from 'layout/feature-flags';
+import type { AppFeatureFlagDefinition } from 'layout/feature-flags';
+import { createFeatureFlagDefaultState } from 'layout/feature-flags/feature-flags.utils';
 
-/** localStorage key under which the feature flags are saved. */
-export const FEATURE_FLAGS_STORAGE_KEY = 'assemblyline.featureFlags';
-
-// Assemblyline feature flags defined here
+/** localStorage key under which administrators' feature flags are saved. */
+export const APP_FEATURE_FLAGS_STORAGE_KEY = 'assemblyline.featureFlags';
 
 // Dev note: Be sure to add the descriptionKey to the `core.i18n` translation files
 
 /**
- * Every feature flag definition of the application. Add new flags to this list: their names are then the only values
- * accepted (and autocompleted) by the typed hooks and component exported below.
+ * @name APP_FEATURE_FLAGS_DEFINITIONS
+ * @description Every feature flag definition of the application. Add new flags to this list.
  * @example
  * { flag: 'foo', descriptionKey: 'feature_flags.definition.foo', state: 'alpha' }
  */
-export const ALL_FEATURE_FLAG_DEFINITIONS = [
-  // Add flags to this list
-] as const satisfies readonly AppFeatureFlagDefinition[];
+export const APP_FEATURE_FLAGS_DEFINITIONS = [] as const satisfies readonly AppFeatureFlagDefinition[];
 
-/**
- * Flag-typed versions of the feature flag hooks and component, restricted to the names in ALL_FEATURE_FLAG_DEFINITIONS.
- * Use these in the application instead of the untyped ones from 'layout/feature-flags'.
- */
-export const { AppFeatureFlagEnabled, useIsAppFeatureFlagEnabled, useToggleAppFeatureFlag, useUpdateAppFeatureFlag } =
-  createAppFeatureFlags(ALL_FEATURE_FLAG_DEFINITIONS);
+declare global {
+  /** Names of the feature flags listed in APP_FEATURE_FLAGS_DEFINITIONS. */
+  type AppFeatureFlags = (typeof APP_FEATURE_FLAGS_DEFINITIONS)[number]['flag'];
+}
 
-/** Feature flag store used when nothing valid is saved: every defined flag starts disabled. */
-export const DEFAULT_FEATURE_FLAG_STATE: AppFeatureFlagStore = {
-  flags: ALL_FEATURE_FLAG_DEFINITIONS.map((def: AppFeatureFlagDefinition) => ({ flag: def.flag, enabled: false }))
-};
+/** Feature flag store used until an administrator overrides a flag: each flag has the `enabled` value of its definition, or is disabled. */
+export const APP_FEATURE_FLAGS_DEFAULT_STATE = createFeatureFlagDefaultState(APP_FEATURE_FLAGS_DEFINITIONS);

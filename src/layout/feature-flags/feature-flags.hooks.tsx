@@ -1,5 +1,6 @@
-import type { AppFeatureFlag, AppFeatureFlagType } from 'layout/feature-flags/feature-flags.models';
+import type { AppFeatureFlag } from 'layout/feature-flags/feature-flags.models';
 import { useAppFeatureFlagsStore, useAppSetFeatureFlagsStore } from 'layout/feature-flags/feature-flags.providers';
+import { setFeatureFlag, toggleFeatureFlag } from 'layout/feature-flags/feature-flags.utils';
 import { useCallback } from 'react';
 
 /**
@@ -15,11 +16,8 @@ export const useAppFeatureFlags = (): AppFeatureFlag[] => useAppFeatureFlagsStor
  * @param flag - Feature flag to check
  * @returns Whether the feature flag is enabled
  */
-export const useIsAppFeatureFlagEnabled = (flag: AppFeatureFlagType): boolean => {
-  return useAppFeatureFlagsStore(store => {
-    const found = store.flags.find(f => f.flag === flag);
-    return found ? found.enabled : false;
-  });
+export const useIsAppFeatureFlagEnabled = (flag: AppFeatureFlags): boolean => {
+  return useAppFeatureFlagsStore(store => store.flags.find(entry => entry.flag === flag)?.enabled ?? false);
 };
 
 /**
@@ -31,19 +29,8 @@ export const useUpdateAppFeatureFlag = () => {
   const setFeatureFlags = useAppSetFeatureFlagsStore();
 
   return useCallback(
-    (flag: AppFeatureFlagType, enabled: boolean) =>
-      setFeatureFlags(store => {
-        const found = store.flags.findIndex(f => f.flag === flag);
-        if (found === -1) {
-          // Flag not found, push it to the store
-          return { flags: [...store.flags, { flag, enabled }] };
-        }
-
-        // Flag found, update existing
-        return {
-          flags: store.flags.map((entry, index) => (index === found ? { ...entry, enabled } : entry))
-        };
-      }),
+    (flag: AppFeatureFlags, enabled: boolean) =>
+      setFeatureFlags(store => ({ flags: setFeatureFlag(store.flags, flag, enabled) })),
     [setFeatureFlags]
   );
 };
@@ -57,19 +44,7 @@ export const useToggleAppFeatureFlag = () => {
   const setFeatureFlags = useAppSetFeatureFlagsStore();
 
   return useCallback(
-    (flag: AppFeatureFlagType) =>
-      setFeatureFlags(store => {
-        const found = store.flags.findIndex(f => f.flag === flag);
-        if (found === -1) {
-          // Flag not found, push new enabled flag to store
-          return { flags: [...store.flags, { flag, enabled: true }] };
-        }
-
-        // Flag found, toggle existing
-        return {
-          flags: store.flags.map((entry, index) => (index === found ? { ...entry, enabled: !entry.enabled } : entry))
-        };
-      }),
+    (flag: AppFeatureFlags) => setFeatureFlags(store => ({ flags: toggleFeatureFlag(store.flags, flag) })),
     [setFeatureFlags]
   );
 };

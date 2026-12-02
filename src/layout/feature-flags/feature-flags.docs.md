@@ -23,7 +23,7 @@ administrators can load and save flag state.
 - **A database or remote flag service** - values queried at runtime, which allows changes without a new deployment
 - **Browser storage** - overrides kept per user or per browser, such as `localStorage`
 
-This module defines flags in code (`ALL_FEATURE_FLAG_DEFINITIONS`), keeps their state in a store, and persists
+This module defines flags in code (`APP_FEATURE_FLAGS_DEFINITIONS`), keeps their state in a store, and persists
 administrator changes to `localStorage`.
 
 ## Common Use Cases
@@ -53,12 +53,23 @@ Risks:
 
 ## In This Application
 
-- Use `useIsAppFeatureFlagEnabled` for conditional behaviour or `AppFeatureFlagEnabled` to
-  conditionally render a component subtree.
-- Flag names are type-checked: add a definition to `ALL_FEATURE_FLAG_DEFINITIONS` in
-  `app/layout.feature-flags.ts` and import the hooks and `AppFeatureFlagEnabled` from there (they are
-  created by `createAppFeatureFlags`). They autocomplete and only accept the defined names. The same
-  exports from `layout/feature-flags` accept any `string`.
+- `app/layout.feature-flags.ts` holds the application's `APP_FEATURE_FLAGS_DEFINITIONS`, `APP_FEATURE_FLAGS_STORAGE_KEY`
+  and `APP_FEATURE_FLAGS_DEFAULT_STATE` (built with `createFeatureFlagDefaultState`, so each flag has the `enabled`
+  value of its definition, or is disabled). `app/app.tsx` passes the storage key and default state to
+  `AppFeatureFlagsProvider`, and the default state to `AppFeatureFlagsStoreProvider`, so every user sees the default
+  values on the first render.
+- `AppFeatureFlags` is a global type, declared in `app/layout.feature-flags.ts`, that is the union of the flag names in
+  `APP_FEATURE_FLAGS_DEFINITIONS`. The hooks, components, store and utilities only accept these names, so TypeScript
+  validates every flag access and autocompletes it. Tests that need their own flag names cast them, for example
+  `'demo' as AppFeatureFlags`, so they do not depend on the flags the application defines.
+- Use `useIsAppFeatureFlagEnabled` for conditional behaviour. For components, `AppFeatureFlagEnabled` always calls its
+  children function with whether the flag is enabled, and `AppFeatureFlagSubscribe` calls it with the flag's
+  definition combined with its enabled state (`AppFeatureFlag & AppFeatureFlagDefinition`). In both cases the children
+  decide what to render. `AppFeatureFlagSubscribe` needs a `definitions` prop and renders nothing for a flag without a
+  definition.
+- A definition can set `enabled` to choose the value its flag starts with; flags without it start disabled.
+- Administrators' changes are saved to `localStorage` as overrides: only flags that differ from their default are
+  stored, so changing a default later reaches everyone who did not override that flag.
 - Unknown or missing flags are resolved as disabled.
 - Store providers support scoped flag state, with administrator-only loading
   and saving of application flags in localStorage.

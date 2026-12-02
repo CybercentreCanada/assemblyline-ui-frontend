@@ -9,11 +9,15 @@ import { AppFeatureFlagsStoreProvider, useAppFeatureFlagsStore } from 'layout/fe
 import type { PropsWithChildren } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+// Test flags are cast so the tests do not depend on the flags defined by the application
+const FLAG_A = 'flag-a' as AppFeatureFlags;
+const FLAG_B = 'flag-b' as AppFeatureFlags;
+
 vi.mock('core/config/useALContext', () => ({ default: vi.fn() }));
 
 afterEach(cleanup);
 
-const renderFlags = (defaults: AppFeatureFlagStore, flag = 'demo') => {
+const renderFlags = (defaults: AppFeatureFlagStore, flag: AppFeatureFlags = FLAG_A) => {
   const wrapper = ({ children }: PropsWithChildren) => (
     <AppFeatureFlagsStoreProvider data={defaults}>{children}</AppFeatureFlagsStoreProvider>
   );
@@ -31,13 +35,13 @@ const renderFlags = (defaults: AppFeatureFlagStore, flag = 'demo') => {
 
 describe('useIsAppFeatureFlagEnabled', () => {
   it.each([true, false])('returns the enabled state %s for a known flag', enabled => {
-    const { result } = renderFlags({ flags: [{ flag: 'demo', enabled }] });
+    const { result } = renderFlags({ flags: [{ flag: FLAG_A, enabled }] });
 
     expect(result.current.enabled).toBe(enabled);
   });
 
   it('returns false for an unknown flag in a populated store', () => {
-    const { result } = renderFlags({ flags: [{ flag: 'other', enabled: true }] });
+    const { result } = renderFlags({ flags: [{ flag: FLAG_B, enabled: true }] });
 
     expect(result.current.enabled).toBe(false);
   });
@@ -53,8 +57,8 @@ describe('useUpdateAppFeatureFlag', () => {
   it.each([0, 1])('updates the flag at index %s without changing other flags or defaults', index => {
     const defaults: AppFeatureFlagStore = {
       flags: [
-        { flag: 'first', enabled: false },
-        { flag: 'last', enabled: false }
+        { flag: FLAG_A, enabled: false },
+        { flag: FLAG_B, enabled: false }
       ]
     };
     const flag = defaults.flags[index].flag;
@@ -71,25 +75,25 @@ describe('useUpdateAppFeatureFlag', () => {
   it.each([true, false])('adds an unknown flag with enabled state %s', enabled => {
     const { result } = renderFlags({ flags: [] });
 
-    act(() => result.current.update('demo', enabled));
+    act(() => result.current.update(FLAG_A, enabled));
 
-    expect(result.current.state.flags).toEqual([{ flag: 'demo', enabled }]);
+    expect(result.current.state.flags).toEqual([{ flag: FLAG_A, enabled }]);
   });
 
   it('disables an enabled flag without adding duplicate entries', () => {
-    const { result } = renderFlags({ flags: [{ flag: 'demo', enabled: true }] });
+    const { result } = renderFlags({ flags: [{ flag: FLAG_A, enabled: true }] });
 
-    act(() => result.current.update('demo', false));
+    act(() => result.current.update(FLAG_A, false));
 
-    expect(result.current.state.flags).toEqual([{ flag: 'demo', enabled: false }]);
+    expect(result.current.state.flags).toEqual([{ flag: FLAG_A, enabled: false }]);
     expect(result.current.enabled).toBe(false);
   });
 
   it('starts with the original defaults after unmounting and remounting', () => {
-    const defaults: AppFeatureFlagStore = { flags: [{ flag: 'demo', enabled: false }] };
+    const defaults: AppFeatureFlagStore = { flags: [{ flag: FLAG_A, enabled: false }] };
     const first = renderFlags(defaults);
 
-    act(() => first.result.current.update('demo', true));
+    act(() => first.result.current.update(FLAG_A, true));
     expect(first.result.current.enabled).toBe(true);
     first.unmount();
 
@@ -101,59 +105,59 @@ describe('useUpdateAppFeatureFlag', () => {
 
 describe('useToggleAppFeatureFlag', () => {
   it.each([true, false])('toggles state %s without changing defaults', enabled => {
-    const defaults: AppFeatureFlagStore = { flags: [{ flag: 'demo', enabled }] };
+    const defaults: AppFeatureFlagStore = { flags: [{ flag: FLAG_A, enabled }] };
     const { result } = renderFlags(defaults);
 
-    act(() => result.current.toggle('demo'));
+    act(() => result.current.toggle(FLAG_A));
 
     expect(result.current.enabled).toBe(!enabled);
     expect(defaults.flags[0].enabled).toBe(enabled);
   });
 
   it('adds an enabled flag without changing existing entries', () => {
-    const { result } = renderFlags({ flags: [{ flag: 'other', enabled: false }] });
+    const { result } = renderFlags({ flags: [{ flag: FLAG_B, enabled: false }] });
 
-    act(() => result.current.toggle('demo'));
+    act(() => result.current.toggle(FLAG_A));
 
     expect(result.current.state.flags).toEqual([
-      { flag: 'other', enabled: false },
-      { flag: 'demo', enabled: true }
+      { flag: FLAG_B, enabled: false },
+      { flag: FLAG_A, enabled: true }
     ]);
   });
 
   it('adds an enabled flag to an empty store', () => {
     const { result } = renderFlags({ flags: [] });
 
-    act(() => result.current.toggle('demo'));
+    act(() => result.current.toggle(FLAG_A));
 
     expect(result.current.enabled).toBe(true);
-    expect(result.current.state.flags).toEqual([{ flag: 'demo', enabled: true }]);
+    expect(result.current.state.flags).toEqual([{ flag: FLAG_A, enabled: true }]);
   });
 
   it('preserves unrelated flags when toggling an existing flag', () => {
     const { result } = renderFlags({
       flags: [
-        { flag: 'demo', enabled: false },
-        { flag: 'other', enabled: true }
+        { flag: FLAG_A, enabled: false },
+        { flag: FLAG_B, enabled: true }
       ]
     });
 
-    act(() => result.current.toggle('demo'));
+    act(() => result.current.toggle(FLAG_A));
 
     expect(result.current.state.flags).toEqual([
-      { flag: 'demo', enabled: true },
-      { flag: 'other', enabled: true }
+      { flag: FLAG_A, enabled: true },
+      { flag: FLAG_B, enabled: true }
     ]);
   });
 });
 
 describe('feature flag hook isolation', () => {
   it('keeps separate provider instances independent', () => {
-    const defaults: AppFeatureFlagStore = { flags: [{ flag: 'demo', enabled: false }] };
+    const defaults: AppFeatureFlagStore = { flags: [{ flag: FLAG_A, enabled: false }] };
     const first = renderFlags(defaults);
     const second = renderFlags(defaults);
 
-    act(() => first.result.current.update('demo', true));
+    act(() => first.result.current.update(FLAG_A, true));
 
     expect(first.result.current.enabled).toBe(true);
     expect(second.result.current.enabled).toBe(false);
@@ -163,7 +167,7 @@ describe('feature flag hook isolation', () => {
     const { result } = renderFlags({ flags: [] });
     const { update, toggle } = result.current;
 
-    act(() => update('demo', true));
+    act(() => update(FLAG_A, true));
 
     expect(result.current.update).toBe(update);
     expect(result.current.toggle).toBe(toggle);

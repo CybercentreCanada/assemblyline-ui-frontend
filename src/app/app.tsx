@@ -2,7 +2,7 @@ import { useClue } from '@cccsaurora/clue-ui';
 import { DEFAULT_APP_CONFIG_STORE } from 'app/core.config';
 import { DEFAULT_APP_INTERFACE_STORE } from 'app/core.interface';
 import { APP_PREFERENCE_SCHEMA, APP_PREFERENCE_STORAGE_KEY, DEFAULT_APP_PREFERENCE_STORE } from 'app/core.preference';
-import { DEFAULT_FEATURE_FLAG_STATE, FEATURE_FLAGS_STORAGE_KEY } from 'app/layout.feature-flags';
+import { APP_FEATURE_FLAGS_DEFAULT_STATE, APP_FEATURE_FLAGS_STORAGE_KEY } from 'app/layout.feature-flags';
 import Routes from 'app/routes';
 import useMyPreferences from 'app/useMyPreferences';
 import useMySitemap from 'app/useMySitemap';
@@ -25,8 +25,7 @@ import LoadingScreen from 'layout/auth/loading/loading';
 import LockedPage from 'layout/auth/locked/locked.route';
 import LoginScreen from 'layout/auth/log-in/login';
 import Tos from 'layout/auth/terms-of-service/terms-of-service.route';
-import { APP_FEATURE_FLAGS_EMPTY_STATE } from 'layout/feature-flags';
-import { AppFeatureFlagsProvider, AppFeatureFlagsStoreProvider } from 'layout/feature-flags/feature-flags.providers';
+import { AppFeatureFlagsProvider, AppFeatureFlagsStoreProvider } from 'layout/feature-flags';
 import QuotaProvider from 'layout/quota/quota.providers';
 import SafeResultsProvider from 'layout/safe-results/safe-results.providers';
 import type { CustomUser } from 'models/api/user';
@@ -129,8 +128,8 @@ export const MyApp: React.FC = () => {
                 // search={mySearch}
               >
                 <AppFeatureFlagsProvider
-                  storageKey={FEATURE_FLAGS_STORAGE_KEY}
-                  defaultState={DEFAULT_FEATURE_FLAG_STATE}
+                  storageKey={APP_FEATURE_FLAGS_STORAGE_KEY}
+                  defaultState={APP_FEATURE_FLAGS_DEFAULT_STATE}
                 >
                   <MyAppMain />
                 </AppFeatureFlagsProvider>
@@ -151,7 +150,7 @@ const AppStores = memo(({ children }: PropsWithChildren) => (
   <AppConfigStoreProvider data={DEFAULT_APP_CONFIG_STORE}>
     <AppInterfaceStoreProvider data={DEFAULT_APP_INTERFACE_STORE}>
       <AppPreferenceStoreProvider data={DEFAULT_APP_PREFERENCE_STORE}>
-        <AppFeatureFlagsStoreProvider data={APP_FEATURE_FLAGS_EMPTY_STATE}>{children}</AppFeatureFlagsStoreProvider>
+        <AppFeatureFlagsStoreProvider data={APP_FEATURE_FLAGS_DEFAULT_STATE}>{children}</AppFeatureFlagsStoreProvider>
       </AppPreferenceStoreProvider>
     </AppInterfaceStoreProvider>
   </AppConfigStoreProvider>

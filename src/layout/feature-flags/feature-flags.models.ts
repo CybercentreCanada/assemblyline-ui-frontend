@@ -1,12 +1,11 @@
-/** Unique identifier of a feature flag. */
-export type AppFeatureFlagType = string;
-
 /** Static description of a feature flag that administrators can manage. */
 export type AppFeatureFlagDefinition = {
   /** Translation key, in the `translation` namespace, describing what the flag controls. */
   descriptionKey: string;
+  /** Enabled state the flag starts with until an administrator overrides it. Defaults to `false`. */
+  enabled?: boolean;
   /** Identifier of the feature flag. */
-  flag: AppFeatureFlagType;
+  flag: string;
   /** Maturity of the feature behind the flag. */
   state: 'alpha' | 'beta';
 };
@@ -16,7 +15,7 @@ export type AppFeatureFlag = {
   /** Whether the feature behind the flag is enabled. */
   enabled: boolean;
   /** Identifier of the feature flag. */
-  flag: AppFeatureFlagType;
+  flag: AppFeatureFlags;
 };
 
 /** Feature flag state held in the store and persisted to localStorage. */
