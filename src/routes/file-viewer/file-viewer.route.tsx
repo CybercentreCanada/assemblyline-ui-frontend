@@ -38,8 +38,8 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate, useParams } from 'react-router';
 import { Link } from 'react-router-dom';
-import { ASCIISection } from 'routes/file-viewer/components/ascii';
 import CodeSection from 'routes/file-viewer/components/code_summary';
+import { DisplaySection } from 'routes/file-viewer/components/display';
 import { HexSection } from 'routes/file-viewer/components/hex';
 import { ImageSection } from 'routes/file-viewer/components/image';
 import { StringsSection } from 'routes/file-viewer/components/strings';
@@ -401,8 +401,24 @@ const WrappedFileViewer = () => {
                 label: t('ascii'),
                 inner: (
                   <TabContent>
-                    <ASCIISection
+                    <DisplaySection
                       sha256={sha256}
+                      encoding="ascii"
+                      type={type}
+                      codeAllowed={codeAllowed}
+                      options={{ wordWrap: wordwrap }}
+                      onDataTruncated={setDataTruncated}
+                    />
+                  </TabContent>
+                )
+              },
+              utf8: {
+                label: t('utf-8'),
+                inner: (
+                  <TabContent>
+                    <DisplaySection
+                      sha256={sha256}
+                      encoding="utf-8"
                       type={type}
                       codeAllowed={codeAllowed}
                       options={{ wordWrap: wordwrap }}
