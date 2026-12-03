@@ -58,9 +58,9 @@ const TabContent = styled('div')(({ theme }) => ({
   paddingTop: theme.spacing(2)
 }));
 
-export type Tab = 'ascii' | 'code' | 'strings' | 'hex' | 'image';
+export type Tab = 'ascii' | 'utf8' | 'code' | 'strings' | 'hex' | 'image';
 
-export const TAB_OPTIONS: Tab[] = ['ascii', 'code', 'strings', 'hex', 'image'];
+export const TAB_OPTIONS: Tab[] = ['ascii', 'utf8', 'code', 'strings', 'hex', 'image'];
 
 export const DEFAULT_TAB: Tab = 'ascii';
 

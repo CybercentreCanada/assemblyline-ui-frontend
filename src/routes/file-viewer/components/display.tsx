@@ -154,7 +154,7 @@ const WrappedDisplaySection: React.FC<Props> = ({
       onFailure: api_data => setError(api_data.api_error_message)
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data, sha256]);
+  }, [data, encoding, sha256]);
 
   useEffect(() => {
     if (showCodeSummary && !codeSummary && !codeError && !analysing) {
@@ -170,7 +170,7 @@ const WrappedDisplaySection: React.FC<Props> = ({
       setCodeSummary(null);
       setCodeTruncated(false);
     };
-  }, [sha256]);
+  }, [encoding, sha256]);
 
   if (!currentUser.roles.includes('file_detail')) return <ForbiddenPage />;
   else if (error) return <Alert severity="error">{error}</Alert>;
