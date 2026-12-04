@@ -1,4 +1,4 @@
-import { isUserFeatureFlagAdmin } from 'core/feature-flag/feature-flag.guard';
+import { isUserFeatureFlagAdmin } from 'layout/feature-flag/feature-flag.guard';
 import type { CustomUser } from 'models/api/user';
 import { describe, expect, it } from 'vitest';
 
