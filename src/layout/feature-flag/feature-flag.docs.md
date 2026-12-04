@@ -15,7 +15,7 @@ are being developed and tested.
 
 ## Developer Guide
 
-Declare application flags in [the registry](../../app/core.feature-flag.ts) and
+Declare application flags in [the registry](../../app/layout.feature-flag.ts) and
 add them to `ALL_FEATURE_FLAG_DEFINITIONS`. Registered flags appear in settings
 and start disabled unless overridden. Add each `descriptionKey` to both
 [English](../../app/core.i18n.en.json) and [French](../../app/core.i18n.fr.json)

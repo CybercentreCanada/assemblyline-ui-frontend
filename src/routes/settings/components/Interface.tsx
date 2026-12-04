@@ -1,5 +1,5 @@
 import { useTheme } from '@mui/material';
-import { ALL_FEATURE_FLAG_DEFINITIONS } from 'app/core.feature-flag';
+import { ALL_FEATURE_FLAG_DEFINITIONS } from 'app/layout.feature-flag';
 import useALContext from 'core/config/useALContext';
 import { ManageFeatureFlags } from 'layout/feature-flag';
 import React, { useMemo } from 'react';

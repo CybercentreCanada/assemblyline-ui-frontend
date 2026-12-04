@@ -4,9 +4,9 @@ import useALContext from 'core/config/useALContext';
 import PageFullSize from 'core/template/branding/AppPageCenter';
 import {
   APP_FEATURE_FLAGS_EMPTY_STATE,
+  AppFeatureFlagged,
   AppFeatureFlagProvider,
   AppFeatureFlagStoreProvider,
-  AppFeatureFlagged,
   useAppSetFeatureFlagStore,
   useIsAppFeatureEnabled,
   useUpdateAppFeatureFlag,
@@ -23,7 +23,7 @@ const DEMO_FLAG = 'demo.flag';
 const DEMO_STATE: AppFeatureFlagStore = { flags: [{ flag: DEMO_FLAG, enabled: false }] };
 const DELETE_ICON = <Delete />;
 
-const DECLARE_EXAMPLE = `// app/core.feature-flag.ts
+const DECLARE_EXAMPLE = `// app/layout.feature-flag.ts
 import type { AppFeatureFlagDefinition, AppFeatureFlagIdentifier } from 'layout/feature-flag';
 
 export const PREVIEW_FLAG: AppFeatureFlagIdentifier = 'preview';
@@ -33,10 +33,10 @@ export const PREVIEW_FLAG_DEF: AppFeatureFlagDefinition = {
   state: 'alpha'
 };`;
 
-const REGISTER_EXAMPLE = `// app/core.feature-flag.ts
+const REGISTER_EXAMPLE = `// app/layout.feature-flag.ts
 export const ALL_FEATURE_FLAG_DEFINITIONS: AppFeatureFlagDefinition[] = [PREVIEW_FLAG_DEF];`;
 
-const HOOK_EXAMPLE = `import { PREVIEW_FLAG } from 'app/core.feature-flag';
+const HOOK_EXAMPLE = `import { PREVIEW_FLAG } from 'app/layout.feature-flag';
 import { useIsAppFeatureEnabled } from 'layout/feature-flag';
 
 const Preview = () => {
@@ -44,7 +44,7 @@ const Preview = () => {
   return <Typography color={enabled ? 'success' : 'error'}> Foo </Typography>;
 };`;
 
-const COMPONENT_EXAMPLE = `import { PREVIEW_FLAG } from 'app/core.feature-flag';
+const COMPONENT_EXAMPLE = `import { PREVIEW_FLAG } from 'app/layout.feature-flag';
 import { AppFeatureFlagged } from 'layout/feature-flag';
 
 <AppFeatureFlagged flag={PREVIEW_FLAG}>
