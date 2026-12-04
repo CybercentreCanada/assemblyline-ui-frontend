@@ -1,8 +1,8 @@
 import useALContext from 'core/config/useALContext';
 import { createAppStore } from 'features/store';
 import { isUserFeatureFlagAdmin } from 'layout/feature-flag/feature-flag.guard';
-import type { FeatureFlagStore } from 'layout/feature-flag/feature-flag.models';
-import { EMPTY_FEATURE_FLAG_STATE } from 'layout/feature-flag/feature-flag.models';
+import type { AppFeatureFlagStore } from 'layout/feature-flag/feature-flag.models';
+import { APP_FEATURE_FLAGS_EMPTY_STATE } from 'layout/feature-flag/feature-flag.models';
 import { loadFeatureFlags, saveFeatureFlags } from 'layout/feature-flag/feature-flag.persistence';
 import type { PropsWithChildren } from 'react';
 import { memo, useEffect } from 'react';
@@ -12,13 +12,13 @@ export const {
   useStore: useAppFeatureFlagStore,
   useSetStore: useAppSetFeatureFlagStore,
   useStoreApi: useAppFeatureFlagStoreApi
-} = createAppStore(EMPTY_FEATURE_FLAG_STATE);
+} = createAppStore(APP_FEATURE_FLAGS_EMPTY_STATE);
 
 AppFeatureFlagStoreProvider.displayName = 'AppFeatureFlagStoreProvider';
 
 export type AppFeatureFlagProviderProps = PropsWithChildren<{
   storageKey: string;
-  defaultState: FeatureFlagStore;
+  defaultState: AppFeatureFlagStore;
 }>;
 
 export const AppFeatureFlagProvider = memo(({ children, storageKey, defaultState }: AppFeatureFlagProviderProps) => {

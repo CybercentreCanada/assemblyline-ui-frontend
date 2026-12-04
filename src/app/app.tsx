@@ -25,8 +25,11 @@ import LoadingScreen from 'layout/auth/loading/loading';
 import LockedPage from 'layout/auth/locked/locked.route';
 import LoginScreen from 'layout/auth/log-in/login';
 import Tos from 'layout/auth/terms-of-service/terms-of-service.route';
-import { EMPTY_FEATURE_FLAG_STATE } from 'layout/feature-flag';
-import { AppFeatureFlagProvider, AppFeatureFlagStoreProvider } from 'layout/feature-flag/feature-flag.providers';
+import {
+  APP_FEATURE_FLAGS_EMPTY_STATE,
+  AppFeatureFlagProvider,
+  AppFeatureFlagStoreProvider
+} from 'layout/feature-flag';
 import QuotaProvider from 'layout/quota/quota.providers';
 import SafeResultsProvider from 'layout/safe-results/safe-results.providers';
 import type { CustomUser } from 'models/api/user';
@@ -151,7 +154,7 @@ const AppStores = memo(({ children }: PropsWithChildren) => (
   <AppConfigStoreProvider data={DEFAULT_APP_CONFIG_STORE}>
     <AppInterfaceStoreProvider data={DEFAULT_APP_INTERFACE_STORE}>
       <AppPreferenceStoreProvider data={DEFAULT_APP_PREFERENCE_STORE}>
-        <AppFeatureFlagStoreProvider data={EMPTY_FEATURE_FLAG_STATE}>{children}</AppFeatureFlagStoreProvider>
+        <AppFeatureFlagStoreProvider data={APP_FEATURE_FLAGS_EMPTY_STATE}>{children}</AppFeatureFlagStoreProvider>
       </AppPreferenceStoreProvider>
     </AppInterfaceStoreProvider>
   </AppConfigStoreProvider>

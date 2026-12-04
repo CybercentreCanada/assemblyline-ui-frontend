@@ -1,14 +1,14 @@
-import type { FeatureFlagStore } from 'layout/feature-flag/feature-flag.models';
+import type { AppFeatureFlagStore } from 'layout/feature-flag/feature-flag.models';
 import { z } from 'zod';
 
 /*
  * Utility functions for loading and saving feature flags to localStorage.
  */
 
-// Has the same structure as FeatureFlagStore
+// Has the same structure as AppFeatureFlagStore
 const FEATURE_FLAG_STORE_SCHEMA = z.object({ flags: z.array(z.object({ flag: z.string(), enabled: z.boolean() })) });
 
-export const loadFeatureFlags = (storageKey: string, defaultState: FeatureFlagStore): FeatureFlagStore => {
+export const loadFeatureFlags = (storageKey: string, defaultState: AppFeatureFlagStore): AppFeatureFlagStore => {
   try {
     const raw = localStorage.getItem(storageKey);
     if (raw === null) return defaultState;
@@ -24,7 +24,7 @@ export const loadFeatureFlags = (storageKey: string, defaultState: FeatureFlagSt
   }
 };
 
-export const saveFeatureFlags = (storageKey: string, featureFlags: FeatureFlagStore) => {
+export const saveFeatureFlags = (storageKey: string, featureFlags: AppFeatureFlagStore) => {
   try {
     localStorage.setItem(storageKey, JSON.stringify(featureFlags));
   } catch {

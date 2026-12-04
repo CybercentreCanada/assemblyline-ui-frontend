@@ -1,18 +1,18 @@
-export type FeatureFlagType = string;
+export type AppFeatureFlagIdentifier = string;
 
-export type FeatureFlagDefinition = {
-  flag: FeatureFlagType;
+export type AppFeatureFlagDefinition = {
+  flag: AppFeatureFlagIdentifier;
   descriptionKey: string;
   state: 'alpha' | 'beta';
 };
 
-export type FeatureFlag = {
-  flag: FeatureFlagType;
+export type AppFeatureFlag = {
+  flag: AppFeatureFlagIdentifier;
   enabled: boolean;
 };
 
-export type FeatureFlagStore = {
-  flags: FeatureFlag[];
+export type AppFeatureFlagStore = {
+  flags: AppFeatureFlag[];
 };
 
-export const EMPTY_FEATURE_FLAG_STATE: FeatureFlagStore = { flags: [] };
+export const APP_FEATURE_FLAGS_EMPTY_STATE: AppFeatureFlagStore = { flags: [] };

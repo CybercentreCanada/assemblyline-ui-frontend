@@ -1,30 +1,26 @@
 import { Typography, useTheme } from '@mui/material';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
-import {
-  useFeatureFlags,
-  useUpdateFeatureFlag,
-  type FeatureFlag,
-  type FeatureFlagDefinition
-} from 'layout/feature-flag';
+import { useAppFeatureFlags, useUpdateAppFeatureFlag } from 'layout/feature-flag/feature-flag.hooks';
+import type { AppFeatureFlag, AppFeatureFlagDefinition } from 'layout/feature-flag/feature-flag.models';
 import { memo, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BooleanListInput } from 'ui/list-inputs/BooleanListInput';
 import { List } from 'ui/list/List';
 import { ListHeader } from 'ui/list/ListHeader';
 
-type FeatureFlagDefinitionState = FeatureFlagDefinition & FeatureFlag;
+type FeatureFlagDefinitionState = AppFeatureFlagDefinition & AppFeatureFlag;
 
 export type ManageFeatureFlagProps = {
-  definitions: FeatureFlagDefinition[];
+  definitions: AppFeatureFlagDefinition[];
 };
 
 export const ManageFeatureFlags = memo(({ definitions }: ManageFeatureFlagProps) => {
   const { t } = useTranslation(['featureFlags', 'translation']);
   const theme = useTheme();
-  const updateFeatureFlag = useUpdateFeatureFlag();
+  const updateFeatureFlag = useUpdateAppFeatureFlag();
   const { showSuccessMessage } = useMySnackbar();
 
-  const storeFlags = useFeatureFlags();
+  const storeFlags = useAppFeatureFlags();
 
   const updateFlag = useCallback(
     (flag: string, enabled: boolean) => {

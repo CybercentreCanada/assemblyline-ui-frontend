@@ -1,4 +1,4 @@
-import type { FeatureFlagStore } from 'layout/feature-flag/feature-flag.models';
+import type { AppFeatureFlagStore } from 'layout/feature-flag/feature-flag.models';
 import { loadFeatureFlags, saveFeatureFlags } from 'layout/feature-flag/feature-flag.persistence';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -9,7 +9,7 @@ afterEach(() => {
 
 describe('loadFeatureFlags', () => {
   it('loads enabled and disabled flags from the requested key', () => {
-    const saved: FeatureFlagStore = {
+    const saved: AppFeatureFlagStore = {
       flags: [
         { flag: 'enabled', enabled: true },
         { flag: 'disabled', enabled: false }
@@ -18,7 +18,7 @@ describe('loadFeatureFlags', () => {
     localStorage.setItem('flags', JSON.stringify(saved));
     localStorage.setItem('other', JSON.stringify({ flags: [] }));
 
-    const defaults: FeatureFlagStore = {
+    const defaults: AppFeatureFlagStore = {
       flags: [
         { flag: 'enabled', enabled: false },
         { flag: 'disabled', enabled: true }
@@ -29,26 +29,26 @@ describe('loadFeatureFlags', () => {
   });
 
   it('returns the provided defaults when the key is missing', () => {
-    const defaults: FeatureFlagStore = { flags: [{ flag: 'demo', enabled: false }] };
+    const defaults: AppFeatureFlagStore = { flags: [{ flag: 'demo', enabled: false }] };
 
     expect(loadFeatureFlags('missing', defaults)).toBe(defaults);
   });
 
   it('adds defaults when the stored flag list is empty', () => {
     localStorage.setItem('flags', JSON.stringify({ flags: [] }));
-    const defaults: FeatureFlagStore = { flags: [{ flag: 'demo', enabled: true }] };
+    const defaults: AppFeatureFlagStore = { flags: [{ flag: 'demo', enabled: true }] };
 
     expect(loadFeatureFlags('flags', defaults)).toEqual(defaults);
   });
 
   it('adds new flags and removes obsolete flags while preserving saved values', () => {
-    const saved: FeatureFlagStore = {
+    const saved: AppFeatureFlagStore = {
       flags: [
         { flag: 'existing', enabled: true },
         { flag: 'removed', enabled: true }
       ]
     };
-    const defaults: FeatureFlagStore = {
+    const defaults: AppFeatureFlagStore = {
       flags: [
         { flag: 'new', enabled: false },
         { flag: 'existing', enabled: false }
@@ -82,14 +82,14 @@ describe('loadFeatureFlags', () => {
     '{"flags":[{"flag":123,"enabled":true}]}',
     '{"flags":[{"flag":"demo","enabled":"true"}]}'
   ])('returns defaults for malformed or invalid saved data: %s', raw => {
-    const defaults: FeatureFlagStore = { flags: [{ flag: 'demo', enabled: false }] };
+    const defaults: AppFeatureFlagStore = { flags: [{ flag: 'demo', enabled: false }] };
     localStorage.setItem('flags', raw);
 
     expect(loadFeatureFlags('flags', defaults)).toBe(defaults);
   });
 
   it('returns defaults when localStorage cannot be read', () => {
-    const defaults: FeatureFlagStore = { flags: [] };
+    const defaults: AppFeatureFlagStore = { flags: [] };
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
       throw new DOMException('Storage blocked', 'SecurityError');
     });
@@ -100,7 +100,7 @@ describe('loadFeatureFlags', () => {
 
 describe('saveFeatureFlags', () => {
   it('round-trips the store through the requested key without changing other keys', () => {
-    const state: FeatureFlagStore = { flags: [{ flag: 'demo', enabled: true }] };
+    const state: AppFeatureFlagStore = { flags: [{ flag: 'demo', enabled: true }] };
     localStorage.setItem('other', 'unchanged');
 
     saveFeatureFlags('flags', state);
