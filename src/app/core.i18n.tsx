@@ -16,6 +16,8 @@ import tosEN from 'layout/auth/terms-of-service/terms-of-service.i18n.en.json';
 import tosFR from 'layout/auth/terms-of-service/terms-of-service.i18n.fr.json';
 import carouselEN from 'layout/carousel/carousel.i18n.en.json';
 import carouselFR from 'layout/carousel/carousel.i18n.fr.json';
+import featureFlagsEN from 'layout/feature-flag/feature-flags.i18n.en.json';
+import featureFlagsFR from 'layout/feature-flag/feature-flags.i18n.fr.json';
 import notificationEN from 'layout/notifications/notifications.i18n.en.json';
 import notificationFR from 'layout/notifications/notifications.i18n.fr.json';
 import { initReactI18next } from 'react-i18next';
@@ -27,8 +29,6 @@ import adminCommunityServicesEN from 'routes/admin-community-services/admin-comm
 import adminCommunityServicesFR from 'routes/admin-community-services/admin-community-services.i18n.fr.json';
 import adminErrorViewerEN from 'routes/admin-error-viewer/admin-error-viewer.i18n.en.json';
 import adminErrorViewerFR from 'routes/admin-error-viewer/admin-error-viewer.i18n.fr.json';
-import featureFlagsEN from 'core/feature-flag/feature-flags.i18n.en.json';
-import featureFlagsFR from 'core/feature-flag/feature-flags.i18n.fr.json';
 import adminIdentifyEN from 'routes/admin-identify/admin-identify.i18n.en.json';
 import adminIdentifyFR from 'routes/admin-identify/admin-identify.i18n.fr.json';
 import adminServiceReviewEN from 'routes/admin-service-review/admin-service-review.i18n.en.json';

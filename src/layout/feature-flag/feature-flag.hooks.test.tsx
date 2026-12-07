@@ -1,7 +1,11 @@
 import { act, cleanup, renderHook } from '@testing-library/react';
-import { useIsFeatureEnabled, useToggleFeatureFlag, useUpdateFeatureFlag } from 'core/feature-flag/feature-flag.hooks';
-import type { FeatureFlagStore } from 'core/feature-flag/feature-flag.models';
-import { AppFeatureFlagStoreProvider, useAppFeatureFlagStore } from 'core/feature-flag/feature-flag.providers';
+import {
+  useIsAppFeatureEnabled,
+  useToggleAppFeatureFlag,
+  useUpdateAppFeatureFlag
+} from 'layout/feature-flag/feature-flag.hooks';
+import type { AppFeatureFlagStore } from 'layout/feature-flag/feature-flag.models';
+import { AppFeatureFlagStoreProvider, useAppFeatureFlagStore } from 'layout/feature-flag/feature-flag.providers';
 import type { PropsWithChildren } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -9,23 +13,23 @@ vi.mock('core/config/useALContext', () => ({ default: vi.fn() }));
 
 afterEach(cleanup);
 
-const renderFlags = (defaults: FeatureFlagStore, flag = 'demo') => {
+const renderFlags = (defaults: AppFeatureFlagStore, flag = 'demo') => {
   const wrapper = ({ children }: PropsWithChildren) => (
     <AppFeatureFlagStoreProvider data={defaults}>{children}</AppFeatureFlagStoreProvider>
   );
 
   return renderHook(
     () => ({
-      enabled: useIsFeatureEnabled(flag),
-      update: useUpdateFeatureFlag(),
-      toggle: useToggleFeatureFlag(),
+      enabled: useIsAppFeatureEnabled(flag),
+      update: useUpdateAppFeatureFlag(),
+      toggle: useToggleAppFeatureFlag(),
       state: useAppFeatureFlagStore(store => store)
     }),
     { wrapper }
   );
 };
 
-describe('useIsFeatureEnabled', () => {
+describe('useIsAppFeatureEnabled', () => {
   it.each([true, false])('returns the enabled state %s for a known flag', enabled => {
     const { result } = renderFlags({ flags: [{ flag: 'demo', enabled }] });
 
@@ -45,9 +49,9 @@ describe('useIsFeatureEnabled', () => {
   });
 });
 
-describe('useUpdateFeatureFlag', () => {
+describe('useUpdateAppFeatureFlag', () => {
   it.each([0, 1])('updates the flag at index %s without changing other flags or defaults', index => {
-    const defaults: FeatureFlagStore = {
+    const defaults: AppFeatureFlagStore = {
       flags: [
         { flag: 'first', enabled: false },
         { flag: 'last', enabled: false }
@@ -82,7 +86,7 @@ describe('useUpdateFeatureFlag', () => {
   });
 
   it('starts with the original defaults after unmounting and remounting', () => {
-    const defaults: FeatureFlagStore = { flags: [{ flag: 'demo', enabled: false }] };
+    const defaults: AppFeatureFlagStore = { flags: [{ flag: 'demo', enabled: false }] };
     const first = renderFlags(defaults);
 
     act(() => first.result.current.update('demo', true));
@@ -95,9 +99,9 @@ describe('useUpdateFeatureFlag', () => {
   });
 });
 
-describe('useToggleFeatureFlag', () => {
+describe('useToggleAppFeatureFlag', () => {
   it.each([true, false])('toggles state %s without changing defaults', enabled => {
-    const defaults: FeatureFlagStore = { flags: [{ flag: 'demo', enabled }] };
+    const defaults: AppFeatureFlagStore = { flags: [{ flag: 'demo', enabled }] };
     const { result } = renderFlags(defaults);
 
     act(() => result.current.toggle('demo'));
@@ -145,7 +149,7 @@ describe('useToggleFeatureFlag', () => {
 
 describe('feature flag hook isolation', () => {
   it('keeps separate provider instances independent', () => {
-    const defaults: FeatureFlagStore = { flags: [{ flag: 'demo', enabled: false }] };
+    const defaults: AppFeatureFlagStore = { flags: [{ flag: 'demo', enabled: false }] };
     const first = renderFlags(defaults);
     const second = renderFlags(defaults);
 

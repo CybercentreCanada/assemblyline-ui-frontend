@@ -1,9 +1,9 @@
 import useALContext from 'core/config/useALContext';
-import { isUserFeatureFlagAdmin } from 'core/feature-flag/feature-flag.guard';
-import type { FeatureFlagStore } from 'core/feature-flag/feature-flag.models';
-import { EMPTY_FEATURE_FLAG_STATE } from 'core/feature-flag/feature-flag.models';
-import { loadFeatureFlags, saveFeatureFlags } from 'core/feature-flag/feature-flag.persistence';
 import { createAppStore } from 'features/store';
+import { isUserFeatureFlagAdmin } from 'layout/feature-flag/feature-flag.guard';
+import type { AppFeatureFlagStore } from 'layout/feature-flag/feature-flag.models';
+import { APP_FEATURE_FLAGS_EMPTY_STATE } from 'layout/feature-flag/feature-flag.models';
+import { loadFeatureFlags, saveFeatureFlags } from 'layout/feature-flag/feature-flag.persistence';
 import type { PropsWithChildren } from 'react';
 import { memo, useEffect } from 'react';
 
@@ -12,21 +12,25 @@ export const {
   useStore: useAppFeatureFlagStore,
   useSetStore: useAppSetFeatureFlagStore,
   useStoreApi: useAppFeatureFlagStoreApi
-} = createAppStore(EMPTY_FEATURE_FLAG_STATE);
+} = createAppStore(APP_FEATURE_FLAGS_EMPTY_STATE);
 
 AppFeatureFlagStoreProvider.displayName = 'AppFeatureFlagStoreProvider';
 
 export type AppFeatureFlagProviderProps = PropsWithChildren<{
   storageKey: string;
-  defaultState: FeatureFlagStore;
+  defaultState: AppFeatureFlagStore;
 }>;
 
+/**
+ * @name AppFeatureFlagProvider
+ * @description Loads the feature flags from persisted storage into the store and saves store changes back to storage. Only active for feature flag administrators; children render without waiting for the flags to load.
+ */
 export const AppFeatureFlagProvider = memo(({ children, storageKey, defaultState }: AppFeatureFlagProviderProps) => {
   const featureFlagStoreApi = useAppFeatureFlagStoreApi();
   const setFeatureFlagStore = useAppSetFeatureFlagStore();
   const { user } = useALContext();
 
-  // Load feature flags from localStorage if the user is an admin
+  // Load feature flags from storage if the user is an admin
   // If user is not an admin, no-op
   useEffect(() => {
     if (!isUserFeatureFlagAdmin(user)) return;
@@ -34,7 +38,7 @@ export const AppFeatureFlagProvider = memo(({ children, storageKey, defaultState
     setFeatureFlagStore(loadFeatureFlags(storageKey, defaultState));
   }, [setFeatureFlagStore, storageKey, user]);
 
-  // Subscribe to feature flag store changes and save to localStorage
+  // Subscribe to feature flag store changes and save to storage
   // only if the user is an admin
   useEffect(() => {
     if (!isUserFeatureFlagAdmin(user)) return;

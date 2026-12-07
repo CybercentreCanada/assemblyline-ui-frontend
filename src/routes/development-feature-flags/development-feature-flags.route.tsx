@@ -1,15 +1,17 @@
 import { Delete } from '@mui/icons-material';
 import { Button, FormControlLabel, Switch, Typography, useTheme, type Theme } from '@mui/material';
 import useALContext from 'core/config/useALContext';
-import { useIsFeatureEnabled, useUpdateFeatureFlag } from 'core/feature-flag/feature-flag.hooks';
-import { EMPTY_FEATURE_FLAG_STATE, type FeatureFlagStore } from 'core/feature-flag/feature-flag.models';
+import PageFullSize from 'core/template/branding/AppPageCenter';
 import {
+  APP_FEATURE_FLAGS_EMPTY_STATE,
+  AppFeatureFlagged,
   AppFeatureFlagProvider,
   AppFeatureFlagStoreProvider,
-  useAppSetFeatureFlagStore
-} from 'core/feature-flag/feature-flag.providers';
-import { FeatureFlagged } from 'core/feature-flag/feature-flagged.component';
-import PageFullSize from 'core/template/branding/AppPageCenter';
+  useAppSetFeatureFlagStore,
+  useIsAppFeatureEnabled,
+  useUpdateAppFeatureFlag,
+  type AppFeatureFlagStore
+} from 'layout/feature-flag';
 import type { ChangeEvent, CSSProperties } from 'react';
 import { memo, useCallback, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -18,36 +20,36 @@ import { PageHeader } from 'ui/layouts/PageHeader';
 
 const DEMO_KEY = 'assemblyline.development.feature-flags.preview';
 const DEMO_FLAG = 'demo.flag';
-const DEMO_STATE: FeatureFlagStore = { flags: [{ flag: DEMO_FLAG, enabled: false }] };
+const DEMO_STATE: AppFeatureFlagStore = { flags: [{ flag: DEMO_FLAG, enabled: false }] };
 const DELETE_ICON = <Delete />;
 
-const DECLARE_EXAMPLE = `// app/core.feature-flag.ts
-export const PREVIEW_FLAG: FeatureFlagType = 'preview';
-export const PREVIEW_FLAG_DEF: FeatureFlagDefinition = {
+const DECLARE_EXAMPLE = `// app/layout.feature-flag.ts
+import type { AppFeatureFlagDefinition, AppFeatureFlagIdentifier } from 'layout/feature-flag';
+
+export const PREVIEW_FLAG: AppFeatureFlagIdentifier = 'preview';
+export const PREVIEW_FLAG_DEF: AppFeatureFlagDefinition = {
   flag: PREVIEW_FLAG,
-  descriptionKey: 'featureFlags.preview',
+  descriptionKey: 'featureFlags.definition.preview',
   state: 'alpha'
 };`;
 
-const REGISTER_EXAMPLE = `// app/core.feature-flag.ts
-export const DEFAULT_FEATURE_FLAG_STATE: FeatureFlagStore = {
-  flags: [{ flag: PREVIEW_FLAG, enabled: false }]
-};`;
+const REGISTER_EXAMPLE = `// app/layout.feature-flag.ts
+export const ALL_FEATURE_FLAG_DEFINITIONS: AppFeatureFlagDefinition[] = [PREVIEW_FLAG_DEF];`;
 
-const HOOK_EXAMPLE = `import { PREVIEW_FLAG } from 'app/core.feature-flag';
-import { useIsFeatureEnabled } from 'core/feature-flag';
+const HOOK_EXAMPLE = `import { PREVIEW_FLAG } from 'app/layout.feature-flag';
+import { useIsAppFeatureEnabled } from 'layout/feature-flag';
 
 const Preview = () => {
-  const enabled = useIsFeatureEnabled(PREVIEW_FLAG);
+  const enabled = useIsAppFeatureEnabled(PREVIEW_FLAG);
   return <Typography color={enabled ? 'success' : 'error'}> Foo </Typography>;
 };`;
 
-const COMPONENT_EXAMPLE = `import { PREVIEW_FLAG } from 'app/core.feature-flag';
-import { FeatureFlagged } from 'core/feature-flag';
+const COMPONENT_EXAMPLE = `import { PREVIEW_FLAG } from 'app/layout.feature-flag';
+import { AppFeatureFlagged } from 'layout/feature-flag';
 
-<FeatureFlagged flag={PREVIEW_FLAG}>
+<AppFeatureFlagged flag={PREVIEW_FLAG}>
   <PreviewContent />
-</FeatureFlagged>`;
+</AppFeatureFlagged>`;
 
 const codeStyle = (theme: Theme): CSSProperties => ({
   margin: 0,
@@ -91,8 +93,8 @@ const FeatureFlagExample = memo(() => {
   const theme = useTheme();
   const codeStyles = useMemo(() => codeStyle(theme), [theme]);
   const borderStyles = useMemo(() => borderStyle(theme), [theme]);
-  const enabled = useIsFeatureEnabled(DEMO_FLAG);
-  const updateFlag = useUpdateFeatureFlag();
+  const enabled = useIsAppFeatureEnabled(DEMO_FLAG);
+  const updateFlag = useUpdateAppFeatureFlag();
   const setStore = useAppSetFeatureFlagStore();
 
   // Remove local storage key on component unmount
@@ -106,7 +108,7 @@ const FeatureFlagExample = memo(() => {
     (_event: ChangeEvent<HTMLInputElement>, checked: boolean) => updateFlag(DEMO_FLAG, checked),
     [updateFlag]
   );
-  const handleClear = useCallback(() => setStore(EMPTY_FEATURE_FLAG_STATE), [setStore]);
+  const handleClear = useCallback(() => setStore(APP_FEATURE_FLAGS_EMPTY_STATE), [setStore]);
 
   return (
     <section>
@@ -160,7 +162,7 @@ const FeatureFlagExample = memo(() => {
             </section>
           </div>
 
-          {/* FeatureFlagged component example */}
+          {/* AppFeatureFlagged component example */}
           <div style={borderStyles}>
             <Typography variant="h6" component="h3">
               {t('demo.component.title')}
@@ -182,9 +184,9 @@ const FeatureFlagExample = memo(() => {
               </Typography>
 
               <div style={borderStyles}>
-                <FeatureFlagged flag={DEMO_FLAG}>
+                <AppFeatureFlagged flag={DEMO_FLAG}>
                   <ComponentPreviewContent />
-                </FeatureFlagged>
+                </AppFeatureFlagged>
               </div>
             </section>
           </div>
