@@ -4,7 +4,7 @@ import { IconButton, InputAdornment, TextField, Typography, useTheme } from '@mu
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
 import type { ChangeEvent } from 'react';
-import { memo, useCallback, useMemo, useState } from 'react';
+import { memo, useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from 'ui/buttons/Button';
 import { Tooltip } from 'ui/Tooltip';
@@ -30,15 +30,14 @@ export const ChangePassword = memo(({ user, onCancel, onSave }: ChangePasswordPr
   const [submitAttempted, setSubmitAttempted] = useState<boolean>(false);
   const [serverError, setServerError] = useState<string | null>(null);
 
-  const validationError = useMemo<string | null>(() => {
-    if (!newPassword || !confirmPassword) {
-      return t('password.empty');
-    }
+  const hasBothPasswords = newPassword.length > 0 && confirmPassword.length > 0;
+  const validationError = !hasBothPasswords
+    ? t('password.empty')
+    : newPassword !== confirmPassword
+      ? t('password.inputs_dont_match')
+      : null;
 
-    return newPassword === confirmPassword ? null : t('password.inputs_dont_match');
-  }, [newPassword, confirmPassword, t]);
-
-  const showValidationError = submitAttempted || (newPassword.length > 0 && confirmPassword.length > 0);
+  const showValidationError = submitAttempted || hasBothPasswords;
   const displayedError = serverError ?? (showValidationError ? validationError : null);
 
   const handleNewPasswordChange = useCallback((event: ChangeEvent<HTMLInputElement>) => {
@@ -79,7 +78,7 @@ export const ChangePassword = memo(({ user, onCancel, onSave }: ChangePasswordPr
       onEnter: () => setLoading(true),
       onExit: () => setLoading(false)
     });
-  }, [validationError, user, newPassword, apiCall, showSuccessMessage, t, onSave]);
+  }, [validationError, user, newPassword, showSuccessMessage, t, onSave]);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column' }}>
