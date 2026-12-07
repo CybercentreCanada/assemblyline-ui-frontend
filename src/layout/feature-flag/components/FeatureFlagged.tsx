@@ -9,7 +9,8 @@ export type AppFeatureFlaggedProps = PropsWithChildren<{
 }>;
 
 /**
- * Renders children only if the specified feature flag is enabled.
+ * @name AppFeatureFlagged
+ * @description Renders children only if the specified feature flag is enabled.
  */
 export const AppFeatureFlagged = memo(({ children, flag }: AppFeatureFlaggedProps) => {
   const enabled = useIsAppFeatureEnabled(flag);

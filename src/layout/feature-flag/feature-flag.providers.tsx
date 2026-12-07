@@ -21,12 +21,16 @@ export type AppFeatureFlagProviderProps = PropsWithChildren<{
   defaultState: AppFeatureFlagStore;
 }>;
 
+/**
+ * @name AppFeatureFlagProvider
+ * @description Loads the feature flags from persisted storage into the store and saves store changes back to storage. Only active for feature flag administrators; children render without waiting for the flags to load.
+ */
 export const AppFeatureFlagProvider = memo(({ children, storageKey, defaultState }: AppFeatureFlagProviderProps) => {
   const featureFlagStoreApi = useAppFeatureFlagStoreApi();
   const setFeatureFlagStore = useAppSetFeatureFlagStore();
   const { user } = useALContext();
 
-  // Load feature flags from localStorage if the user is an admin
+  // Load feature flags from storage if the user is an admin
   // If user is not an admin, no-op
   useEffect(() => {
     if (!isUserFeatureFlagAdmin(user)) return;
@@ -34,7 +38,7 @@ export const AppFeatureFlagProvider = memo(({ children, storageKey, defaultState
     setFeatureFlagStore(loadFeatureFlags(storageKey, defaultState));
   }, [setFeatureFlagStore, storageKey, user]);
 
-  // Subscribe to feature flag store changes and save to localStorage
+  // Subscribe to feature flag store changes and save to storage
   // only if the user is an admin
   useEffect(() => {
     if (!isUserFeatureFlagAdmin(user)) return;

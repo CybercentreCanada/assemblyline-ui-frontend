@@ -14,6 +14,10 @@ export type ManageFeatureFlagProps = {
   definitions: AppFeatureFlagDefinition[];
 };
 
+/**
+ * @name ManageFeatureFlags
+ * @description Lists the feature flag definitions with a toggle for each one and shows a message when a flag is updated.
+ */
 export const ManageFeatureFlags = memo(({ definitions }: ManageFeatureFlagProps) => {
   const { t } = useTranslation(['featureFlags', 'translation']);
   const theme = useTheme();

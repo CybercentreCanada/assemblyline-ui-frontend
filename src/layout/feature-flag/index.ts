@@ -1,3 +1,4 @@
+export { AppFeatureFlagged } from './components/FeatureFlagged';
 export { ManageFeatureFlags, type ManageFeatureFlagProps } from './components/ManageFeatureFlags';
 export {
   useAppFeatureFlags,
@@ -19,4 +20,3 @@ export {
   useAppSetFeatureFlagStore
 } from './feature-flag.providers';
 export type { AppFeatureFlagProviderProps } from './feature-flag.providers';
-export { AppFeatureFlagged } from './feature-flagged.component';

@@ -2,7 +2,7 @@ import { useClue } from '@cccsaurora/clue-ui';
 import { DEFAULT_APP_CONFIG_STORE } from 'app/core.config';
 import { DEFAULT_APP_INTERFACE_STORE } from 'app/core.interface';
 import { APP_PREFERENCE_SCHEMA, APP_PREFERENCE_STORAGE_KEY, DEFAULT_APP_PREFERENCE_STORE } from 'app/core.preference';
-import { DEFAULT_FEATURE_FLAG_STATE, FEATURE_FLAGS_STORAGE_KEY } from 'app/layout.feature-flag';
+import { APP_FEATURE_FLAGS_STORAGE_KEY, APP_FEATURE_FLAG_DEFAULT_STATE } from 'app/layout.feature-flag';
 import Routes from 'app/routes';
 import useMyPreferences from 'app/useMyPreferences';
 import useMySitemap from 'app/useMySitemap';
@@ -132,8 +132,8 @@ export const MyApp: React.FC = () => {
                 // search={mySearch}
               >
                 <AppFeatureFlagProvider
-                  storageKey={FEATURE_FLAGS_STORAGE_KEY}
-                  defaultState={DEFAULT_FEATURE_FLAG_STATE}
+                  storageKey={APP_FEATURE_FLAGS_STORAGE_KEY}
+                  defaultState={APP_FEATURE_FLAG_DEFAULT_STATE}
                 >
                   <MyAppMain />
                 </AppFeatureFlagProvider>
