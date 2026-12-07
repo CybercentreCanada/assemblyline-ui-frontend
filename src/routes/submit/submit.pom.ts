@@ -29,13 +29,11 @@ export class SubmitPage extends PageObjectModel {
   private readonly tab: TabContainer<SubmitTab>;
   private readonly hashInput: TextInput;
   public readonly fileTypeInput: TextInput;
-  private readonly fileInput: Locator;
 
   constructor(page: Page) {
     super(page, 'Submit page', '/submit');
     this.bannerImage = this.page.locator('img[src="/images/banner.svg"], img[src="/images/banner_dark.svg"]');
-    this.fileDropper = this.page.locator('#file_dropzone');
-    this.fileInput = this.page.locator('#file_dropper');
+    this.fileDropper = this.page.locator('#file_dropper');
     this.cancelButton = this.page.locator('button#cancel');
     this.submitButton = this.page.locator('button#submit');
     this.searchButton = this.page.locator('button#check-if-a-file-matching-your-input-exist-in-the-system');
@@ -63,7 +61,7 @@ export class SubmitPage extends PageObjectModel {
   async uploadFile(filePath: string) {
     const fileName = path.basename(filePath);
     await test.step(`Uploading file: ${fileName}`, async () => {
-      await this.fileInput.setInputFiles(filePath, { timeout: SHORT_TIMEOUT });
+      await this.fileDropper.setInputFiles(filePath, { timeout: SHORT_TIMEOUT });
     });
   }
 
