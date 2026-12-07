@@ -1,5 +1,6 @@
 {
   "analysing_code": "Demander aux robots de donner un sens à ce code...",
+  "ascii": "ASCII",
   "code_summary": "Résumé du code",
   "detail": "Détails de l'analyse du fichier",
   "download": "Télécharger le fichier",
@@ -18,5 +19,6 @@
   "submit.success": "La sélection a été soumise avec succès pour l’analyse dynamique. Vous allez être redirigé…",
   "submit.with": "Soumettre avec",
   "submit_content": "Soumettre le contenu actuel",
-  "title": "Visualisateur de Fichiers"
+  "title": "Visualisateur de Fichiers",
+  "utf-8": "UTF-8"
 }

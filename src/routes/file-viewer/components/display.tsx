@@ -69,6 +69,7 @@ const Watermark = styled('div')(({ theme }) => ({
 
 type Props = {
   sha256: string;
+  encoding?: 'ascii' | 'utf-8';
   type?: string;
   codeAllowed?: boolean;
   archiveOnly?: boolean;
@@ -76,8 +77,9 @@ type Props = {
   onDataTruncated?: (truncated: boolean) => void;
 };
 
-const WrappedASCIISection: React.FC<Props> = ({
+const WrappedDisplaySection: React.FC<Props> = ({
   sha256,
+  encoding = 'ascii',
   type: propType = null,
   codeAllowed = false,
   archiveOnly = false,
@@ -137,7 +139,7 @@ const WrappedASCIISection: React.FC<Props> = ({
   useEffect(() => {
     if (!sha256 || data) return;
     apiCall<{ content: string; truncated: boolean }>({
-      url: `/api/v4/file/ascii/${sha256}/`,
+      url: `/api/v4/file/display/${sha256}/?encoding=${encoding}`,
       allowCache: true,
       onEnter: () => {
         setData(null);
@@ -152,7 +154,7 @@ const WrappedASCIISection: React.FC<Props> = ({
       onFailure: api_data => setError(api_data.api_error_message)
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data, sha256]);
+  }, [data, encoding, sha256]);
 
   useEffect(() => {
     if (showCodeSummary && !codeSummary && !codeError && !analysing) {
@@ -168,7 +170,7 @@ const WrappedASCIISection: React.FC<Props> = ({
       setCodeSummary(null);
       setCodeTruncated(false);
     };
-  }, [sha256]);
+  }, [encoding, sha256]);
 
   if (!currentUser.roles.includes('file_detail')) return <ForbiddenPage />;
   else if (error) return <Alert severity="error">{error}</Alert>;
@@ -233,5 +235,5 @@ const WrappedASCIISection: React.FC<Props> = ({
     );
 };
 
-export const ASCIISection = React.memo(WrappedASCIISection);
-export default ASCIISection;
+export const DisplaySection = React.memo(WrappedDisplaySection);
+export default DisplaySection;

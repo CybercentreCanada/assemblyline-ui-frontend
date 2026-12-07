@@ -1,5 +1,6 @@
 {
   "analysing_code": "Asking the robots to make sense of this code...",
+  "ascii": "ASCII",
   "code_summary": "Code Summary",
   "detail": "File analysis details",
   "download": "Download file",
@@ -18,5 +19,6 @@
   "submit.success": "Selection successfully submitted for dynamic analysis. You will be redirected...",
   "submit.with": "Submit with",
   "submit_content": "Submit the current content",
-  "title": "File viewer"
+  "title": "File viewer",
+  "utf-8": "UTF-8"
 }
