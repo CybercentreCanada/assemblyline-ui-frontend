@@ -1,4 +1,4 @@
-import { useAppConfigStore } from 'core/config';
+import useALContext from 'core/config/useALContext';
 import { getRouteParamFromKey, useAppLocationParamStore, useAppPageKey } from 'core/router';
 import type { ComponentType, MemoExoticComponent, PropsWithChildren, ReactNode } from 'react';
 import { memo } from 'react';
@@ -14,9 +14,10 @@ export type ForbiddenBoundaryProps = PropsWithChildren<{
 
 export const ForbiddenBoundary = memo(
   ({ forbidden = () => false, FallbackComponent = <ForbiddenPage />, children }: ForbiddenBoundaryProps) => {
+    const context = useALContext();
     const pageKey = useAppPageKey();
     const params = useAppLocationParamStore(s => getRouteParamFromKey(s, pageKey));
-    const isForbidden = useAppConfigStore(s => forbidden(params, s));
+    const isForbidden = !context?.user || forbidden(params, context);
     return isForbidden ? <>{toElement(FallbackComponent)}</> : <>{children}</>;
   }
 );

@@ -17,6 +17,16 @@ declare global {
       /** Store currently inspected in the debug panel. */
       store: AppDebugStoreName;
     };
+    /** Side drawer panel state. */
+    drawer: {
+      /** Whether the drawer is expanded to maximized width. */
+      maximized: boolean;
+    };
+    /** Template-level runtime measurements. */
+    template: {
+      /** Last measured appbar height in pixels. */
+      appBarHeight: number;
+    };
   };
 }
 
@@ -27,5 +37,11 @@ export const DEFAULT_APP_INTERFACE_STORE: AppInterfaceStore = {
     nextSnapshotId: 0,
     snapshotId: null,
     store: 'Config'
+  },
+  drawer: {
+    maximized: false
+  },
+  template: {
+    appBarHeight: -1
   }
 };

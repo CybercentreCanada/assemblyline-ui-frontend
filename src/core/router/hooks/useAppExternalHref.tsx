@@ -86,10 +86,7 @@ export const useAppExternalHref = function <const Origin extends AppRoute['path'
           prevPageParams as never
         ) as never;
 
-        const nextPage =
-          operation === 'only'
-            ? getPageFromParam(locationState, nextPageInput)
-            : getPageFromInput(locationState, nextPageInput);
+        const nextPage = getPageFromInput(locationState, nextPageInput);
 
         return getExternalHrefFromPage(locationState, nextPage);
       };

@@ -19,6 +19,7 @@ import {
   AppNavigationProvider,
   AppNavigationStoreProvider,
   AppPageKeyStoreProvider,
+  AppRouterLayout,
   AppRouterPanelLayout,
   AppRouterProvider,
   AppRouterStoreProvider
@@ -138,7 +139,9 @@ export const MyApp: React.FC = () => {
                     user={myUser}
                     // search={mySearch}
                   >
-                    <MyAppMain />
+                    <AppRouterLayout>
+                      <MyAppMain />
+                    </AppRouterLayout>
                   </AppProvider>
                 </QuotaProvider>
               </SafeResultsProvider>

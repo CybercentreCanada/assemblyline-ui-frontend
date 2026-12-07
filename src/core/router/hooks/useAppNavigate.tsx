@@ -162,7 +162,7 @@ export function useAppNavigate<const Origin extends AppRoute['path']>() {
         const prevPageKey = findPageKeyFromPanelKey(routerState, destinationPanelKey);
         const prevPageParam = getRouteParamFromKey<Origin>(locationState, prevPageKey);
         const nextPageParam = applyNavigationDispatch(dispatch, prevPageParam as never) as never;
-        const nextPageInput = getPageFromParam<Destination>(locationState, nextPageParam);
+        const nextPageInput = getPageFromInput<Destination>(locationState, nextPageParam);
         const context = { operation: 'only', originPageKey: prevPageKey, targetPanelKey: destinationPanelKey };
         const nextPage = resolveNotFoundPage(nextPageInput, nextPageParam, context);
 
