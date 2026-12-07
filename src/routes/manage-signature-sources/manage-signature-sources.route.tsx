@@ -29,7 +29,6 @@ import { createAppRoute } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
 import { useAppUser } from 'core/template/components/app/hooks';
 import PageFullWidth from 'core/template/components/pages/PageFullWidth';
-import useDrawer from 'layout/drawer/drawer.hooks';
 import type { CustomUser } from 'models/api/user';
 import type { UpdateConfig, UpdateSource } from 'models/base/service';
 import { DEFAULT_SOURCE } from 'models/base/service';
@@ -43,7 +42,6 @@ import Classification from 'ui/Classification';
 import ConfirmationDialog from 'ui/ConfirmationDialog';
 import { PageHeader } from 'ui/layouts/PageHeader';
 import Moment from 'ui/Moment';
-import { RouterPrompt } from 'ui/RouterPrompt';
 
 const CardCaption = memo(
   styled('div')(() => ({
@@ -260,8 +258,6 @@ export const SourceDetailDrawer = memo(
             setModified={setModified}
             showDetails={false}
           />
-
-          <RouterPrompt when={modified} />
         </div>
       )
     );
@@ -493,7 +489,6 @@ export const ServiceDetail = memo(
     const theme = useTheme();
     const { c12nDef } = useALContext();
     const { apiCall } = useMyAPI();
-    const { closeGlobalDrawer, setGlobalDrawer } = useDrawer();
     const { showSuccessMessage } = useMySnackbar();
 
     const [open, setOpen] = useState<boolean>(true);
@@ -508,19 +503,6 @@ export const ServiceDetail = memo(
         }
       });
     };
-
-    const openDrawer = useCallback((currentService: string, source, defaults) => {
-      setGlobalDrawer(
-        <SourceDetailDrawer
-          service={currentService}
-          base={source}
-          defaults={defaults}
-          generatesSignatures={generatesSignatures}
-          onClose={closeGlobalDrawer}
-        />
-      );
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
 
     return useMemo(
       () => (
@@ -549,22 +531,6 @@ export const ServiceDetail = memo(
                     color: theme.palette.mode === 'dark' ? theme.palette.success.light : theme.palette.success.dark,
                     margin: '-4px 0'
                   }}
-                  onClick={() =>
-                    openDrawer(
-                      service,
-                      {
-                        ...DEFAULT_SOURCE,
-                        update_interval: updateIntervalSeconds,
-                        default_classification: c12nDef.UNRESTRICTED,
-                        pattern: defaultPattern
-                      },
-                      {
-                        update_interval: updateIntervalSeconds,
-                        default_classification: c12nDef.UNRESTRICTED,
-                        pattern: defaultPattern
-                      }
-                    )
-                  }
                   size="large"
                 >
                   <AddCircleOutlineOutlinedIcon />
@@ -614,13 +580,7 @@ export const ServiceDetail = memo(
             <div>
               {sources.length !== 0 ? (
                 sources.map((source, id) => (
-                  <SourceCard
-                    key={id}
-                    source={source}
-                    service={service}
-                    onClick={() => openDrawer(service, source, source)}
-                    generatesSignatures={generatesSignatures}
-                  />
+                  <SourceCard key={id} source={source} service={service} generatesSignatures={generatesSignatures} />
                 ))
               ) : (
                 <Typography variant="subtitle1" color="textSecondary" style={{ marginTop: theme.spacing(1) }}>
@@ -631,7 +591,7 @@ export const ServiceDetail = memo(
           </Collapse>
         </div>
       ),
-      [generatesSignatures, open, openDrawer, service, sources, t, theme, triggerSourceUpdateAll, updateIntervalSeconds]
+      [generatesSignatures, open, service, sources, t, theme, triggerSourceUpdateAll, updateIntervalSeconds]
     );
   }
 );

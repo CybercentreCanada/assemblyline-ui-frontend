@@ -45,7 +45,6 @@ import SecurityToken from 'routes/user/components/token';
 import Classification from 'ui/Classification';
 import ConfirmationDialog from 'ui/ConfirmationDialog';
 import CustomChip from 'ui/CustomChip';
-import { RouterPrompt } from 'ui/RouterPrompt';
 
 type ParsedUser = Omit<
   User,
@@ -1043,8 +1042,6 @@ export const UserPage = memo(({ username = null }: UserPageProps) => {
               </Table>
             </TableContainer>
           )}
-
-          <RouterPrompt when={modified} />
 
           {user && modified ? (
             <div

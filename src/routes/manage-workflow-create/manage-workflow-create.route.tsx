@@ -182,8 +182,6 @@ export const ManageWorkflowCreatePage = memo(() => {
 
   return (
     <PageCenter margin={2} width="100%">
-      {/* <RouterPrompt when={modified && !loading} /> */}
-
       {c12nDef.enforce && (
         <div style={{ paddingBottom: theme.spacing(2) }}>
           <Classification

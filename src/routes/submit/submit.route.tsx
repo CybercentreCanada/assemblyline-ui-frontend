@@ -145,7 +145,7 @@ export const SubmitContent = memo(() => {
   const setMetadataFromURL = useCallback(
     (params: typeof search) => {
       const metadata = params.get('metadata');
-      if (metadata) form.setFieldValue('metadata.data', metadata as Metadata);
+      if (metadata) form.setFieldValue('metadata.data', metadata);
     },
     [form]
   );
@@ -173,7 +173,7 @@ export const SubmitContent = memo(() => {
       form.setFieldValue('raw.value', raw);
       calculateFileHash(tempFile)
         .then(hash => form.setFieldValue('raw.hash', hash))
-        // eslint-disable-next-line no-console
+
         .catch(console.error);
     },
     [form]
@@ -396,7 +396,7 @@ export const SubmitRoute = createAppRoute({
     description: s.string('').source('transient'),
     filetypeOverride: s.string(null).source('transient'),
     hash: s.string(null),
-    metadata: s.object(null).source('transient'),
+    metadata: s.object(null as Metadata).source('transient'),
     priority: s.enum(null, [500, 1000, 1500]).source('transient').nullable(),
     profile: s.string(null).source('transient'),
     raw: s.string('').source('transient'),
@@ -422,7 +422,10 @@ export const SubmitRootRoute = createAppRoute({
     description: s.string('').source('transient').nullable(),
     filetypeOverride: s.string(null).source('transient').nullable(),
     hash: s.string(null),
-    metadata: s.object(null).source('transient').nullable(),
+    metadata: s
+      .object(null as Metadata)
+      .source('transient')
+      .nullable(),
     priority: s.enum(null, [500, 1000, 1500]).source('transient').nullable(),
     profile: s.string(null).source('transient').nullable(),
     raw: s.string('').source('transient').nullable(),
