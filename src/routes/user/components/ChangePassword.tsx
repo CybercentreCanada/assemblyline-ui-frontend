@@ -40,6 +40,9 @@ export const ChangePassword = memo(({ user, onCancel, onSave }: ChangePasswordPr
   const showValidationError = submitAttempted || hasBothPasswords;
   const displayedError = serverError ?? (showValidationError ? validationError : null);
 
+  // Stays null until both passwords are entered and match
+  const passwordToSave = validationError ? null : newPassword;
+
   const handleNewPasswordChange = useCallback((event: ChangeEvent<HTMLInputElement>) => {
     setNewPassword(event.target.value);
     setServerError(null);
@@ -54,31 +57,37 @@ export const ChangePassword = memo(({ user, onCancel, onSave }: ChangePasswordPr
     setShowPassword(previous => !previous);
   }, []);
 
+  const savePassword = useCallback(
+    (targetUser: CustomUser, password: string) => {
+      setServerError(null);
+      const userToSave = { ...targetUser, new_pass: password, new_pass_confirm: password };
+
+      apiCall({
+        url: `/api/v4/user/${targetUser.uname}/`,
+        method: 'POST',
+        body: userToSave,
+        onSuccess: () => {
+          showSuccessMessage(t('password.updated'));
+          setServerError(null);
+          setSubmitAttempted(false);
+          onSave(userToSave);
+        },
+        onFailure(api_data) {
+          setServerError(api_data.api_error_message);
+        },
+        onEnter: () => setLoading(true),
+        onExit: () => setLoading(false)
+      });
+    },
+    [showSuccessMessage, t, onSave]
+  );
+
   const handleUpdatePassword = useCallback(() => {
     setSubmitAttempted(true);
-    if (validationError) {
-      return;
+    if (passwordToSave !== null) {
+      savePassword(user, passwordToSave);
     }
-    setServerError(null);
-    const userToSave = { ...user, new_pass: newPassword, new_pass_confirm: newPassword };
-
-    apiCall({
-      url: `/api/v4/user/${user.uname}/`,
-      method: 'POST',
-      body: userToSave,
-      onSuccess: () => {
-        showSuccessMessage(t('password.updated'));
-        setServerError(null);
-        setSubmitAttempted(false);
-        onSave(userToSave);
-      },
-      onFailure(api_data) {
-        setServerError(api_data.api_error_message);
-      },
-      onEnter: () => setLoading(true),
-      onExit: () => setLoading(false)
-    });
-  }, [validationError, user, newPassword, showSuccessMessage, t, onSave]);
+  }, [user, passwordToSave, savePassword]);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column' }}>
