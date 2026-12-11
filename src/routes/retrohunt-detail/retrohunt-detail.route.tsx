@@ -20,7 +20,7 @@ import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import PageFullSize from 'core/template/branding/AppPageCenter';
 import { useAppUser } from 'core/template/components/app/hooks';
-import useDrawer from 'layout/drawer/drawer.hooks';
+import useDrawer from 'layout/drawer/deprecated/useDrawer';
 import type { SearchResult } from 'models/api/search';
 import type { CustomUser, IndexDefinition } from 'models/api/user';
 import type { FileIndexed } from 'models/base/file';

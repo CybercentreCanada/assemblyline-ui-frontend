@@ -9,7 +9,7 @@ import RedirectSubmission from 'core/template/components/utils/RedirectSubmissio
 import LoadingScreen from 'layout/auth/loading/loading';
 import Logout from 'layout/auth/log-out/log-out.route';
 import Tos from 'layout/auth/terms-of-service/terms-of-service.route';
-import useDrawer from 'layout/drawer/drawer.hooks';
+import useDrawer from 'layout/drawer/deprecated/useDrawer';
 import { lazy, memo, Suspense, useEffect, useState } from 'react';
 import { matchPath, Navigate, Route, Routes, useLocation } from 'react-router';
 import Account from 'routes/account/account.route';

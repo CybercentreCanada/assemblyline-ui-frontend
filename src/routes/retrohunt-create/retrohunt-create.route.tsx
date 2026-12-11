@@ -16,7 +16,7 @@ import useALContext from 'core/config/useALContext';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
 import PageFullSize from 'core/template/branding/AppPageCenter';
 import { useAppUser } from 'core/template/components/app/hooks';
-import useDrawer from 'layout/drawer/drawer.hooks';
+import useDrawer from 'layout/drawer/deprecated/useDrawer';
 import type { CustomUser } from 'models/api/user';
 import type { Retrohunt, RetrohuntIndex } from 'models/base/retrohunt';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
