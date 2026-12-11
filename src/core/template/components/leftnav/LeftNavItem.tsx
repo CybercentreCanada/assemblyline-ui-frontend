@@ -1,9 +1,9 @@
 import { Box, ListItem, ListItemButton, ListItemIcon, ListItemText, Tooltip, useTheme } from '@mui/material';
+import { AppLink } from 'core/router';
 import type { AppLeftNavItem } from 'core/template/components/app/AppConfigs';
 import { useAppLeftNav, useAppUser } from 'core/template/components/app/hooks';
 import { memo, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
 
 type LeftNavItemProps = {
   item: AppLeftNavItem;
@@ -13,10 +13,18 @@ type LeftNavItemProps = {
   onClick: () => void;
 };
 
-const LeftNavItemInner = ({ item, context, popover, hideIcon, label, leftnavOpen }) => {
+type LeftNavItemInnerProps = {
+  item: AppLeftNavItem;
+  context: 'item' | 'group';
+  popover: boolean;
+  hideIcon: boolean;
+  label: string;
+};
+
+const LeftNavItemInner = ({ item, context, popover, hideIcon, label }: LeftNavItemInnerProps) => {
   const theme = useTheme();
   const nested = item.nested !== undefined ? item.nested : context === 'group';
-  const showIcon = useMemo(() => item.icon && !hideIcon, [item, hideIcon]);
+  const showIcon = useMemo(() => Boolean(item.icon) && !hideIcon, [item.icon, hideIcon]);
 
   const spacer = useMemo(
     () => (!nested ? null : <Box id="spacer" sx={{ marginLeft: theme.spacing(2) }} />),
@@ -58,9 +66,10 @@ const LeftNavItem = ({ item, context = 'item', popover = false, hideIcon = false
         <Tooltip title={!leftnav.open && !nested ? label : ''} aria-label={label} placement="right">
           <ListItemButton
             id={`left-nav-${item.id}`}
-            component={route ? Link : ListItemButton}
+            {...(route
+              ? { component: AppLink, nav: nav => nav.at(0).only(route), navDeps: [route] }
+              : { component: ListItemButton })}
             target={item.target}
-            to={route}
             dense={!!nested}
             key={text}
             onClick={onClick ? onClick : null}

@@ -16,7 +16,6 @@ import {
 } from 'routes/settings/settings.utils';
 import { Button } from 'ui/buttons/Button';
 import { PageHeader } from 'ui/layouts/PageHeader';
-import { RouterPrompt } from 'ui/RouterPrompt';
 
 export const HeaderSection = React.memo(() => {
   const { t } = useTranslation(['settings', 'submit']);
@@ -66,16 +65,6 @@ export const HeaderSection = React.memo(() => {
       }
       children={([tab, loading, submitting, modified, hasReset]) => (
         <>
-          {modified && (
-            <RouterPrompt
-              when={modified}
-              onAccept={() => {
-                form.setFieldValue('settings', s => resetPreviousSubmissionValues(s));
-                return true;
-              }}
-            />
-          )}
-
           <PageHeader
             primary={
               !tab

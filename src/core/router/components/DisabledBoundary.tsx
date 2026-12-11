@@ -1,4 +1,4 @@
-import { useAppConfigStore } from 'core/config';
+import useALContext from 'core/config/useALContext';
 import { getRouteParamFromKey, useAppLocationParamStore, useAppPageKey } from 'core/router';
 import type { ComponentType, MemoExoticComponent, PropsWithChildren, ReactNode } from 'react';
 import { memo } from 'react';
@@ -14,9 +14,10 @@ export type DisabledBoundaryProps = PropsWithChildren<{
 
 export const DisabledBoundary = memo(
   ({ disabled = () => false, FallbackComponent = <ForbiddenPage disabled />, children }: DisabledBoundaryProps) => {
+    const context = useALContext();
     const pageKey = useAppPageKey();
     const params = useAppLocationParamStore(s => getRouteParamFromKey(s, pageKey));
-    const isDisabled = useAppConfigStore(s => disabled(params, s));
+    const isDisabled = disabled(params, context);
     return isDisabled ? <>{toElement(FallbackComponent)}</> : <>{children}</>;
   }
 );

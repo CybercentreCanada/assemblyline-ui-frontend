@@ -1,6 +1,7 @@
 import { ClueDatabaseContext, ClueProvider } from '@cccsaurora/clue-ui';
 import i18n from 'app/core.i18n';
 import { AppErrorProvider } from 'core/error';
+import { AppRouterPanelLayout } from 'core/router';
 import type {
   AppOverrideConfigs,
   AppPreferenceConfigs,
@@ -9,7 +10,6 @@ import type {
   AppThemeConfigs
 } from 'core/template/components/app/AppConfigs';
 import { AppContext } from 'core/template/components/app/AppContexts';
-import { AppDrawerContainer } from 'core/template/components/app/AppDrawerContainer';
 import type { AppSearchService } from 'core/template/components/app/AppSearchService';
 import type { AppUser, AppUserService } from 'core/template/components/app/AppUserService';
 import AppBarProvider from 'core/template/components/app/providers/AppBarProvider';
@@ -24,7 +24,7 @@ import AppUserProvider from 'core/template/components/app/providers/AppUserProvi
 import AssistantProvider from 'layout/assistant/assistant.providers';
 import CarouselProvider from 'layout/carousel/carousel.providers';
 import { AppDebugLayout } from 'layout/debug';
-import DrawerProvider from 'layout/drawer/drawer.providers';
+import { AppDrawerLayout } from 'layout/drawer';
 import { ExternalLookupProvider } from 'layout/external-lookup/external-lookup.providers';
 import HighlightProvider from 'layout/highlighter/highlighter.providers';
 import type { WhoAmIProps } from 'models/api/user';
@@ -137,17 +137,15 @@ export const AppProviderInner = <U extends AppUser>({
                         <AppDebugLayout>
                           <CarouselProvider>
                             <AppDrawerProvider>
-                              <DrawerProvider>
-                                <AppBarProvider search={search}>
-                                  <AppBreadcrumbsProvider>
-                                    <AppLeftNavProvider>
-                                      <AppDrawerContainer>
-                                        <AppLayoutProvider>{children}</AppLayoutProvider>
-                                      </AppDrawerContainer>
-                                    </AppLeftNavProvider>
-                                  </AppBreadcrumbsProvider>
-                                </AppBarProvider>
-                              </DrawerProvider>
+                              <AppBarProvider search={search}>
+                                <AppBreadcrumbsProvider>
+                                  <AppLeftNavProvider>
+                                    <AppDrawerLayout content={<AppRouterPanelLayout panelKey={1} />}>
+                                      <AppLayoutProvider>{children}</AppLayoutProvider>
+                                    </AppDrawerLayout>
+                                  </AppLeftNavProvider>
+                                </AppBreadcrumbsProvider>
+                              </AppBarProvider>
                             </AppDrawerProvider>
                           </CarouselProvider>
                         </AppDebugLayout>
