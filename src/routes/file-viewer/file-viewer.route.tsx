@@ -49,6 +49,7 @@ import SelectionProvider, { useSelection } from 'routes/file-viewer/file-viewer.
 import { ForbiddenPage } from 'routes/forbidden/forbidden.page';
 import { FileDownloader } from 'ui/buttons/FileDownloader';
 import { IconButton } from 'ui/buttons/IconButton';
+import type { SearchType } from 'ui/HexViewer';
 import { TabContainer } from 'ui/TabContainer';
 
 loader.config({ paths: { vs: '/cdn/monaco_0.35.0/vs' } });
@@ -63,6 +64,8 @@ const TabContent = styled('div')(({ theme }) => ({
 export const TAB_OPTIONS = ['ascii', 'code', 'strings', 'hex', 'image'] as const;
 
 export type Tab = (typeof TAB_OPTIONS)[number];
+
+const FILE_VIEWER_SEARCH_TYPES = ['cursor', 'hex', 'text'] as const satisfies readonly [SearchType, ...SearchType[]];
 
 export const DEFAULT_TAB: Tab = 'ascii';
 
@@ -479,7 +482,7 @@ export const FileViewerRoute = createAppRoute({
   search: s => ({
     cursor: s.number(null),
     endIndex: s.number(null),
-    mode: s.enum('text', ['cursor', 'hex', 'text']),
+    mode: s.enum('text', FILE_VIEWER_SEARCH_TYPES),
     query: s.string(''),
     scroll: s.number(null),
     selectedResult: s.number(null),
@@ -507,7 +510,7 @@ export const FileViewerRootRoute = createAppRoute({
   search: s => ({
     cursor: s.number(null),
     endIndex: s.number(null),
-    mode: s.enum('text', ['cursor', 'hex', 'text']),
+    mode: s.enum('text', FILE_VIEWER_SEARCH_TYPES),
     query: s.string(''),
     scroll: s.number(null),
     selectedResult: s.number(null),
