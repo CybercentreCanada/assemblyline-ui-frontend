@@ -43,6 +43,10 @@ const LIBRARY_FORM_STORE: LibraryFormStore = Object.freeze({
   }
 });
 
+type LibraryTab = LibraryFormStore['state']['tab'];
+
+export const LIBRARY_TAB_VALUES = Object.keys(LIBRARY_FORM_STORE.components) as [LibraryTab, ...LibraryTab[]];
+
 export const { FormProvider, useForm } = createFormContext<LibraryFormStore>({
   defaultValues: structuredClone(LIBRARY_FORM_STORE)
 });

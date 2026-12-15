@@ -5,7 +5,7 @@ import { TableOfContentLayout, useTableOfContent } from 'features/table-of-conte
 import React, { memo, useCallback, useEffect, useMemo } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router';
 import type { LibraryFormStore } from 'routes/development-library/contexts/form';
-import { FormProvider, useForm } from 'routes/development-library/contexts/form';
+import { FormProvider, LIBRARY_TAB_VALUES, useForm } from 'routes/development-library/contexts/form';
 import { DateTimeSection } from 'routes/development-library/sections/DateTime';
 import { HashParamsSection } from 'routes/development-library/sections/HashParams';
 import { InputsSection } from 'routes/development-library/sections/Inputs';
@@ -150,16 +150,7 @@ export const DevelopmentLibraryRoute = createAppRoute({
 
   path: '/development/library',
   search: s => ({
-    tab: s.enum(null, [
-      'datetime',
-      'hash_params',
-      'inputs',
-      'layout',
-      'list',
-      'list_inputs',
-      'path_params',
-      'search_params'
-    ])
+    tab: s.enum(null, LIBRARY_TAB_VALUES)
   }),
 
   ancestor: '/development',
