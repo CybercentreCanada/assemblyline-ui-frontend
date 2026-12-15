@@ -26,7 +26,7 @@ import type { Dispatch, SetStateAction } from 'react';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate, useParams } from 'react-router';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { ForbiddenPage } from 'routes/forbidden/forbidden.page';
 import AlertsTable from 'routes/search/components/alerts';
 import FilesTable from 'routes/search/components/files';

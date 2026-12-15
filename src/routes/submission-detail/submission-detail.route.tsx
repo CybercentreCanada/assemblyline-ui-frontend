@@ -59,7 +59,7 @@ import moment from 'moment';
 import { memo, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate, useParams } from 'react-router';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import Detection from 'routes/file-detail/components/detection';
 import { FileDetailContent } from 'routes/file-detail/file-detail.route';
 import { ForbiddenPage } from 'routes/forbidden/forbidden.page';

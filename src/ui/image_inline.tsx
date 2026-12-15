@@ -4,7 +4,7 @@ import useMyAPI from 'core/api/hooks/useMyAPI';
 import useCarousel from 'layout/carousel/carousel.hooks';
 import type { Image, ImageBody } from 'models/base/result_body';
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 
 type ImageInlineBodyProps = {
   body: ImageBody;

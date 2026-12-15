@@ -9,7 +9,7 @@ import type { SearchResult } from 'models/api/search';
 import { LABELS_COLOR_MAP, type FileIndexed, type LabelCategories } from 'models/base/file';
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { FileDownloader } from 'ui/buttons/FileDownloader';
 import Classification from 'ui/Classification';
 import CustomChip from 'ui/CustomChip';

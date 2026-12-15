@@ -22,8 +22,8 @@ import {
   useTheme
 } from '@mui/material';
 import React, { memo, useCallback, useMemo, useState } from 'react';
-import type { LinkProps } from 'react-router-dom';
-import { Link } from 'react-router-dom';
+import type { LinkProps } from 'react-router';
+import { Link } from 'react-router';
 
 type PageNavigationDrawerProps = {
   open: DrawerProps['open'];

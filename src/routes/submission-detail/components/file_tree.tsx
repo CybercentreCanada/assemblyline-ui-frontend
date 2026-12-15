@@ -9,8 +9,7 @@ import useSafeResults from 'layout/safe-results/safe-results.hooks';
 import type { SubmissionTree, Tree } from 'models/api/submission';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router';
 import Verdict from 'ui/Verdict';
 
 const MAX_FILE_COUNT = 500;

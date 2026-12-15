@@ -1,7 +1,7 @@
 import { useTheme } from '@mui/material';
 import React from 'react';
 import ReactMarkdown from 'react-markdown';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import remarkGfm from 'remark-gfm';
 
 export type MarkdownProps = {
