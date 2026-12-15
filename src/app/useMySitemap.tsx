@@ -1,5 +1,6 @@
 import AccountCircleOutlinedIcon from '@mui/icons-material/AccountCircleOutlined';
 import AccountTreeOutlinedIcon from '@mui/icons-material/AccountTreeOutlined';
+import AltRouteOutlinedIcon from '@mui/icons-material/AltRouteOutlined';
 import ApiIcon from '@mui/icons-material/Api';
 import ArchiveOutlinedIcon from '@mui/icons-material/ArchiveOutlined';
 import AssignmentOutlinedIcon from '@mui/icons-material/AssignmentOutlined';
@@ -343,6 +344,12 @@ export default function useMySitemap() {
         path: '/development/library',
         title: t('drawer.development.library'),
         icon: <LibraryBooksIcon />,
+        breadcrumbs: ['/development']
+      },
+      {
+        path: '/development/routes',
+        title: t('drawer.development.routes'),
+        icon: <AltRouteOutlinedIcon />,
         breadcrumbs: ['/development']
       },
       {
