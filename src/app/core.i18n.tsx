@@ -22,6 +22,8 @@ import tosEN from 'layout/auth/terms-of-service/terms-of-service.i18n.en.json';
 import tosFR from 'layout/auth/terms-of-service/terms-of-service.i18n.fr.json';
 import carouselEN from 'layout/carousel/carousel.i18n.en.json';
 import carouselFR from 'layout/carousel/carousel.i18n.fr.json';
+import drawerEN from 'layout/drawer/drawer.i18n.en.json';
+import drawerFR from 'layout/drawer/drawer.i18n.fr.json';
 import notificationEN from 'layout/notifications/notifications.i18n.en.json';
 import notificationFR from 'layout/notifications/notifications.i18n.fr.json';
 import { initReactI18next } from 'react-i18next';
@@ -153,6 +155,7 @@ const resources = {
     dashboard: dashboardEN,
     dateTime: dateTimeEN,
     developmentAPI: developmentAPIEN,
+    drawer: drawerEN,
     error: errorEN,
     error403: forbiddenEN,
     error404: notFoundEN,
@@ -222,6 +225,7 @@ const resources = {
     dashboard: dashboardFR,
     dateTime: dateTimeFR,
     developmentAPI: developmentAPIFR,
+    drawer: drawerFR,
     error: errorFR,
     error403: forbiddenFR,
     error404: notFoundFR,
