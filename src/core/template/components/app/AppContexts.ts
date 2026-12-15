@@ -57,6 +57,7 @@ export type AppLayoutContextType = {
   ready: boolean; // is the layout ready?
   current: AppLayoutMode; // the current mode of the layout ['side' | 'top].
   mode: AppLayoutMode | 'focus'; // indicates which layout is currently active (as a union of AppLayoutMode + 'focus').
+  showNavs: boolean; // whether the app bar and left navigation should be visible.
   hideMenus: () => void; // hide the left nav menu and the app bar.
   setReady: (ready: boolean) => void; // specifiy whether the applayout is ready to render.
   toggle: () => void; // toggle between 'top' and 'side' layout mode.
