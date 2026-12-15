@@ -39,7 +39,7 @@ import type { Submission } from 'models/base/submission';
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate, useParams } from 'react-router';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { ASCIISection } from 'routes/file-viewer/components/ascii';
 import CodeSection from 'routes/file-viewer/components/code_summary';
 import { HexSection } from 'routes/file-viewer/components/hex';

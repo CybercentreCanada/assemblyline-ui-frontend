@@ -21,8 +21,7 @@ import type { File } from 'models/base/result';
 import type { Submission } from 'models/base/submission';
 import React, { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useLocation, useNavigate } from 'react-router';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { DEFAULT_TAB, TAB_OPTIONS } from 'routes/file-viewer/file-viewer.route';
 import { IconButton } from 'ui/buttons/IconButton';
 

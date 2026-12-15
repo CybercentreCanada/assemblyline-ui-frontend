@@ -11,7 +11,7 @@ import type { Error, ErrorType } from 'models/base/error';
 import type { ReactElement } from 'react';
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { bytesToSize } from 'shared/utils/utils';
 import {
   DivTable,

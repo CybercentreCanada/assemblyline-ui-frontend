@@ -13,8 +13,7 @@ import useMySnackbar from 'core/snackbar/snackbar.hooks';
 import type { Workflow } from 'models/base/workflow';
 import React, { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useLocation, useNavigate } from 'react-router';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router';
 import ConfirmationDialog from 'ui/ConfirmationDialog';
 
 type RunWorkflowActionProps = {

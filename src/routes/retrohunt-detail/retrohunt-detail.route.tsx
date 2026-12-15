@@ -30,7 +30,7 @@ import type { Retrohunt, RetrohuntProgress } from 'models/base/retrohunt';
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate, useParams } from 'react-router';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { FileDetailContent } from 'routes/file-detail/file-detail.route';
 import { ForbiddenPage } from 'routes/forbidden/forbidden.page';
 import { NotFoundPage } from 'routes/not-found/not-found.route';

@@ -6,7 +6,7 @@ import useMySnackbar from 'core/snackbar/snackbar.hooks';
 import type { File, SimilarResult, SimilarResults, SimilarType } from 'models/api/file';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { safeFieldValueURI } from 'shared/utils/utils';
 import {
   GridLinkRow,
