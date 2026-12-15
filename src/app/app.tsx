@@ -44,7 +44,7 @@ import { LoginPage } from 'layout/auth/log-in/log-in.route';
 import { QuotaPage } from 'layout/auth/quota/quota.route';
 import { ToSPage } from 'layout/auth/terms-of-service/terms-of-service.route';
 import CarouselProvider from 'layout/carousel/carousel.providers';
-import DrawerProvider from 'layout/drawer/deprecated/DrawerProvider';
+import DrawerProvider from 'layout/drawer/drawer.providers';
 import { ExternalLookupProvider } from 'layout/external-lookup/external-lookup.providers';
 import HighlightProvider from 'layout/highlighter/highlighter.providers';
 import QuotaProvider from 'layout/quota/quota.providers';
