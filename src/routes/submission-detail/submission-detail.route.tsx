@@ -1563,6 +1563,5 @@ export const SubmissionDetailRoute = createAppRoute({
   shorticon: () => <ListAltOutlinedIcon />,
   fullicon: () => <ListAltOutlinedIcon />,
 
-  disabled: () => false,
   forbidden: (_location, config) => !config.user.roles.includes('submission_view')
 });

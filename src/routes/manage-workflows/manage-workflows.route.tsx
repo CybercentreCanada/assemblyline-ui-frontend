@@ -249,6 +249,5 @@ export const ManageWorkflowsRoute = createAppRoute({
   shorticon: () => <BiNetworkChart fontSize="1.3rem" />,
   fullicon: () => <BiNetworkChart fontSize="1.3rem" />,
 
-  disabled: () => false,
   forbidden: (_location, config) => !config.user.roles.includes('workflow_view')
 });

@@ -186,6 +186,5 @@ export const AdminUsersRoute = createAppRoute({
   shorticon: () => <SupervisorAccountOutlinedIcon />,
   fullicon: () => <SupervisorAccountOutlinedIcon />,
 
-  disabled: () => false,
   forbidden: (_location, config) => !config.user.is_admin
 });

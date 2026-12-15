@@ -1066,6 +1066,5 @@ export const AlertDetailRoute = createAppRoute({
   shorticon: () => <BallotOutlinedIcon />,
   fullicon: () => <BallotOutlinedIcon />,
 
-  disabled: () => false,
   forbidden: (_location, config) => !config.user.roles.includes('alert_view')
 });

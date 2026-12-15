@@ -712,6 +712,5 @@ export const ManageSignatureSourcesRoute = createAppRoute({
   shorticon: () => <CodeOutlinedIcon />,
   fullicon: () => <CodeOutlinedIcon />,
 
-  disabled: () => false,
   forbidden: (_location, config) => !config.user.roles.includes('signature_manage')
 });

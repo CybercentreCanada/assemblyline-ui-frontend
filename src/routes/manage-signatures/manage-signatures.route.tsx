@@ -243,6 +243,5 @@ export const ManageSignaturesRoute = createAppRoute({
   shorticon: () => <FingerprintOutlinedIcon />,
   fullicon: () => <FingerprintOutlinedIcon />,
 
-  disabled: () => false,
   forbidden: (_location, config) => !config.user.roles.includes('signature_view')
 });

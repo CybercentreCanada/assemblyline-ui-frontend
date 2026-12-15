@@ -28,12 +28,8 @@ export const HelpRoute = createAppRoute({
 
   path: '/help',
 
-  ancestor: null,
   shortname: () => ['app_route.help.shortname', { ns: 'helpServices' }],
   fullname: () => ['app_route.help.fullname', { ns: 'helpServices' }],
   shorticon: () => <HelpOutlineOutlinedIcon />,
-  fullicon: () => <HelpOutlineOutlinedIcon />,
-
-  disabled: () => false,
-  forbidden: () => false
+  fullicon: () => <HelpOutlineOutlinedIcon />
 });

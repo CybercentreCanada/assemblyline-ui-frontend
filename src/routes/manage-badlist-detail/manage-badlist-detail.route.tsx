@@ -657,6 +657,5 @@ export const ManageBadlistDetailRoute = createAppRoute({
   shorticon: () => <BugReportOutlinedIcon />,
   fullicon: () => <BugReportOutlinedIcon />,
 
-  disabled: () => false,
   forbidden: (_location, config) => !config.user.roles.includes('badlist_view')
 });

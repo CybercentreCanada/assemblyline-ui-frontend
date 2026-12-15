@@ -35,12 +35,10 @@ export const AdminRoute = createAppRoute({
 
   path: '/admin',
 
-  ancestor: null,
   shortname: () => ['app_route.admin.shortname', { ns: 'adminActions' }],
   fullname: () => ['app_route.admin.fullname', { ns: 'adminActions' }],
   shorticon: () => <BusinessOutlinedIcon />,
   fullicon: () => <BusinessOutlinedIcon />,
 
-  disabled: () => false,
   forbidden: (_location, config) => !config.user.is_admin
 });

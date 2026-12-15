@@ -47,12 +47,8 @@ export const LogoutRoute = createAppRoute({
 
   path: '/logout',
 
-  ancestor: null,
   shortname: () => ['app_route.log_out.shortname', { ns: 'logout' }],
   fullname: () => ['app_route.log_out.fullname', { ns: 'logout' }],
   shorticon: () => <LogoutOutlinedIcon />,
-  fullicon: () => <LogoutOutlinedIcon />,
-
-  disabled: () => false,
-  forbidden: () => false
+  fullicon: () => <LogoutOutlinedIcon />
 });

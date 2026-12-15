@@ -31,12 +31,8 @@ export const LoadingRoute = createAppRoute({
 
   path: '/loading',
 
-  ancestor: null,
   shortname: () => ['app_route.loading.shortname', { ns: 'alerts' }],
   fullname: () => ['app_route.loading.fullname', { ns: 'alerts' }],
   shorticon: () => <PendingOutlinedIcon />,
-  fullicon: () => <PendingOutlinedIcon />,
-
-  disabled: () => false,
-  forbidden: () => false
+  fullicon: () => <PendingOutlinedIcon />
 });

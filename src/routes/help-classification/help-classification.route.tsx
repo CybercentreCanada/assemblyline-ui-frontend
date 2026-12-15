@@ -292,8 +292,5 @@ export const HelpClassificationRoute = createAppRoute({
   shortname: () => ['app_route.help_classification.shortname', { ns: 'helpClassification' }],
   fullname: () => ['app_route.help_classification.fullname', { ns: 'helpClassification' }],
   shorticon: () => <LabelOutlinedIcon />,
-  fullicon: () => <LabelOutlinedIcon />,
-
-  disabled: () => false,
-  forbidden: () => false
+  fullicon: () => <LabelOutlinedIcon />
 });

@@ -107,13 +107,11 @@ export const SettingsRoute = createAppRoute({
     tab: s.string('')
   }),
 
-  ancestor: null,
   shortname: location => ['app_route.settings_tab.shortname', { ns: 'settings', tab: location.path.tab }],
   fullname: location => ['app_route.settings_tab.fullname', { ns: 'settings', tab: location.path.tab }],
   shorticon: () => <SettingsOutlinedIcon />,
   fullicon: () => <SettingsOutlinedIcon />,
 
-  disabled: () => false,
   forbidden: (_location, config) => !config.user.is_admin && !config.user.roles.includes('self_manage')
 });
 
@@ -122,12 +120,10 @@ export const SettingsRootRoute = createAppRoute({
 
   path: '/settings',
 
-  ancestor: null,
   shortname: () => ['app_route.settings_root.shortname', { ns: 'settings' }],
   fullname: () => ['app_route.settings_root.fullname', { ns: 'settings' }],
   shorticon: () => <SettingsOutlinedIcon />,
   fullicon: () => <SettingsOutlinedIcon />,
 
-  disabled: () => false,
   forbidden: (_location, config) => !config.user.is_admin && !config.user.roles.includes('self_manage')
 });

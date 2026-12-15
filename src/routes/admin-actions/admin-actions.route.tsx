@@ -198,6 +198,5 @@ export const AdminActionsRoute = createAppRoute({
   shorticon: () => <PlaylistPlayOutlinedIcon />,
   fullicon: () => <PlaylistPlayOutlinedIcon />,
 
-  disabled: () => false,
   forbidden: (_location, config) => !config.user.is_admin
 });

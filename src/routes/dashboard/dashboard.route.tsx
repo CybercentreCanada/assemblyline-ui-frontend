@@ -1768,12 +1768,8 @@ export const DashboardRoute = createAppRoute({
 
   path: '/dashboard',
 
-  ancestor: null,
   shortname: () => ['app_route.dashboard.shortname', { ns: 'dashboard' }],
   fullname: () => ['app_route.dashboard.fullname', { ns: 'dashboard' }],
   shorticon: () => <DashboardOutlinedIcon />,
-  fullicon: () => <DashboardOutlinedIcon />,
-
-  disabled: () => false,
-  forbidden: () => false
+  fullicon: () => <DashboardOutlinedIcon />
 });

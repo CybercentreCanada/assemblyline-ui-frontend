@@ -34,12 +34,8 @@ export const QuotaRoute = createAppRoute({
 
   path: '/quota',
 
-  ancestor: null,
   shortname: () => ['app_route.quota.shortname', { ns: 'quota' }],
   fullname: () => ['app_route.quota.fullname', { ns: 'quota' }],
   shorticon: () => <SpeedOutlinedIcon />,
-  fullicon: () => <SpeedOutlinedIcon />,
-
-  disabled: () => false,
-  forbidden: () => false
+  fullicon: () => <SpeedOutlinedIcon />
 });

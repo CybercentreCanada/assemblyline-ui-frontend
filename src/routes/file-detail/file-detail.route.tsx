@@ -596,12 +596,10 @@ export const FileDetailRoute = createAppRoute({
     sid: s.string(null).source('transient')
   }),
 
-  ancestor: null,
   shortname: location => ['app_route.file_detail.shortname', { ns: 'fileDetail', id: location.path.id }],
   fullname: location => ['app_route.file_detail.fullname', { ns: 'fileDetail', id: location.path.id }],
   shorticon: () => <DescriptionOutlinedIcon />,
   fullicon: () => <DescriptionOutlinedIcon />,
 
-  disabled: () => false,
   forbidden: (_location, config) => !config.user.roles.includes('submission_view')
 });

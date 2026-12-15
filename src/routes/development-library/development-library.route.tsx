@@ -168,7 +168,6 @@ export const DevelopmentLibraryRoute = createAppRoute({
   shorticon: () => <LibraryBooksIcon />,
   fullicon: () => <LibraryBooksIcon />,
 
-  disabled: () => false,
   forbidden: (_location, config) =>
     !config.user.is_admin || !['development', 'staging'].includes(config.configuration.system.type)
 });

@@ -187,7 +187,7 @@ export const SubmitContent = memo(() => {
       form.setFieldValue('raw.value', raw);
       calculateFileHash(tempFile)
         .then(hash => form.setFieldValue('raw.hash', hash))
-        // eslint-disable-next-line no-console
+
         .catch(console.error);
     },
     [form]
@@ -425,14 +425,10 @@ export const SubmitRoute = createAppRoute({
     ttl: s.number(null).source('transient')
   }),
 
-  ancestor: null,
   shortname: () => ['app_route.submit.shortname', { ns: 'submit' }],
   fullname: () => ['app_route.submit.fullname', { ns: 'submit' }],
   shorticon: () => <PublishOutlinedIcon />,
-  fullicon: () => <PublishOutlinedIcon />,
-
-  disabled: () => false,
-  forbidden: () => false
+  fullicon: () => <PublishOutlinedIcon />
 });
 
 export const SubmitRootRoute = createAppRoute({
@@ -451,12 +447,8 @@ export const SubmitRootRoute = createAppRoute({
     ttl: s.number(null).source('transient').nullable()
   }),
 
-  ancestor: null,
   shortname: () => ['app_route.submit.shortname', { ns: 'submit' }],
   fullname: () => ['app_route.submit.fullname', { ns: 'submit' }],
   shorticon: () => <PublishOutlinedIcon />,
-  fullicon: () => <PublishOutlinedIcon />,
-
-  disabled: () => false,
-  forbidden: () => false
+  fullicon: () => <PublishOutlinedIcon />
 });

@@ -505,10 +505,7 @@ export const SearchRoute = createAppRoute({
         return <SearchIcon />;
     }
   },
-  fullicon: () => <SearchIcon />,
-
-  disabled: () => false,
-  forbidden: () => false
+  fullicon: () => <SearchIcon />
 });
 
 export const SearchRootRoute = createAppRoute({
@@ -524,12 +521,8 @@ export const SearchRootRoute = createAppRoute({
     use_archive: s.boolean(false)
   }),
 
-  ancestor: null,
   shortname: () => ['app_route.search_root.shortname', { ns: 'search' }],
   fullname: () => ['app_route.search_root.fullname', { ns: 'search' }],
   shorticon: () => <SearchIcon />,
-  fullicon: () => <SearchIcon />,
-
-  disabled: () => false,
-  forbidden: () => false
+  fullicon: () => <SearchIcon />
 });

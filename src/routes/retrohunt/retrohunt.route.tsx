@@ -429,7 +429,6 @@ export const RetrohuntRoute = createAppRoute({
     track_total_hits: s.number(null).source('transient').nullable().ephemeral()
   }),
 
-  ancestor: null,
   shortname: () => ['app_route.retrohunt.shortname', { ns: 'retrohunt' }],
   fullname: () => ['app_route.retrohunt.fullname', { ns: 'retrohunt' }],
   shorticon: () => <DataObjectOutlinedIcon />,

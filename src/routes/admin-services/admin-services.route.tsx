@@ -563,6 +563,5 @@ export const AdminServicesRoute = createAppRoute({
   shorticon: () => <AccountTreeOutlinedIcon />,
   fullicon: () => <AccountTreeOutlinedIcon />,
 
-  disabled: () => false,
   forbidden: (_location, config) => !config.user.is_admin
 });

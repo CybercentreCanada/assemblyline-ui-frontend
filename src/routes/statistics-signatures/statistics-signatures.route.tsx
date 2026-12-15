@@ -95,6 +95,5 @@ export const StatisticsSignaturesRoute = createAppRoute({
   shorticon: () => <BarChartOutlinedIcon />,
   fullicon: () => <BarChartOutlinedIcon />,
 
-  disabled: () => false,
   forbidden: (_location, config) => !config.user.roles.includes('signature_view')
 });

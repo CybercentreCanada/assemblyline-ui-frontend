@@ -328,7 +328,6 @@ export const ManageWorkflowCreateRoute = createAppRoute({
   shorticon: () => <CreateOutlinedIcon />,
   fullicon: () => <CreateOutlinedIcon />,
 
-  disabled: () => false,
   forbidden: (_location, config) => !config.user.roles.includes('workflow_manage')
 });
 
@@ -352,6 +351,5 @@ export const ManageWorkflowCreateRootRoute = createAppRoute({
   shorticon: () => <CreateOutlinedIcon />,
   fullicon: () => <CreateOutlinedIcon />,
 
-  disabled: () => false,
   forbidden: (_location, config) => !config.user.roles.includes('workflow_manage')
 });

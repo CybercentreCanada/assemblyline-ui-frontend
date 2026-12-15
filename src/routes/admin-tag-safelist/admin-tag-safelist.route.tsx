@@ -199,6 +199,5 @@ export const AdminTagSafelistRoute = createAppRoute({
   shorticon: () => <VerifiedUserOutlinedIcon />,
   fullicon: () => <VerifiedUserOutlinedIcon />,
 
-  disabled: () => false,
   forbidden: (_location, config) => !config.user.is_admin
 });

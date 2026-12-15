@@ -525,8 +525,5 @@ export const HelpSearchRoute = createAppRoute({
   shortname: () => ['app_route.help_search.shortname', { ns: 'helpSearch' }],
   fullname: () => ['app_route.help_search.fullname', { ns: 'helpSearch' }],
   shorticon: () => <SearchIcon />,
-  fullicon: () => <SearchIcon />,
-
-  disabled: () => false,
-  forbidden: () => false
+  fullicon: () => <SearchIcon />
 });

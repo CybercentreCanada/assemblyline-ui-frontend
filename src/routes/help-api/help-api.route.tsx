@@ -400,8 +400,5 @@ export const HelpAPIRoute = createAppRoute({
   shortname: () => ['app_route.help_api.shortname', { ns: 'helpAPI' }],
   fullname: () => ['app_route.help_api.fullname', { ns: 'helpAPI' }],
   shorticon: () => <AssignmentOutlinedIcon />,
-  fullicon: () => <AssignmentOutlinedIcon />,
-
-  disabled: () => false,
-  forbidden: () => false
+  fullicon: () => <AssignmentOutlinedIcon />
 });

@@ -564,6 +564,5 @@ export const ManageSafelistDetailRoute = createAppRoute({
   shorticon: () => <ListOutlinedIcon />,
   fullicon: () => <ListOutlinedIcon />,
 
-  disabled: () => false,
   forbidden: (_location, config) => !config.user.roles.includes('safelist_view')
 });

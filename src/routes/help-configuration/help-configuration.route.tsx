@@ -254,8 +254,5 @@ export const HelpConfigurationRoute = createAppRoute({
   shortname: () => ['app_route.help_configuration.shortname', { ns: 'helpConfiguration' }],
   fullname: () => ['app_route.help_configuration.fullname', { ns: 'helpConfiguration' }],
   shorticon: () => <SettingsApplicationsOutlinedIcon />,
-  fullicon: () => <SettingsApplicationsOutlinedIcon />,
-
-  disabled: () => false,
-  forbidden: () => false
+  fullicon: () => <SettingsApplicationsOutlinedIcon />
 });

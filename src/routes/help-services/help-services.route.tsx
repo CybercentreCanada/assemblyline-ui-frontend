@@ -136,8 +136,5 @@ export const HelpServicesRoute = createAppRoute({
   shortname: () => ['app_route.help_services.shortname', { ns: 'helpServices' }],
   fullname: () => ['app_route.help_services.fullname', { ns: 'helpServices' }],
   shorticon: () => <AccountTreeOutlinedIcon />,
-  fullicon: () => <AccountTreeOutlinedIcon />,
-
-  disabled: () => false,
-  forbidden: () => false
+  fullicon: () => <AccountTreeOutlinedIcon />
 });

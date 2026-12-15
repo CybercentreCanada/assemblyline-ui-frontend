@@ -255,6 +255,5 @@ export const ManageWorkflowDetailRoute = createAppRoute({
   shorticon: () => <ListOutlinedIcon />,
   fullicon: () => <ListOutlinedIcon />,
 
-  disabled: () => false,
   forbidden: (_location, config) => !config.user.roles.includes('workflow_view')
 });

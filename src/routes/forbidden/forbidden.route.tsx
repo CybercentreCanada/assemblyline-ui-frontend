@@ -12,14 +12,10 @@ export const ForbiddenRoute = createAppRoute({
 
   path: '/forbidden',
 
-  ancestor: null,
   shortname: () => ['app_route.forbidden.shortname', { ns: 'error403' }],
   fullname: () => ['app_route.forbidden.fullname', { ns: 'error403' }],
   shorticon: () => <BlockIcon />,
-  fullicon: () => <BlockIcon />,
-
-  disabled: () => false,
-  forbidden: () => false
+  fullicon: () => <BlockIcon />
 });
 
 //*****************************************************************************************
@@ -31,12 +27,8 @@ export const DisabledRoute = createAppRoute({
 
   path: '/disabled',
 
-  ancestor: null,
   shortname: () => ['app_route.disabled.shortname', { ns: 'error403' }],
   fullname: () => ['app_route.disabled.fullname', { ns: 'error403' }],
   shorticon: () => <BlockIcon />,
-  fullicon: () => <BlockIcon />,
-
-  disabled: () => false,
-  forbidden: () => false
+  fullicon: () => <BlockIcon />
 });

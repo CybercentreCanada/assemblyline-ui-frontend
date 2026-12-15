@@ -184,12 +184,10 @@ export const SubmissionsRoute = createAppRoute({
     track_total_hits: s.number(null).source('transient').nullable().ephemeral()
   }),
 
-  ancestor: null,
   shortname: () => ['app_route.submissions.shortname', { ns: 'submissions' }],
   fullname: () => ['app_route.submissions.fullname', { ns: 'submissions' }],
   shorticon: () => <ViewCarouselOutlinedIcon />,
   fullicon: () => <ViewCarouselOutlinedIcon />,
 
-  disabled: () => false,
   forbidden: (_location, config) => !config.user.roles.includes('submission_view')
 });

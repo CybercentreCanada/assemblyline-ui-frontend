@@ -337,6 +337,5 @@ export const AdminErrorViewerRoute = createAppRoute({
   shorticon: () => <ErrorOutlineOutlinedIcon />,
   fullicon: () => <ErrorOutlineOutlinedIcon />,
 
-  disabled: () => false,
   forbidden: (_location, config) => !config.user.is_admin
 });

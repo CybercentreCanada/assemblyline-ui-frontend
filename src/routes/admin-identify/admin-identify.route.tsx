@@ -202,6 +202,5 @@ export const AdminIdentifyRoute = createAppRoute({
   shorticon: () => <FindInPageOutlinedIcon />,
   fullicon: () => <FindInPageOutlinedIcon />,
 
-  disabled: () => false,
   forbidden: (_location, config) => !config.user.is_admin
 });

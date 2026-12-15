@@ -486,7 +486,6 @@ export const FileViewerRoute = createAppRoute({
     startIndex: s.number(null)
   }),
 
-  ancestor: null,
   shortname: location => ['app_route.file_viewer_id_tab.shortname', { ns: 'fileViewer', id: location.path.id }],
   fullname: location => [
     'app_route.file_viewer_id_tab.fullname',
@@ -495,7 +494,6 @@ export const FileViewerRoute = createAppRoute({
   shorticon: () => <PageviewOutlinedIcon />,
   fullicon: () => <PageviewOutlinedIcon />,
 
-  disabled: () => false,
   forbidden: (_location, config) => !config.user.roles.includes('file_detail')
 });
 
@@ -516,12 +514,10 @@ export const FileViewerRootRoute = createAppRoute({
     startIndex: s.number(null)
   }),
 
-  ancestor: null,
   shortname: location => ['app_route.file_viewer_id.shortname', { ns: 'fileViewer', id: location.path.id }],
   fullname: location => ['app_route.file_viewer_id.fullname', { ns: 'fileViewer', id: location.path.id }],
   shorticon: () => <PageviewOutlinedIcon />,
   fullicon: () => <PageviewOutlinedIcon />,
 
-  disabled: () => false,
   forbidden: (_location, config) => !config.user.roles.includes('file_detail')
 });

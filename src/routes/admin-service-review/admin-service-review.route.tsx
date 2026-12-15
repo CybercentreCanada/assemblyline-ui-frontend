@@ -372,6 +372,5 @@ export const AdminServiceReviewRoute = createAppRoute({
   shorticon: () => <CompareArrowsOutlinedIcon />,
   fullicon: () => <CompareArrowsOutlinedIcon />,
 
-  disabled: () => false,
   forbidden: (_location, config) => !config.user.is_admin
 });

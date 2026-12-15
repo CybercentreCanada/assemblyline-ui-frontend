@@ -128,12 +128,8 @@ export const AuthorizeRoute = createAppRoute({
     roles: s.string('')
   }),
 
-  ancestor: null,
   shortname: () => ['app_route.authorize.shortname', { ns: 'authorize' }],
   fullname: () => ['app_route.authorize.fullname', { ns: 'authorize' }],
   shorticon: () => <KeyOutlinedIcon />,
-  fullicon: () => <KeyOutlinedIcon />,
-
-  disabled: () => false,
-  forbidden: () => false
+  fullicon: () => <KeyOutlinedIcon />
 });

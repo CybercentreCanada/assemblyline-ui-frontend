@@ -370,6 +370,5 @@ export const AdminServiceDetailRoute = createAppRoute({
   shorticon: () => <WebAssetIcon />,
   fullicon: () => <WebAssetIcon />,
 
-  disabled: () => false,
   forbidden: (_location, config) => !config.user.is_admin
 });

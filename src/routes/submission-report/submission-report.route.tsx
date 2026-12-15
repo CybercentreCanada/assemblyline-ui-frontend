@@ -341,6 +341,5 @@ export const SubmissionReportRoute = createAppRoute({
   shorticon: () => <ChromeReaderModeOutlinedIcon />,
   fullicon: () => <ChromeReaderModeOutlinedIcon />,
 
-  disabled: () => false,
   forbidden: (_location, config) => !config.user.roles.includes('submission_view')
 });

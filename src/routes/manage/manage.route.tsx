@@ -36,13 +36,11 @@ export const ManageRoute = createAppRoute({
 
   path: '/manage',
 
-  ancestor: null,
   shortname: () => ['app_route.manage.shortname', { ns: 'manageSignatures' }],
   fullname: () => ['app_route.manage.fullname', { ns: 'manageSignatures' }],
   shorticon: () => <BuildOutlinedIcon />,
   fullicon: () => <BuildOutlinedIcon />,
 
-  disabled: () => false,
   forbidden: (_location, config) =>
     !config.user.roles.some(role =>
       [

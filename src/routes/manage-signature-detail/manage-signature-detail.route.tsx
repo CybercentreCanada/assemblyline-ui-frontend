@@ -671,7 +671,6 @@ export const ManageSignatureDetailRoute = createAppRoute({
   shorticon: () => <ListOutlinedIcon />,
   fullicon: () => <ListOutlinedIcon />,
 
-  disabled: () => false,
   forbidden: (_location, config) => !config.user.roles.includes('signature_view')
 });
 
@@ -697,6 +696,5 @@ export const ManageSignatureDetailByNameRoute = createAppRoute({
   shorticon: () => <ListOutlinedIcon />,
   fullicon: () => <ListOutlinedIcon />,
 
-  disabled: () => false,
   forbidden: (_location, config) => !config.user.roles.includes('signature_view')
 });

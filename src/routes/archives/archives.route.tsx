@@ -491,7 +491,6 @@ export const ArchivesRoute = createAppRoute({
     archive_only: s.boolean(true).locked().source('transient').ephemeral()
   }),
 
-  ancestor: null,
   shortname: () => ['app_route.archives.shortname', { ns: 'archive' }],
   fullname: () => ['app_route.archives.fullname', { ns: 'archive' }],
   shorticon: () => <ArchiveOutlinedIcon />,

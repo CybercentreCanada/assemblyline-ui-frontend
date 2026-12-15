@@ -207,6 +207,5 @@ export const AdminAPIKeysRoute = createAppRoute({
   shorticon: () => <KeyOutlinedIcon />,
   fullicon: () => <KeyOutlinedIcon />,
 
-  disabled: () => false,
   forbidden: (_location, config) => !config.user.is_admin
 });

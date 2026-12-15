@@ -188,6 +188,5 @@ export const AdminSiteMapRoute = createAppRoute({
   shorticon: () => <MapOutlinedIcon />,
   fullicon: () => <MapOutlinedIcon />,
 
-  disabled: () => false,
   forbidden: (_location, config) => !config.user.is_admin
 });

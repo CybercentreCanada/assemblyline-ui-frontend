@@ -332,7 +332,6 @@ export const DevelopmentThemeRoute = createAppRoute({
   shorticon: () => <PaletteIcon />,
   fullicon: () => <PaletteIcon />,
 
-  disabled: () => false,
   forbidden: (_location, config) =>
     !config.user.is_admin || !['development', 'staging'].includes(config.configuration.system.type)
 });

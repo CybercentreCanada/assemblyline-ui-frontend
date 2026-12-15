@@ -34,12 +34,8 @@ export const AlertRedirectRoute = createAppRoute({
 
   path: '/alerts-redirect',
 
-  ancestor: null,
   shortname: () => ['app_route.alert_redirect.shortname', { ns: 'alerts' }],
   fullname: () => ['app_route.alert_redirect.fullname', { ns: 'alerts' }],
   shorticon: () => <NotificationImportantOutlinedIcon />,
-  fullicon: () => <NotificationImportantOutlinedIcon />,
-
-  disabled: () => false,
-  forbidden: () => false
+  fullicon: () => <NotificationImportantOutlinedIcon />
 });

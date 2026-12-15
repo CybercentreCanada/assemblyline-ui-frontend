@@ -131,12 +131,8 @@ export const ToSRoute = createAppRoute({
 
   path: '/tos',
 
-  ancestor: null,
   shortname: () => ['app_route.terms_of_service.shortname', { ns: 'tos' }],
   fullname: () => ['app_route.terms_of_service.fullname', { ns: 'tos' }],
   shorticon: () => <ReceiptOutlinedIcon />,
-  fullicon: () => <ReceiptOutlinedIcon />,
-
-  disabled: () => false,
-  forbidden: () => false
+  fullicon: () => <ReceiptOutlinedIcon />
 });

@@ -396,7 +396,6 @@ export const DevelopmentAPIRoute = createAppRoute({
   shorticon: () => <ApiIcon />,
   fullicon: () => <ApiIcon />,
 
-  disabled: () => false,
   forbidden: (_location, config) =>
     !config.user.is_admin || !['development', 'staging'].includes(config.configuration.system.type)
 });

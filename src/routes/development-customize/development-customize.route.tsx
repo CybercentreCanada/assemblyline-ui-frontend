@@ -244,7 +244,6 @@ export const DevelopmentCustomizeRoute = createAppRoute({
   shorticon: () => <DataObjectOutlinedIcon />,
   fullicon: () => <DataObjectOutlinedIcon />,
 
-  disabled: () => false,
   forbidden: (_location, config) =>
     !config.user.is_admin || !['development', 'staging'].includes(config.configuration.system.type)
 });

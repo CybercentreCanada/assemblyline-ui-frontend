@@ -87,6 +87,5 @@ export const StatisticsHeuristicsRoute = createAppRoute({
   shorticon: () => <BarChartOutlinedIcon />,
   fullicon: () => <BarChartOutlinedIcon />,
 
-  disabled: () => false,
   forbidden: (_location, config) => !config.user.roles.includes('heuristic_view')
 });

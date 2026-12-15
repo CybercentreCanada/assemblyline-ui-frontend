@@ -343,12 +343,10 @@ export const AlertsRoute = createAppRoute({
     refresh: s.boolean(false).ephemeral()
   }),
 
-  ancestor: null,
   shortname: () => ['app_route.alerts.shortname', { ns: 'alerts' }],
   fullname: () => ['app_route.alerts.fullname', { ns: 'alerts' }],
   shorticon: () => <NotificationImportantOutlinedIcon />,
   fullicon: () => <NotificationImportantOutlinedIcon />,
 
-  disabled: () => false,
   forbidden: (_location, config) => !config.user.roles.includes('alert_view')
 });
