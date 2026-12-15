@@ -3,11 +3,12 @@ import { type AppLayoutMode } from 'core/template/components/app/AppConfigs';
 import { AppStorageKeys } from 'core/template/components/app/AppConstants';
 import { AppLayoutContext } from 'core/template/components/app/AppContexts';
 import { AppQuickNav } from 'core/template/components/app/AppQuickNav';
-import { useAppConfigs, useAppUser } from 'core/template/components/app/hooks';
+import { useAppConfigs, useAppLayout, useAppUser } from 'core/template/components/app/hooks';
 import LeftNavDrawer from 'core/template/components/leftnav/LeftNavDrawer';
 import AppBar from 'core/template/components/topnav/AppBar';
 import useLocalStorageItem from 'core/template/components/utils/hooks/useLocalStorageItem';
-import { type ReactNode, useCallback, useMemo, useState } from 'react';
+import type { PropsWithChildren } from 'react';
+import { memo, useCallback, useMemo, useState } from 'react';
 
 const { LS_KEY_LAYOUT_MODE } = AppStorageKeys;
 
@@ -19,6 +20,7 @@ const AppHorizontal = styled('div')({
   display: 'flex',
   flexDirection: 'column'
 });
+AppHorizontal.displayName = 'AppHorizontal';
 
 const AppVertical = styled('div')({
   height: '100%',
@@ -26,6 +28,7 @@ const AppVertical = styled('div')({
   flexDirection: 'row',
   position: 'relative'
 });
+AppVertical.displayName = 'AppVertical';
 
 const AppVerticalLeft = styled('div')(({ theme }) => ({
   height: '100%',
@@ -36,6 +39,7 @@ const AppVerticalLeft = styled('div')(({ theme }) => ({
     bottom: 0
   }
 }));
+AppVerticalLeft.displayName = 'AppVerticalLeft';
 
 const AppVerticalRight = styled('div')({
   '@media print': {
@@ -48,67 +52,22 @@ const AppVerticalRight = styled('div')({
   height: '100%',
   minWidth: 0
 });
+AppVerticalRight.displayName = 'AppVerticalRight';
 
-type AppLayoutProps = {
-  children: ReactNode;
-};
+//*****************************************************************************************
+// App Layout Content
+//*****************************************************************************************
 
-const AppLayoutProvider = ({ children }: AppLayoutProps) => {
+export const AppLayoutContent = memo(({ children }: PropsWithChildren) => {
   const muiTheme = useTheme();
-  const { preferences } = useAppConfigs();
   const user = useAppUser();
+  const { current, ready: layoutReady, showNavs } = useAppLayout();
+
   const isSM = useMediaQuery(muiTheme.breakpoints.only('sm'));
   const isPrinting = useMediaQuery('print');
 
-  // Layout related states.
-  const [current, setCurrent] = useLocalStorageItem<AppLayoutMode>(LS_KEY_LAYOUT_MODE, preferences.defaultLayout);
-  const [layoutReady, setLayoutReady] = useState<boolean>(false);
-  const [showMenus, setShowMenus] = useState<boolean>(true);
-  const [focus, setFocus] = useState<boolean>(false);
-
-  // Callback to toggle between 'side' and 'top' layouts.
-  const toggle = useCallback(() => setCurrent(current === 'top' ? 'side' : 'top'), [current, setCurrent]);
-
-  // Callback to hide topnav and leftnav.
-  const hideMenus = useCallback(() => setShowMenus(false), []);
-
-  // Callback to indicate whether the app layout is ready to be fully rendered.
-  const setReady = useCallback((isReady: boolean) => setLayoutReady(isReady), []);
-
-  // Union between AppLayoutMode + 'zen'.
-  const mode = useMemo(() => {
-    return focus ? ('focus' as const) : current;
-  }, [focus, current]);
-
-  const showNavs = useMemo(() => {
-    return !focus && showMenus;
-  }, [focus, showMenus]);
-
-  // Memoize the value of the context provider.
-  const context = useMemo(() => {
-    return {
-      mode,
-      ready: layoutReady,
-      current: preferences.allowLayoutSelection ? current : preferences.defaultLayout,
-      hideMenus,
-      setReady,
-      toggle,
-      setFocus
-    };
-  }, [
-    current,
-    mode,
-    preferences.allowLayoutSelection,
-    preferences.defaultLayout,
-    hideMenus,
-    layoutReady,
-    setReady,
-    setFocus,
-    toggle
-  ]);
-
   return (
-    <AppLayoutContext.Provider value={context}>
+    <>
       <CssBaseline enableColorScheme />
       <AppQuickNav />
 
@@ -141,8 +100,67 @@ const AppLayoutProvider = ({ children }: AppLayoutProps) => {
           )
         }[current]
       }
-    </AppLayoutContext.Provider>
+    </>
   );
-};
+});
 
-export default AppLayoutProvider;
+AppLayoutContent.displayName = 'AppLayoutContent';
+
+//*****************************************************************************************
+// App Layout Provider
+//*****************************************************************************************
+
+export const AppLayoutProvider = memo(({ children }: PropsWithChildren) => {
+  const { preferences } = useAppConfigs();
+
+  // Layout related states.
+  const [current, setCurrent] = useLocalStorageItem<AppLayoutMode>(LS_KEY_LAYOUT_MODE, preferences.defaultLayout);
+  const [layoutReady, setLayoutReady] = useState<boolean>(false);
+  const [showMenus, setShowMenus] = useState<boolean>(true);
+  const [focus, setFocus] = useState<boolean>(false);
+
+  // Callback to toggle between 'side' and 'top' layouts.
+  const toggle = useCallback(() => setCurrent(current === 'top' ? 'side' : 'top'), [current, setCurrent]);
+
+  // Callback to hide topnav and leftnav.
+  const hideMenus = useCallback(() => setShowMenus(false), []);
+
+  // Callback to indicate whether the app layout is ready to be fully rendered.
+  const setReady = useCallback((isReady: boolean) => setLayoutReady(isReady), []);
+
+  // Union between AppLayoutMode + 'zen'.
+  const mode = useMemo(() => {
+    return focus ? ('focus' as const) : current;
+  }, [focus, current]);
+
+  const showNavs = useMemo(() => !focus && showMenus, [focus, showMenus]);
+
+  // Memoize the value of the context provider.
+  const context = useMemo(() => {
+    return {
+      mode,
+      ready: layoutReady,
+      current: preferences.allowLayoutSelection ? current : preferences.defaultLayout,
+      showNavs,
+      hideMenus,
+      setReady,
+      toggle,
+      setFocus
+    };
+  }, [
+    current,
+    mode,
+    preferences.allowLayoutSelection,
+    preferences.defaultLayout,
+    showNavs,
+    hideMenus,
+    layoutReady,
+    setReady,
+    setFocus,
+    toggle
+  ]);
+
+  return <AppLayoutContext.Provider value={context}>{children}</AppLayoutContext.Provider>;
+});
+
+AppLayoutProvider.displayName = 'AppLayoutProvider';
