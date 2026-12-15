@@ -83,6 +83,7 @@ export const Markdown = React.memo(({ children, slotProps }: MarkdownProps) => {
         li: ({ children }) => <li>{children}</li>,
         em: ({ children }) => <em>{children}</em>,
         a: ({ href, children }) => (
+          // TODO: use the AppLink to show the external site warning
           <Link to={href || ''} style={{ color: theme.palette.primary.main, textDecoration: 'underline' }}>
             {children}
           </Link>

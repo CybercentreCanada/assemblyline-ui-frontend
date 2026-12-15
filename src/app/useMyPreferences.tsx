@@ -137,7 +137,7 @@ const useMyPreferences = () => {
           i18nKey: 'drawer.alerts',
           userPropValidators: [{ prop: 'user.roles', value: 'alert_view' }],
           icon: <NotificationImportantOutlinedIcon />,
-          route: '/alerts_redirect',
+          route: '/alerts-redirect',
           nested: false
         }
       },
@@ -151,7 +151,7 @@ const useMyPreferences = () => {
             { prop: 'configuration.datastore.archive.enabled', value: true, enforce: true }
           ],
           icon: <ArchiveOutlinedIcon />,
-          route: '/archive',
+          route: '/archives',
           nested: false
         }
       },
@@ -270,7 +270,7 @@ const useMyPreferences = () => {
               i18nKey: 'drawer.manage.badlist',
               userPropValidators: [{ prop: 'user.roles', value: 'badlist_view' }],
               icon: <BugReportOutlinedIcon />,
-              route: '/manage/badlist',
+              route: '/manage/badlists',
               nested: true
             },
             {
@@ -286,7 +286,7 @@ const useMyPreferences = () => {
               i18nKey: 'drawer.manage.safelist',
               userPropValidators: [{ prop: 'user.roles', value: 'safelist_view' }],
               icon: <VerifiedUserOutlinedIcon />,
-              route: '/manage/safelist',
+              route: '/manage/safelists',
               nested: true
             },
             {
