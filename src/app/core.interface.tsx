@@ -22,6 +22,11 @@ declare global {
       /** Whether the drawer is expanded to maximized width. */
       maximized: boolean;
     };
+    /** Template-level runtime measurements. */
+    template: {
+      /** Last measured appbar height in pixels. */
+      appBarHeight: number;
+    };
   };
 }
 
@@ -35,5 +40,8 @@ export const DEFAULT_APP_INTERFACE_STORE: AppInterfaceStore = {
   },
   drawer: {
     maximized: false
+  },
+  template: {
+    appBarHeight: -1
   }
 };
