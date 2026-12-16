@@ -178,7 +178,7 @@ export const LoginPage = memo(({ allowUserPass, allowSAML, allowSignup, oAuthPro
               s.disabledWhoAmI = true;
               return s;
             });
-            navigate(localStorage.getItem('nextLocation') || '/');
+            void navigate(localStorage.getItem('nextLocation') || '/');
           }
         }
       });
@@ -204,12 +204,12 @@ export const LoginPage = memo(({ allowUserPass, allowSAML, allowSignup, oAuthPro
         setEmail(cur_email => samlData.email || cur_email);
         setSAMLTokenID(cur_token => samlData.saml_token_id || cur_token);
       }
-      navigate(localStorage.getItem('nextLocation') || '/');
+      void navigate(localStorage.getItem('nextLocation') || '/');
       setStore(s => {
         s.disabledWhoAmI = true;
         return s;
       });
-      navigate(localStorage.getItem('nextLocation') || '/');
+      void navigate(localStorage.getItem('nextLocation') || '/');
     }
 
     // eslint-disable-next-line

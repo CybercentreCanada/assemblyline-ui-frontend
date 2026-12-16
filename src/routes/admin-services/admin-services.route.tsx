@@ -244,7 +244,7 @@ export const AdminServicesPage = memo(() => {
 
   useEffect(() => {
     if (serviceResults !== null && !globalDrawerOpened && location.hash) {
-      navigate(`${location.pathname}${location.search ? location.search : ''}`);
+      void navigate(`${location.pathname}${location.search ? location.search : ''}`);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [globalDrawerOpened]);
@@ -262,7 +262,7 @@ export const AdminServicesPage = memo(() => {
 
   const setService = useCallback(
     (service_name: string) => {
-      navigate(`${location.pathname}${location.search ? location.search : ''}#${service_name}`);
+      void navigate(`${location.pathname}${location.search ? location.search : ''}#${service_name}`);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [location.pathname, location.search]

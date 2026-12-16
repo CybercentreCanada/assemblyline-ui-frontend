@@ -185,8 +185,8 @@ export const RetrohuntDetailPage = memo(
         if (isDrawer) {
           const delta = search.getDeltaString();
           const searchParam = delta && delta !== '' ? `?${delta}` : '';
-          navigate(`${location.pathname}${location.search}#${searchKey}${searchParam}`);
-        } else navigate(`${location.pathname}?${search.getDeltaString()}${location.hash}`);
+          void navigate(`${location.pathname}${location.search}#${searchKey}${searchParam}`);
+        } else void navigate(`${location.pathname}?${search.getDeltaString()}${location.hash}`);
       },
       [isDrawer, location.hash, location.pathname, location.search, navigate, searchKey]
     );
@@ -272,7 +272,7 @@ export const RetrohuntDetailPage = memo(
 
     const handleHitRowClick = useCallback(
       (file: FileIndexed, queryString: string) => {
-        navigate({ pathname: `/retrohunt/${searchKey}${queryString ? `?${queryString}` : ''}`, hash: file.sha256 });
+        void navigate({ pathname: `/retrohunt/${searchKey}${queryString ? `?${queryString}` : ''}`, hash: file.sha256 });
       },
       [navigate, searchKey]
     );
@@ -319,7 +319,7 @@ export const RetrohuntDetailPage = memo(
 
     useEffect(() => {
       if (hitResults !== null && !globalDrawerOpened && location.hash) {
-        navigate(`${location.pathname}${location.search ? location.search : ''}`);
+        void navigate(`${location.pathname}${location.search ? location.search : ''}`);
       }
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [globalDrawerOpened]);

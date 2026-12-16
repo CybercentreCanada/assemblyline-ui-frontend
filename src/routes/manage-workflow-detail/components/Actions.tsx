@@ -158,7 +158,7 @@ export const DuplicateWorkflowAction: React.FC<DuplicateWorkflowActionProps> = R
               style={{ color: theme.palette.success.main }}
               size="large"
               onClick={() => {
-                navigate(`${location.pathname}${location.search}#/create/`, { state });
+                void navigate(`${location.pathname}${location.search}#/create/`, { state });
               }}
             >
               <ControlPointDuplicateOutlinedIcon />
@@ -328,7 +328,7 @@ export const DeleteWorkflowAction: React.FC<DeleteWorkflowActionProps> = React.m
         onSuccess: () => {
           setDeleteDialog(false);
           showSuccessMessage(t('delete.success'));
-          navigate(`/manage/workflows${location.search}`);
+          void navigate(`/manage/workflows${location.search}`);
           setTimeout(() => window.dispatchEvent(new CustomEvent('reloadWorkflows')), 1000);
         },
         onEnter: () => setLoading(true),

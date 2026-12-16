@@ -55,7 +55,7 @@ const LibraryPageContentInner = memo(({ tab, components }: LibraryPageContentInn
   const handleLeftNavClick = useCallback<PageNavigationItemProp['onPageNavigation']>(
     (event, props) => {
       rootRef.current?.scrollTo({ top: 0, behavior: 'instant' });
-      navigate(`${location.pathname}?tab=${props.id}`);
+      void navigate(`${location.pathname}?tab=${props.id}`);
     },
     [rootRef, navigate, location.pathname]
   );

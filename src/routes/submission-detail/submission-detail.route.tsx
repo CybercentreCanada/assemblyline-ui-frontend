@@ -549,7 +549,7 @@ export const SubmissionDetailPage = memo(() => {
           setSummary(null);
           setTree(null);
           setTimeout(() => {
-            navigate(`/submission/detail/${api_data.api_response.sid}`);
+            void navigate(`/submission/detail/${api_data.api_response.sid}`);
           }, 500);
         }
       });
@@ -571,7 +571,7 @@ export const SubmissionDetailPage = memo(() => {
             setSummary(null);
             setTree(null);
             setTimeout(() => {
-              navigate(`/submission/detail/${api_data.api_response.sid}`);
+              void navigate(`/submission/detail/${api_data.api_response.sid}`);
             }, 500);
           }
         });
@@ -605,7 +605,7 @@ export const SubmissionDetailPage = memo(() => {
           showSuccessMessage(t('delete.success'));
           setDeleteDialog(false);
           setTimeout(() => {
-            navigate('/submissions');
+            void navigate('/submissions');
           }, 500);
         },
         onEnter: () => setWaitingDialog(true),
@@ -872,7 +872,7 @@ export const SubmissionDetailPage = memo(() => {
 
   useEffect(() => {
     if (submission !== null && !globalDrawerOpened && fid !== undefined) {
-      navigate(`/submission/detail/${id}`);
+      void navigate(`/submission/detail/${id}`);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [globalDrawerOpened]);
@@ -934,7 +934,7 @@ export const SubmissionDetailPage = memo(() => {
 
   useEffect(() => {
     if (!fid && !globalDrawerOpened && location.hash) {
-      navigate(`${location.pathname}${location.search ? location.search : ''}`);
+      void navigate(`${location.pathname}${location.search ? location.search : ''}`);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fid, globalDrawerOpened]);

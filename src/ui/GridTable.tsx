@@ -227,7 +227,7 @@ export const SortableGridHeaderCell: FC<SortableGridHeaderCellProps> = memo(
       if (onSort) {
         onSort(event, { name: sortName, field: searchParams.get(sortName) });
       } else {
-        navigate(`${location.pathname}?${searchParams.toString()}${location.hash}`);
+        void navigate(`${location.pathname}?${searchParams.toString()}${location.hash}`);
       }
     };
 

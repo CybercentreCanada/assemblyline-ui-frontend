@@ -91,7 +91,7 @@ export const RetrohuntPage = memo(() => {
       if (query?.getAll('filters')?.includes(filter)) query.remove('filters', filter);
       else query.add('filters', filter);
 
-      navigate(`${location.pathname}?${query.getDeltaString()}${location.hash}`);
+      void navigate(`${location.pathname}?${query.getDeltaString()}${location.hash}`);
     },
     [location.hash, location.pathname, navigate, query]
   );
@@ -100,7 +100,7 @@ export const RetrohuntPage = memo(() => {
     (key: string, value: string | number) => {
       query.set(key, value);
       const q = new SimpleSearchQuery(query.toString(), DEFAULT_QUERY);
-      navigate(`${location.pathname}?${q.getDeltaString()}${location.hash}`);
+      void navigate(`${location.pathname}?${q.getDeltaString()}${location.hash}`);
     },
     [location.hash, location.pathname, navigate, query]
   );
@@ -110,7 +110,7 @@ export const RetrohuntPage = memo(() => {
       if (typeof key === 'string') query.delete(key);
       else key.forEach(k => query.delete(k));
       const q = new SimpleSearchQuery(query.toString(), DEFAULT_QUERY);
-      navigate(`${location.pathname}?${q.getDeltaString()}${location.hash}`);
+      void navigate(`${location.pathname}?${q.getDeltaString()}${location.hash}`);
     },
     [location.hash, location.pathname, navigate, query]
   );
@@ -142,7 +142,7 @@ export const RetrohuntPage = memo(() => {
 
   const handleCreateRetrohunt = useCallback(
     (retrohunt: Partial<Retrohunt>) => {
-      navigate(`${location.pathname}${location.search}#${retrohunt?.key}`);
+      void navigate(`${location.pathname}${location.search}#${retrohunt?.key}`);
     },
     [location.pathname, location.search, navigate]
   );
@@ -152,7 +152,7 @@ export const RetrohuntPage = memo(() => {
       setGlobalDrawer(<RetrohuntCreatePage isDrawer onCreateRetrohunt={handleCreateRetrohunt} />, {
         hasMaximize: true
       });
-      navigate(`${location.pathname}?${query.getDeltaString()}`);
+      void navigate(`${location.pathname}?${query.getDeltaString()}`);
     }
   }, [
     configuration?.retrohunt?.enabled,
@@ -167,7 +167,7 @@ export const RetrohuntPage = memo(() => {
   const handleRowClick = useCallback(
     (item: RetrohuntIndexed) => {
       const hashSearch = new URL(`${window.location.origin}/${location.hash.slice(1)}`);
-      navigate(`${location.pathname}${location.search}#${item?.key}${hashSearch.search}`);
+      void navigate(`${location.pathname}${location.search}#${item?.key}${hashSearch.search}`);
     },
     [location, navigate]
   );
@@ -192,7 +192,7 @@ export const RetrohuntPage = memo(() => {
 
   useEffect(() => {
     if (retrohuntResults !== null && !globalDrawerOpened && location.hash) {
-      navigate(`${location.pathname}${location.search ? location.search : ''}`);
+      void navigate(`${location.pathname}${location.search ? location.search : ''}`);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [globalDrawerOpened]);
@@ -382,11 +382,11 @@ export const RetrohuntPage = memo(() => {
                           v,
                           v.indexOf('NOT ') === 0 ? v.substring(5, v.length - 1) : `NOT (${v})`
                         );
-                        navigate(`${location.pathname}?${query.getDeltaString()}${location.hash}`);
+                        void navigate(`${location.pathname}?${query.getDeltaString()}${location.hash}`);
                       },
                       onDelete: () => {
                         query.remove('filters', v);
-                        navigate(`${location.pathname}?${query.getDeltaString()}${location.hash}`);
+                        void navigate(`${location.pathname}?${query.getDeltaString()}${location.hash}`);
                       }
                     }))}
                   />

@@ -166,7 +166,7 @@ const WrappedHeuristic: React.FC<HeuristicProps> = ({ name, id, sections, level,
               color="inherit"
               onClick={e => {
                 e.preventDefault();
-                navigate(`${location.pathname.split('/').slice(0, 4).join('/')}#${id}`);
+                void navigate(`${location.pathname.split('/').slice(0, 4).join('/')}#${id}`);
               }}
             >
               <OpenInNewOutlinedIcon />

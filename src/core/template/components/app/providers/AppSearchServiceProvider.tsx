@@ -41,7 +41,7 @@ export default function AppSearchServiceProvider<T = any>({
     const params = preferences.topnav.quickSearchParam;
     return {
       onEnter: (value: string) => {
-        navigate(`${searchUri}?${params}=${encodeURIComponent(value)}`);
+        void navigate(`${searchUri}?${params}=${encodeURIComponent(value)}`);
       },
       itemRenderer: () => <div />
     };

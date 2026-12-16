@@ -166,7 +166,7 @@ const AdminErrorViewerContent = memo(() => {
 
   useEffect(() => {
     if (!location.hash || globalDrawerOpened || !errorResults) return;
-    navigate(`${location.pathname}${location.search || ''}`);
+    void navigate(`${location.pathname}${location.search || ''}`);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [globalDrawerOpened]);
 

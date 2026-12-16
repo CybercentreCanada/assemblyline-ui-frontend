@@ -100,7 +100,7 @@ export const ArchivesPage = memo(() => {
       if (query?.getAll('filters')?.includes(filter)) query.remove('filters', filter);
       else query.add('filters', filter);
 
-      navigate(`${location.pathname}?${query.getDeltaString()}${location.hash}`);
+      void navigate(`${location.pathname}?${query.getDeltaString()}${location.hash}`);
     },
     [location.hash, location.pathname, navigate, query]
   );
@@ -108,9 +108,9 @@ export const ArchivesPage = memo(() => {
   const handleClear = useCallback(() => {
     if (query?.getAll('filters').length !== 0) {
       query.delete('query');
-      navigate(`${location.pathname}?${query.getDeltaString()}${location.hash ? location.hash : ''}`);
+      void navigate(`${location.pathname}?${query.getDeltaString()}${location.hash ? location.hash : ''}`);
     } else {
-      navigate(`${location.pathname}${location.hash ? location.hash : ''}`);
+      void navigate(`${location.pathname}${location.hash ? location.hash : ''}`);
     }
   }, [location.hash, location.pathname, navigate, query]);
 
@@ -118,7 +118,7 @@ export const ArchivesPage = memo(() => {
     if (query.get('query') === filterValue.current) return;
     if (filterValue.current !== '') {
       query.set('query', filterValue.current);
-      navigate(`${location.pathname}?${query.getDeltaString()}${location.hash ? location.hash : ''}`);
+      void navigate(`${location.pathname}?${query.getDeltaString()}${location.hash ? location.hash : ''}`);
     } else {
       handleClear();
     }
@@ -130,7 +130,7 @@ export const ArchivesPage = memo(() => {
 
   const handleFileChange = useCallback(
     (file_id: string) => {
-      navigate(`${location.pathname}${location.search ? location.search : ''}#${file_id}`);
+      void navigate(`${location.pathname}${location.search ? location.search : ''}#${file_id}`);
     },
     [location.pathname, location.search, navigate]
   );
@@ -139,7 +139,7 @@ export const ArchivesPage = memo(() => {
     (_event: React.MouseEvent<HTMLDivElement, MouseEvent>, label: string) => {
       if (!searching) {
         query.add('filters', `labels:${safeFieldValue(label)}`);
-        navigate(`${location.pathname}?${query.getDeltaString()}${location.hash}`);
+        void navigate(`${location.pathname}?${query.getDeltaString()}${location.hash}`);
       }
     },
     [location.hash, location.pathname, navigate, query, searching]
@@ -222,7 +222,7 @@ export const ArchivesPage = memo(() => {
 
   useEffect(() => {
     if (fileResults !== null && !globalDrawerOpened && location.hash) {
-      navigate(`${location.pathname}${location.search ? location.search : ''}`);
+      void navigate(`${location.pathname}${location.search ? location.search : ''}`);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [globalDrawerOpened]);
@@ -283,7 +283,7 @@ export const ArchivesPage = memo(() => {
                 variant="outlined"
                 onChange={event => {
                   query.set('tc', event.target.value);
-                  navigate(`${location.pathname}?${query.getDeltaString()}${location.hash}`);
+                  void navigate(`${location.pathname}?${query.getDeltaString()}${location.hash}`);
                 }}
                 fullWidth
               >
@@ -335,7 +335,7 @@ export const ArchivesPage = memo(() => {
                       if (query?.has('supplementary')) query.delete('supplementary');
                       else query.set('supplementary', true);
 
-                      navigate(`${location.pathname}?${query.getDeltaString()}${location.hash}`);
+                      void navigate(`${location.pathname}?${query.getDeltaString()}${location.hash}`);
                     }
                   }
                 }
@@ -392,11 +392,11 @@ export const ArchivesPage = memo(() => {
                           v,
                           v.indexOf('NOT ') === 0 ? v.substring(5, v.length - 1) : `NOT (${v})`
                         );
-                        navigate(`${location.pathname}?${query.getDeltaString()}${location.hash}`);
+                        void navigate(`${location.pathname}?${query.getDeltaString()}${location.hash}`);
                       },
                       onDelete: () => {
                         query.remove('filters', v);
-                        navigate(`${location.pathname}?${query.getDeltaString()}${location.hash}`);
+                        void navigate(`${location.pathname}?${query.getDeltaString()}${location.hash}`);
                       }
                     }))}
                   />
@@ -424,7 +424,7 @@ export const ArchivesPage = memo(() => {
                       'filters',
                       `archive_ts:[${keys[ind]} TO ${keys.length - 1 === ind ? 'now' : keys[ind + 1]}]`
                     );
-                    navigate(`${location.pathname}?${query.getDeltaString()}${location.hash}`);
+                    void navigate(`${location.pathname}?${query.getDeltaString()}${location.hash}`);
                   }
                 }}
               />
@@ -439,7 +439,7 @@ export const ArchivesPage = memo(() => {
                   if (!searching && element.length > 0) {
                     const ind = element[0].index;
                     query.add('filters', `labels:${safeFieldValue(Object.keys(labels)[ind])}`);
-                    navigate(`${location.pathname}?${query.getDeltaString()}${location.hash}`);
+                    void navigate(`${location.pathname}?${query.getDeltaString()}${location.hash}`);
                   }
                 }}
               />
@@ -454,7 +454,7 @@ export const ArchivesPage = memo(() => {
                   if (!searching && element.length > 0) {
                     const ind = element[0].index;
                     query.add('filters', `type:${safeFieldValue(Object.keys(types)[ind])}`);
-                    navigate(`${location.pathname}?${query.getDeltaString()}${location.hash}`);
+                    void navigate(`${location.pathname}?${query.getDeltaString()}${location.hash}`);
                   }
                 }}
               />
