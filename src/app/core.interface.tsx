@@ -22,7 +22,6 @@ declare global {
       /** Whether the drawer is expanded to maximized width. */
       maximized: boolean;
     };
-
   };
 }
 
@@ -36,5 +35,5 @@ export const DEFAULT_APP_INTERFACE_STORE: AppInterfaceStore = {
   },
   drawer: {
     maximized: false
-  },
-
+  }
+};
