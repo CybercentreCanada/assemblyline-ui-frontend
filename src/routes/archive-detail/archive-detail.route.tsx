@@ -26,8 +26,8 @@ import MetadataSection from 'routes/file-detail/components/metadata';
 import ParentSection from 'routes/file-detail/components/parents';
 import ResultSection from 'routes/file-detail/components/results';
 import URIIdentificationSection from 'routes/file-detail/components/uriIdent';
-import { ASCIISection } from 'routes/file-viewer/components/ascii';
 import CodeSection from 'routes/file-viewer/components/code_summary';
+import { DisplaySection } from 'routes/file-viewer/components/display';
 import { HexSection } from 'routes/file-viewer/components/hex';
 import { ImageSection } from 'routes/file-viewer/components/image';
 import { StringsSection } from 'routes/file-viewer/components/strings';
@@ -275,7 +275,7 @@ const WrappedArchiveDetail: React.FC<Props> = ({ sha256: propSha256, force = fal
             },
             ascii: {
               label: t('ascii'),
-              inner: <ASCIISection sha256={sha256} type={file?.file_info?.type} codeAllowed={codeAllowed} archiveOnly />
+              inner: <DisplaySection sha256={sha256} type={file?.file_info?.type} codeAllowed={codeAllowed} archiveOnly />
             },
 
             code: {
