@@ -43,7 +43,7 @@ import SafeResultsProvider from 'layout/safe-results/safe-results.providers';
 import type { CustomUser } from 'models/api/user';
 import type { PropsWithChildren } from 'react';
 import { memo } from 'react';
-import { BrowserRouter } from 'react-router-dom';
+import { BrowserRouter } from 'react-router';
 
 //*****************************************************************************************
 // App Layouts

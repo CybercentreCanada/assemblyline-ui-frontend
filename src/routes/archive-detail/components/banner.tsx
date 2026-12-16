@@ -213,7 +213,7 @@ const WrappedArchiveBanner: React.FC<Props> = ({ sha256 = null, file = null, sid
       onSuccess: api_data => {
         showSuccessMessage(t('resubmit.success'));
         setTimeout(() => {
-          navigate(`/submission/detail/${api_data.api_response.sid}`);
+          void navigate(`/submission/detail/${api_data.api_response.sid}`);
         }, 500);
       }
     });

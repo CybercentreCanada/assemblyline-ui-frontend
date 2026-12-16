@@ -122,20 +122,20 @@ export const SearchPage = memo(({ index = null }: SearchPageProps) => {
 
   const handleChangeTab = useCallback(
     (event, newTab) => {
-      navigate(`${location.pathname}?${query.toString()}#${newTab}`);
+      void navigate(`${location.pathname}?${query.toString()}#${newTab}`);
     },
     [location.pathname, navigate, query]
   );
 
   const onClear = useCallback(() => {
     query.delete('query');
-    navigate(`${location.pathname}?${query.toString()}${location.hash}`);
+    void navigate(`${location.pathname}?${query.toString()}${location.hash}`);
   }, [location.hash, location.pathname, navigate, query]);
 
   const onSearch = useCallback(() => {
     if (queryValue.current !== '') {
       query.set('query', queryValue.current);
-      navigate(`${location.pathname}?${query.toString()}${location.hash}`);
+      void navigate(`${location.pathname}?${query.toString()}${location.hash}`);
     } else {
       onClear();
     }
@@ -283,7 +283,7 @@ export const SearchPage = memo(({ index = null }: SearchPageProps) => {
                             'use_archive',
                             !query.has('use_archive') ? 'true' : query.get('use_archive') === 'false'
                           );
-                          navigate(`${location.pathname}?${query.getDeltaString()}${location.hash}`);
+                          void navigate(`${location.pathname}?${query.getDeltaString()}${location.hash}`);
                         }
                       }
                     }

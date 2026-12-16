@@ -71,7 +71,7 @@ export const ExtractedFile: React.FC<ExtractedFileProps> = React.memo(({ file, d
         onSuccess: api_data => {
           showSuccessMessage(t('submit.success'));
           setTimeout(() => {
-            navigate(`/submission/detail/${api_data.api_response.sid}`);
+            void navigate(`/submission/detail/${api_data.api_response.sid}`);
           }, 500);
         }
       });

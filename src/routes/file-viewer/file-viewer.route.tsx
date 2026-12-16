@@ -119,7 +119,7 @@ export const FileViewerContent = memo(() => {
         onSuccess: api_data => {
           showSuccessMessage(t('submit.success'));
           setTimeout(() => {
-            navigate(`/submission/detail/${api_data.api_response.sid}`);
+            void navigate(`/submission/detail/${api_data.api_response.sid}`);
           }, 500);
         }
       });
@@ -145,7 +145,7 @@ export const FileViewerContent = memo(() => {
         onSuccess: api_data => {
           showSuccessMessage(t('submit.success'));
           setTimeout(() => {
-            navigate(`/submission/detail/${api_data.api_response.sid}`);
+            void navigate(`/submission/detail/${api_data.api_response.sid}`);
           }, 500);
         }
       });
@@ -398,7 +398,7 @@ export const FileViewerContent = memo(() => {
             defaultTab={DEFAULT_TAB}
             paper
             onChange={(_event, value) => {
-              navigate(`/file/viewer/${sha256}/${value}/${location.search}${location.hash}`, { replace: true });
+              void navigate(`/file/viewer/${sha256}/${value}/${location.search}${location.hash}`, { replace: true });
               selection?.setSelection?.(null);
             }}
             tabs={{

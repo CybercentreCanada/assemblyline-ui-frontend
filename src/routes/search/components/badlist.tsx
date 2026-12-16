@@ -77,7 +77,7 @@ const WrappedBadlistTable: React.FC<Props> = ({ badlistResults, allowSort = true
               to={`/manage/badlist/${sl_item.id}`}
               onClick={event => {
                 event.preventDefault();
-                navigate(`${location.pathname}${location.search || ''}#${sl_item.id}`);
+                void navigate(`${location.pathname}${location.search || ''}#${sl_item.id}`);
               }}
             >
               <DivTableCell>

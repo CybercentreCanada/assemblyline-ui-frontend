@@ -70,14 +70,14 @@ export const ManageHeuristicsContent = memo(() => {
 
   const setHeuristicID = useCallback(
     (heur_id: string) => {
-      navigate(`${location.pathname}${location.search || ''}#${heur_id}`);
+      void navigate(`${location.pathname}${location.search || ''}#${heur_id}`);
     },
     [location.pathname, location.search, navigate]
   );
 
   useEffect(() => {
     if (!location.hash || globalDrawerOpened || !heuristicResults) return;
-    navigate(`${location.pathname}${location.search ? location.search : ''}`);
+    void navigate(`${location.pathname}${location.search ? location.search : ''}`);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [globalDrawerOpened]);
 

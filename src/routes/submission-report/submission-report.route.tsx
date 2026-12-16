@@ -144,10 +144,10 @@ export const SubmissionReportPage = memo(() => {
         onFailure: api_data => {
           if (api_data.api_status_code === 425) {
             showWarningMessage(t('error.too_early'));
-            navigate(`/submission/detail/${id}`);
+            void navigate(`/submission/detail/${id}`);
           } else if (api_data.api_status_code === 404) {
             showErrorMessage(t('error.notfound'));
-            navigate('/notfound');
+            void navigate('/notfound');
           } else {
             showErrorMessage(api_data.api_error_message);
           }
