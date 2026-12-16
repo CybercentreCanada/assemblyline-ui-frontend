@@ -1,7 +1,7 @@
 import type { SnackbarEvents } from '@cccsaurora/clue-ui';
 import { buildDatabase, ClueProvider, SNACKBAR_EVENT_ID } from '@cccsaurora/clue-ui';
 import { useAppConfigStore } from 'core/config';
-import { useAppSnackbar } from 'core/snackbar';
+import useMySnackbar from 'core/snackbar/snackbar.hooks';
 import type { PropsWithChildren } from 'react';
 import { memo, Suspense, use, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -29,7 +29,7 @@ const CLUE_DATABASE = buildDatabase().catch((error: unknown) => {
 
 const AppClueLayout = memo(({ children }: PropsWithChildren) => {
   const i18next = useTranslation('clue');
-  const { showSuccessMessage, showErrorMessage, showInfoMessage, showWarningMessage } = useAppSnackbar();
+  const { showSuccessMessage, showErrorMessage, showInfoMessage, showWarningMessage } = useMySnackbar();
 
   const database = use(CLUE_DATABASE);
 
