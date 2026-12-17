@@ -22,7 +22,6 @@ import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
 import PageFullSize from 'core/template/branding/AppPageCenter';
 import { useAppUser } from 'core/template/components/app/hooks';
-import useDrawer from 'layout/drawer/deprecated/useDrawer';
 import type { SearchResult } from 'models/api/search';
 import type { CustomUser, IndexDefinition } from 'models/api/user';
 import type { FileIndexed } from 'models/base/file';
@@ -31,7 +30,6 @@ import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from '
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate, useParams } from 'react-router';
 import { Link } from 'react-router';
-import { FileDetailContent } from 'routes/file-detail/file-detail.route';
 import { ForbiddenPage } from 'routes/forbidden/forbidden.page';
 import { NotFoundPage } from 'routes/not-found/not-found.route';
 import RetrohuntErrors from 'routes/retrohunt-detail/components/errors';
@@ -106,7 +104,6 @@ export const RetrohuntDetailPage = memo(
     const location = useLocation();
     const navigate = useNavigate();
     const { apiCall } = useMyAPI();
-    const { globalDrawerOpened, setGlobalDrawer, closeGlobalDrawer, subscribeCloseDrawer } = useDrawer();
     const { indexes } = useALContext();
     const { c12nDef, configuration } = useALContext();
     const { key: paramKey } = useParams<Params>();
@@ -272,7 +269,10 @@ export const RetrohuntDetailPage = memo(
 
     const handleHitRowClick = useCallback(
       (file: FileIndexed, queryString: string) => {
-        void navigate({ pathname: `/retrohunt/${searchKey}${queryString ? `?${queryString}` : ''}`, hash: file.sha256 });
+        void navigate({
+          pathname: `/retrohunt/${searchKey}${queryString ? `?${queryString}` : ''}`,
+          hash: file.sha256
+        });
       },
       [navigate, searchKey]
     );
@@ -310,32 +310,6 @@ export const RetrohuntDetailPage = memo(
     useEffect(() => {
       if (query && retrohunt?.finished) reloadHits(query);
     }, [query, reloadHits, retrohunt?.finished]);
-
-    useEffect(() => {
-      if (!isDrawer && location.hash) {
-        setGlobalDrawer(<FileDetailContent sha256={location.hash.substr(1)} />, { hasMaximize: true });
-      }
-    }, [isDrawer, location.hash, setGlobalDrawer]);
-
-    useEffect(() => {
-      if (hitResults !== null && !globalDrawerOpened && location.hash) {
-        void navigate(`${location.pathname}${location.search ? location.search : ''}`);
-      }
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [globalDrawerOpened]);
-
-    useEffect(() => {
-      if (isDrawer) {
-        subscribeCloseDrawer(() =>
-          navigate(`${window.location.pathname}${window.location.search ? window.location.search : ''}`)
-        );
-      }
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [isDrawer, subscribeCloseDrawer]);
-
-    useEffect(() => {
-      if (!['/retrohunt', '/file/detail'].some(p => location.pathname.startsWith(p))) closeGlobalDrawer();
-    }, [closeGlobalDrawer, location.pathname]);
 
     useEffect(() => {
       const socket = io(SOCKETIO_NAMESPACE);

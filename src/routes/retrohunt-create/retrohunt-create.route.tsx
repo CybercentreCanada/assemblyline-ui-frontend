@@ -18,7 +18,6 @@ import { createAppRoute } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
 import PageFullSize from 'core/template/branding/AppPageCenter';
 import { useAppUser } from 'core/template/components/app/hooks';
-import useDrawer from 'layout/drawer/deprecated/useDrawer';
 import type { CustomUser } from 'models/api/user';
 import type { Retrohunt, RetrohuntIndex } from 'models/base/retrohunt';
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
@@ -47,7 +46,6 @@ export const RetrohuntCreatePage = memo(
     const theme = useTheme();
     const location = useLocation();
     const { apiCall } = useMyAPI();
-    const { closeGlobalDrawer } = useDrawer();
     const { showSuccessMessage, showErrorMessage } = useMySnackbar();
 
     const { c12nDef, configuration } = useALContext();
@@ -140,10 +138,6 @@ export const RetrohuntCreatePage = memo(
         onCreateRetrohunt(retrohunt);
       }
     }, [onCreateRetrohunt, retrohunt]);
-
-    useEffect(() => {
-      if (!location.pathname.startsWith('/retrohunt')) closeGlobalDrawer();
-    }, [closeGlobalDrawer, location.pathname]);
 
     useEffect(() => {
       setRetrohunt({ ...DEFAULT_RETROHUNT });
