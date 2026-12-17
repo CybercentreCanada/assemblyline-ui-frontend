@@ -4,7 +4,6 @@ import { Typography } from '@mui/material';
 import useALContext from 'core/config/useALContext';
 import { CrashPage } from 'core/error/error.route';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
-import NotFoundPage from 'core/template/branding/AppBanner';
 import { LoadingPage } from 'layout/auth/loading/loading.route';
 import { LogoutPage } from 'layout/auth/log-out/log-out.route';
 import { ToSPage } from 'layout/auth/terms-of-service/terms-of-service.route';
@@ -53,6 +52,7 @@ import { ManageWorkflowCreatePage } from 'routes/manage-workflow-create/manage-w
 import { ManageWorkflowDetailPage } from 'routes/manage-workflow-detail/manage-workflow-detail.route';
 import { ManageWorkflowsPage } from 'routes/manage-workflows/manage-workflows.route';
 import { ManagePage } from 'routes/manage/manage.route';
+import { NotFoundPage } from 'routes/not-found/not-found.route';
 import { RetrohuntDetailPage } from 'routes/retrohunt-detail/retrohunt-detail.route';
 import { RetrohuntPage } from 'routes/retrohunt/retrohunt.route';
 import { SearchPage } from 'routes/search/search.route';
