@@ -10,14 +10,12 @@ import { createAppRoute } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
 import PageContainer from 'core/template/branding/AppPageContainer';
 import PageFullWidth from 'core/template/components/pages/PageFullWidth';
-import useDrawer from 'layout/drawer/deprecated/useDrawer';
 import type { FacetResult, HistogramResult, SearchResult } from 'models/api/search';
 import type { IndexDefinition } from 'models/api/user';
 import type { FileIndexed } from 'models/base/file';
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useLocation, useNavigate } from 'react-router';
-import { ArchiveDetailPage } from 'routes/archive-detail/archive-detail.route';
 import ArchivesTable from 'routes/search/components/archives';
 import { safeFieldValue } from 'shared/utils/utils';
 import { ChipList } from 'ui/ChipList';
@@ -80,7 +78,6 @@ export const ArchivesPage = memo(() => {
   const { apiCall } = useMyAPI();
   const { user: currentUser, configuration } = useALContext();
   const { showErrorMessage } = useMySnackbar();
-  const { closeGlobalDrawer, setGlobalDrawer, globalDrawerOpened } = useDrawer();
 
   const [fileResults, setFileResults] = useState<SearchResult<FileIndexed>>(null);
   const [query, setQuery] = useState<SimpleSearchQuery>(null);
@@ -219,22 +216,6 @@ export const ArchivesPage = memo(() => {
 
     setParsedQuery(new SimpleSearchQuery(curQuery.toString()));
   }, [query]);
-
-  useEffect(() => {
-    if (fileResults !== null && !globalDrawerOpened && location.hash) {
-      void navigate(`${location.pathname}${location.search ? location.search : ''}`);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [globalDrawerOpened]);
-
-  useEffect(() => {
-    if (location.hash) {
-      setGlobalDrawer(<ArchiveDetailPage sha256={location.hash.substr(1)} />, { hasMaximize: true });
-    } else {
-      closeGlobalDrawer();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [location.hash]);
 
   useEffect(() => {
     apiCall<IndexDefinition>({
