@@ -3,7 +3,7 @@ import { Skeleton, Typography, useTheme } from '@mui/material';
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
-import PageFullWidth from 'core/template/components/pages/PageFullWidth';
+import { AppPageFullWidth } from 'core/template/branding/AppPageFullWidth';
 import { useEffectOnce } from 'core/template/components/utils/hooks/useEffectOnce';
 import { memo, useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -17,9 +17,7 @@ export const StatisticsHeuristicsPage = memo(() => {
   const { c12nDef } = useALContext();
   const [signatureStats, setSignatureStats] = useState(null);
 
-  const handleRowClick = useCallback(row => {
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const handleRowClick = useCallback(row => {}, []);
 
   useEffectOnce(() => {
     apiCall({
@@ -51,7 +49,7 @@ export const StatisticsHeuristicsPage = memo(() => {
   }
 
   return (
-    <PageFullWidth margin={4}>
+    <AppPageFullWidth>
       <div style={{ paddingBottom: theme.spacing(2) }}>
         <Typography variant="h4">{t('title')}</Typography>
       </div>
@@ -68,7 +66,7 @@ export const StatisticsHeuristicsPage = memo(() => {
       ) : (
         <Skeleton height="10rem" />
       )}
-    </PageFullWidth>
+    </AppPageFullWidth>
   );
 });
 

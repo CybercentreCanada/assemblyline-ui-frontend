@@ -40,7 +40,7 @@ import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
-import PageCenter from 'core/template/components/pages/PageCenter';
+import { AppPageCenter } from 'core/template/branding/AppPageCenter';
 import useAssistant from 'layout/assistant/assistant.hooks';
 import useHighlighter from 'layout/highlighter/highlighter.hooks';
 import type { HighlighMapProps } from 'layout/highlighter/highlighter.providers';
@@ -952,7 +952,7 @@ export const SubmissionDetailPage = memo(() => {
   }, [id]);
 
   return currentUser.roles.includes('submission_view') ? (
-    <PageCenter margin={4} width="100%">
+    <AppPageCenter>
       <ConfirmationDialog
         open={deleteDialog}
         handleClose={() => setDeleteDialog(false)}
@@ -1469,7 +1469,7 @@ export const SubmissionDetailPage = memo(() => {
           filetype_override={submission?.params?.filetype_override}
         />
       </div>
-    </PageCenter>
+    </AppPageCenter>
   ) : (
     <ForbiddenPage />
   );

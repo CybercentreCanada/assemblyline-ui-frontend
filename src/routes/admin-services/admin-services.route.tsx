@@ -23,8 +23,8 @@ import { invalidateAPIQuery } from 'core/api/utils/invalidateApiQuery';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
+import { AppPageFullWidth } from 'core/template/branding/AppPageFullWidth';
 import { useAppUser } from 'core/template/components/app/hooks';
-import PageFullWidth from 'core/template/components/pages/PageFullWidth';
 import { useEffectOnce } from 'core/template/components/utils/hooks/useEffectOnce';
 import type { JSONFeedItem } from 'layout/notifications/notifications.hooks';
 import { useNotificationFeed } from 'layout/notifications/notifications.hooks';
@@ -303,7 +303,7 @@ export const AdminServicesPage = memo(() => {
   }, [installingServices, showErrorMessage, showInfoMessage, showSuccessMessage, t]);
 
   return currentUser.is_admin ? (
-    <PageFullWidth margin={4}>
+    <AppPageFullWidth>
       <ConfirmationDialog
         open={restoreConfirmation}
         handleClose={() => setRestoreConfirmation(false)}
@@ -513,7 +513,7 @@ export const AdminServicesPage = memo(() => {
           onInstall={onInstallServices}
         />
       </div>
-    </PageFullWidth>
+    </AppPageFullWidth>
   ) : (
     <Navigate to="/forbidden" replace />
   );

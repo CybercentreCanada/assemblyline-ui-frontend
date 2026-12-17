@@ -17,8 +17,8 @@ import {
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import { AppNavigate, createAppRoute } from 'core/router';
+import { AppPageFullWidth } from 'core/template/branding/AppPageFullWidth';
 import { useAppUser } from 'core/template/components/app/hooks';
-import PageFullWidth from 'core/template/components/pages/PageFullWidth';
 import type { SiteMapResponse } from 'models/api';
 import type { CustomUser } from 'models/api/user';
 import type { Role } from 'models/base/user';
@@ -105,7 +105,7 @@ export const AdminSiteMapPage = memo(() => {
   }, [currentUser.is_admin]);
 
   return currentUser.is_admin ? (
-    <PageFullWidth margin={4}>
+    <AppPageFullWidth>
       <PageHeader
         primary={t('title')}
         secondary={() => `${siteMap.length} ${t('caption')}`}
@@ -170,7 +170,7 @@ export const AdminSiteMapPage = memo(() => {
       ) : (
         <Skeleton variant="rectangular" height="10rem" style={{ borderRadius: '4px' }} />
       )}
-    </PageFullWidth>
+    </AppPageFullWidth>
   ) : (
     <AppNavigate nav={nav => nav.here<'/forbidden'>({ replace: true }).update({ route: '/forbidden' })} />
   );

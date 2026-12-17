@@ -27,8 +27,8 @@ import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
+import { AppPageFullWidth } from 'core/template/branding/AppPageFullWidth';
 import { useAppUser } from 'core/template/components/app/hooks';
-import PageFullWidth from 'core/template/components/pages/PageFullWidth';
 import type { CustomUser } from 'models/api/user';
 import type { UpdateConfig, UpdateSource } from 'models/base/service';
 import { DEFAULT_SOURCE } from 'models/base/service';
@@ -632,7 +632,7 @@ export const ManageSignatureSourcesPage = memo(() => {
   }, [reload]);
 
   return currentUser.roles.includes('signature_manage') ? (
-    <PageFullWidth margin={4}>
+    <AppPageFullWidth>
       <div style={{ textAlign: 'left' }}>
         <PageHeader
           primary={t('title')}
@@ -668,7 +668,7 @@ export const ManageSignatureSourcesPage = memo(() => {
               </div>
             ))}
       </div>
-    </PageFullWidth>
+    </AppPageFullWidth>
   ) : (
     <ForbiddenPage />
   );

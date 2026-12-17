@@ -1,7 +1,7 @@
 import AltRouteOutlinedIcon from '@mui/icons-material/AltRouteOutlined';
 import useALContext from 'core/config/useALContext';
 import { AppNavigate, createAppRoute, useAppLocationParamStore } from 'core/router';
-import PageFullWidth from 'core/template/components/pages/PageFullWidth';
+import { AppPageFullWidth } from 'core/template/branding/AppPageFullWidth';
 import { memo, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { DevelopmentRoutesTableRowData } from 'routes/development-routes';
@@ -32,10 +32,10 @@ export const DevelopmentRoutesPage = memo(() => {
   return notAllowed ? (
     <AppNavigate nav={nav => nav.here<'/forbidden'>({ replace: true }).update({ route: '/forbidden' })} />
   ) : (
-    <PageFullWidth>
+    <AppPageFullWidth>
       <PageHeader primary={t('page.title')} secondary={t('page.registered_routes', { count: rows.length })} />
       <DevelopmentRoutesTable rows={rows} />
-    </PageFullWidth>
+    </AppPageFullWidth>
   );
 });
 

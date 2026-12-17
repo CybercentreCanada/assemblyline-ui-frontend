@@ -5,8 +5,8 @@ import { Grid, Paper, Skeleton, styled, Typography, useTheme } from '@mui/materi
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute, useAppPathParams } from 'core/router';
+import { AppPageCenter } from 'core/template/branding/AppPageCenter';
 import { useAppUser } from 'core/template/components/app/hooks';
-import PageCenter from 'core/template/components/pages/PageCenter';
 import type { CustomUser } from 'models/api/user';
 import type { Heuristic } from 'models/base/heuristic';
 import { DEFAULT_STATS, type Statistic } from 'models/base/statistic';
@@ -99,7 +99,7 @@ export const ManageHeuristicDetailPage = memo(() => {
   }, [heuristic]);
 
   return (
-    <PageCenter margin={!heuristicID ? 2 : 4} width="100%">
+    <AppPageCenter>
       {c12nDef.enforce && (
         <div style={{ paddingBottom: theme.spacing(4) }}>
           <Classification size="tiny" c12n={heuristic ? heuristic.classification : null} />
@@ -275,7 +275,7 @@ export const ManageHeuristicDetailPage = memo(() => {
           )}
         </Grid>
       </div>
-    </PageCenter>
+    </AppPageCenter>
   );
 });
 

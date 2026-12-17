@@ -13,7 +13,7 @@ import { updateALQuery } from 'core/api/utils/updateAppQuery';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute, useAppNavigate, useAppPathParams } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
-import PageCenter from 'core/template/components/pages/PageCenter';
+import { AppPageCenter } from 'core/template/branding/AppPageCenter';
 import type { Badlist } from 'models/base/badlist';
 import { ATTRIBUTION_TYPES, DEFAULT_TEMP_ATTRIBUTION } from 'models/base/badlist';
 import { memo, useState } from 'react';
@@ -153,7 +153,7 @@ export const ManageBadlistDetailPage = memo(() => {
   }));
 
   return (
-    <PageCenter margin={!badlistID ? 2 : 4} width="100%">
+    <AppPageCenter>
       <ConfirmationDialog
         open={deleteDialog}
         handleClose={() => setDeleteDialog(false)}
@@ -625,7 +625,7 @@ export const ManageBadlistDetailPage = memo(() => {
           )}
         </Grid>
       </div>
-    </PageCenter>
+    </AppPageCenter>
   );
 });
 

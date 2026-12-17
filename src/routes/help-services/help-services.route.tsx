@@ -3,7 +3,7 @@ import { Card, CardHeader, Grid, Typography, useTheme } from '@mui/material';
 import Skeleton from '@mui/material/Skeleton';
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import { createAppRoute } from 'core/router';
-import PageFullWidth from 'core/template/components/pages/PageFullWidth';
+import { AppPageFullWidth } from 'core/template/branding/AppPageFullWidth';
 import { useEffectOnce } from 'core/template/components/utils/hooks/useEffectOnce';
 import { memo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -96,7 +96,7 @@ export const HelpServicesPage = memo(() => {
     });
   });
   return (
-    <PageFullWidth margin={4}>
+    <AppPageFullWidth>
       <PageHeader
         primary={t('title')}
         secondary={() => `${services.length} ${t('count')}`}
@@ -123,7 +123,7 @@ export const HelpServicesPage = memo(() => {
           ))}
         </Grid>
       )}
-    </PageFullWidth>
+    </AppPageFullWidth>
   );
 });
 

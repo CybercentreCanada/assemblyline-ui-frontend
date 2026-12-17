@@ -3,8 +3,8 @@ import { Alert, Collapse, styled, useMediaQuery, useTheme } from '@mui/material'
 import useALContext from 'core/config/useALContext';
 import { createAppRoute, useAppSearchSnapshot } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
+import { AppPageCenter } from 'core/template/branding/AppPageCenter';
 import { useAppBanner } from 'core/template/components/app/hooks';
-import PageCenter from 'core/template/components/pages/PageCenter';
 import type { Metadata } from 'models/base/submission';
 import { memo, useCallback, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -264,7 +264,7 @@ export const SubmitContent = memo(() => {
   }, [configuration, currentUser, search?.toString(), settings]);
 
   return (
-    <PageCenter maxWidth={downMD ? '100%' : `${theme.breakpoints.values.md}px`} margin={3.5} width="100%">
+    <AppPageCenter style={{ maxWidth: downMD ? '100%' : `${theme.breakpoints.values.md}px` }}>
       {banner}
 
       {configuration.ui.banner && (
@@ -377,7 +377,7 @@ export const SubmitContent = memo(() => {
       />
 
       <div style={{ height: '200px' }} />
-    </PageCenter>
+    </AppPageCenter>
   );
 });
 

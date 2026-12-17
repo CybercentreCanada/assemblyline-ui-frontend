@@ -3,7 +3,7 @@ import FindInPageOutlinedIcon from '@mui/icons-material/FindInPageOutlined';
 import { Alert, Box, Grid, Paper, styled, Tab, Tabs, Typography, useTheme } from '@mui/material';
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import { createAppRoute, useAppBlocker } from 'core/router';
-import PageFullSize from 'core/template/branding/AppPageCenter';
+import { AppPageFullSize } from 'core/template/branding/AppPageFullSize';
 import { useEffectOnce } from 'core/template/components/utils/hooks/useEffectOnce';
 import { memo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -108,7 +108,7 @@ export const AdminIdentifyPage = memo(() => {
   };
 
   return (
-    <PageFullSize margin={4}>
+    <AppPageFullSize margin={4}>
       <div style={{ marginBottom: theme.spacing(2), textAlign: 'left' }}>
         <Grid container alignItems="center" spacing={1}>
           <Grid size={{ xs: 12 }}>
@@ -181,7 +181,7 @@ export const AdminIdentifyPage = memo(() => {
           </TabContent>
         )}
       </div>
-    </PageFullSize>
+    </AppPageFullSize>
   );
 });
 

@@ -13,7 +13,7 @@ import {
   useMediaQuery,
   useTheme
 } from '@mui/material';
-import PageContainer from 'core/template/branding/AppPageContainer';
+import { AppPageContainer } from 'core/template/branding/AppPageContainer';
 import type { ReactNode } from 'react';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -318,7 +318,7 @@ const WrappedSearchHeader = ({
   }, [getInputEl, loading]);
 
   return (
-    <PageContainer isSticky={isSticky}>
+    <AppPageContainer isSticky={isSticky}>
       <Root ref={rootRef}>
         <SearchWrapper ref={inputRef}>
           <SearchContainer>
@@ -481,7 +481,7 @@ const WrappedSearchHeader = ({
         {/** Other Components */}
         {children && <Container>{children}</Container>}
       </Root>
-    </PageContainer>
+    </AppPageContainer>
   );
 };
 

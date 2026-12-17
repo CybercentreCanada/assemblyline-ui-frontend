@@ -4,8 +4,8 @@ import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute, useAppNavigate, useAppPathParams } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
-import PageFullSize from 'core/template/branding/AppPageCenter';
-import PageCenter from 'core/template/components/pages/PageCenter';
+import { AppPageCenter } from 'core/template/branding/AppPageCenter';
+import { AppPageFullSize } from 'core/template/branding/AppPageFullSize';
 import useAssistant from 'layout/assistant/assistant.hooks';
 import type { File } from 'models/api/file';
 import type { Section } from 'models/base/result';
@@ -113,13 +113,13 @@ export const ArchiveDetailPage = memo(() => {
   const Layout: React.FC<{ children: React.ReactNode }> = useCallback(
     ({ children }) =>
       inDrawer ? (
-        <PageFullSize mt={0} styles={{ paper: { textAlign: 'left', minHeight: null } }}>
+        <AppPageFullSize mt={0} styles={{ paper: { textAlign: 'left', minHeight: null } }}>
           {children}
-        </PageFullSize>
+        </AppPageFullSize>
       ) : (
-        <PageCenter width="100%" height="100%" textAlign="left">
-          <PageFullSize>{children}</PageFullSize>
-        </PageCenter>
+        <AppPageCenter style={{ textAlign: 'left' }}>
+          <AppPageFullSize>{children}</AppPageFullSize>
+        </AppPageCenter>
       ),
     [inDrawer]
   );

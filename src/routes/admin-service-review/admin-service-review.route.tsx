@@ -7,8 +7,8 @@ import { Grid, MenuItem, Select, Skeleton, Typography, useTheme } from '@mui/mat
 import FormControl from '@mui/material/FormControl';
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import { createAppRoute, useAppSearchSnapshot } from 'core/router';
+import { AppPageFullWidth } from 'core/template/branding/AppPageFullWidth';
 import { useAppUser } from 'core/template/components/app/hooks';
-import PageFullWidth from 'core/template/components/pages/PageFullWidth';
 import { useEffectOnce } from 'core/template/components/utils/hooks/useEffectOnce';
 import type { ServiceStats as ServiceStatsData } from 'models/api/service';
 import type { CustomUser } from 'models/api/user';
@@ -275,7 +275,7 @@ export const AdminServiceReviewPage = memo(() => {
   });
 
   return (
-    <PageFullWidth margin={4}>
+    <AppPageFullWidth>
       <Grid
         container
         alignItems="center"
@@ -356,7 +356,7 @@ export const AdminServiceReviewPage = memo(() => {
           </Grid>
         </>
       )}
-    </PageFullWidth>
+    </AppPageFullWidth>
   );
 });
 

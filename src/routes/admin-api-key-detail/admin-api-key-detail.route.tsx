@@ -16,7 +16,7 @@ import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute, useAppNavigate, useAppPathParams } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
-import PageCenter from 'core/template/components/pages/PageCenter';
+import { AppPageCenter } from 'core/template/branding/AppPageCenter';
 import { type ApiKey } from 'models/base/user';
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -117,7 +117,7 @@ export const AdminAPIKeyDetailPage = memo(() => {
   }, [id, handleReload]);
 
   return (
-    <PageCenter margin={!id ? 2 : 4} width="100%">
+    <AppPageCenter>
       <ConfirmationDialog
         open={deleteDialog}
         handleClose={() => {
@@ -339,7 +339,7 @@ export const AdminAPIKeyDetailPage = memo(() => {
           </Button>
         </div>
       ) : null}
-    </PageCenter>
+    </AppPageCenter>
   );
 });
 

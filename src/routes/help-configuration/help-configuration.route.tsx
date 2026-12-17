@@ -4,7 +4,7 @@ import Skeleton from '@mui/material/Skeleton';
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
-import PageFullWidth from 'core/template/components/pages/PageFullWidth';
+import { AppPageFullWidth } from 'core/template/branding/AppPageFullWidth';
 import { memo, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import CustomChip from 'ui/CustomChip';
@@ -48,7 +48,7 @@ export const HelpConfigurationPage = memo(() => {
   }, []);
 
   return (
-    <PageFullWidth margin={4}>
+    <AppPageFullWidth>
       <div style={{ textAlign: 'left' }}>
         <PageHeader
           primary={t('title')}
@@ -241,7 +241,7 @@ export const HelpConfigurationPage = memo(() => {
           </div>
         </div>
       </div>
-    </PageFullWidth>
+    </AppPageFullWidth>
   );
 });
 

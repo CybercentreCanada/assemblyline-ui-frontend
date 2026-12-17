@@ -1,32 +1,48 @@
+import type { CardProps } from '@mui/material';
 import { Card, styled, useMediaQuery, useTheme } from '@mui/material';
-import { memo } from 'react';
+import { forwardRef, memo } from 'react';
 
 const StyledCard = styled(Card)(({ theme }) => ({
+  backgroundColor: theme.palette.background.paper,
   display: 'flex',
   flexDirection: 'column',
-  position: 'absolute',
-  left: '50%', // X
-  top: '50%', // Y
-  transform: 'translate(-50%, -50%)',
+  width: '22rem',
   maxWidth: '22rem',
-  backgroundColor: theme.palette.background.paper,
-  borderRadius: '4px',
+  paddingTop: theme.spacing(4),
+  paddingBottom: theme.spacing(4),
+  paddingLeft: theme.spacing(3),
+  paddingRight: theme.spacing(3),
+
   [theme.breakpoints.down('sm')]: {
     backgroundColor: theme.palette.background.default,
     width: '100%',
-    maxWidth: '22rem',
-    padding: '0rem 1rem 3rem'
-  },
-  [theme.breakpoints.up('sm')]: {
-    width: '22rem',
-    padding: '0 2rem 3rem'
+    paddingTop: theme.spacing(4),
+    paddingBottom: theme.spacing(4),
+    paddingLeft: theme.spacing(2),
+    paddingRight: theme.spacing(2)
   }
 }));
 
-function PageCardCentered({ children }) {
-  const theme = useTheme();
-  const isXs = useMediaQuery(theme.breakpoints.only('xs'));
-  return <StyledCard elevation={isXs ? 0 : 4}>{children}</StyledCard>;
-}
+export const AppPageCardCentered = memo(
+  forwardRef<HTMLDivElement, CardProps>(({ children, ...props }: CardProps, ref) => {
+    const theme = useTheme();
+    const isXs = useMediaQuery(theme.breakpoints.only('xs'));
 
-export default memo(PageCardCentered);
+    return (
+      <div
+        ref={ref}
+        style={{
+          height: '100%',
+          display: 'grid',
+          placeItems: 'center'
+        }}
+      >
+        <StyledCard elevation={isXs ? 0 : 4} {...props}>
+          {children}
+        </StyledCard>
+      </div>
+    );
+  })
+);
+
+AppPageCardCentered.displayName = 'AppPageCardCentered';

@@ -37,7 +37,7 @@ import {
   useAppSearchParams
 } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
-import PageFullSize from 'core/template/branding/AppPageCenter';
+import { AppPageFullSize } from 'core/template/branding/AppPageFullSize';
 import { useAppUser } from 'core/template/components/app/hooks';
 import useAssistant from 'layout/assistant/assistant.hooks';
 import type { CustomUser } from 'models/api/user';
@@ -197,7 +197,7 @@ export const FileViewerContent = memo(() => {
   }, [codeAllowed]);
 
   return currentUser.roles.includes('file_detail') ? (
-    <PageFullSize margin={4}>
+    <AppPageFullSize margin={4}>
       <Grid container alignItems="center">
         <Grid flexGrow={1}>
           <Typography variant="h4">{t('title')}</Typography>
@@ -472,7 +472,7 @@ export const FileViewerContent = memo(() => {
           />
         </div>
       )}
-    </PageFullSize>
+    </AppPageFullSize>
   ) : (
     <ForbiddenPage />
   );
