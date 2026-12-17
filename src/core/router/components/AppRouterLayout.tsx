@@ -3,6 +3,7 @@ import {
   AppRouteLayout,
   findAppRouteFromKey,
   findNodeFromKey,
+  getRouteParamFromKey,
   useAppLocationParamStore,
   useAppRouterStore
 } from 'core/router';
@@ -22,9 +23,14 @@ export type AppRouterPageLayoutProps = {
 export const AppRouterPageLayout = memo(({ pageKey }: AppRouterPageLayoutProps) => {
   const element = useAppLocationParamStore(s => findAppRouteFromKey(s, pageKey)?.element);
 
+  const routeKey = useAppLocationParamStore(s => {
+    const location = getRouteParamFromKey(s, pageKey);
+    return JSON.stringify([location.route, location.path]);
+  });
+
   return !pageKey || !element ? null : (
     <AppPageKeyProvider pageKey={pageKey}>
-      <AppRouteLayout pageKey={pageKey}>
+      <AppRouteLayout key={routeKey} pageKey={pageKey}>
         {/* <Activity mode={visible ? 'visible' : 'hidden'}> */}
         {element}
         {/* </Activity> */}
