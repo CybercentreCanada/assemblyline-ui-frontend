@@ -11,7 +11,7 @@ import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute, useAppNavigate, useAppPathParams } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
-import PageCenter from 'core/template/components/pages/PageCenter';
+import { AppPageCenter } from 'core/template/branding/AppPageCenter';
 import useAssistant from 'layout/assistant/assistant.hooks';
 import type { SubmissionReport } from 'models/api/submission_report';
 import { memo, useCallback, useEffect, useState } from 'react';
@@ -182,7 +182,7 @@ export const SubmissionReportPage = memo(() => {
   }, [settings]);
 
   return currentUser.roles.includes('submission_view') ? (
-    <PageCenter margin={4} width="100%">
+    <AppPageCenter>
       <Box
         sx={{
           '@media print': {
@@ -320,7 +320,7 @@ export const SubmissionReportPage = memo(() => {
         <Tags report={report} />
         <FileTreeSection report={report} />
       </Box>
-    </PageCenter>
+    </AppPageCenter>
   ) : (
     <ForbiddenPage />
   );

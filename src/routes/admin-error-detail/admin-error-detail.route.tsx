@@ -8,8 +8,8 @@ import ViewCarouselOutlinedIcon from '@mui/icons-material/ViewCarouselOutlined';
 import { Card, Grid, styled, Tooltip, Typography, useMediaQuery, useTheme } from '@mui/material';
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import { createAppRoute, useAppPathParams } from 'core/router';
+import { AppPageCenter } from 'core/template/branding/AppPageCenter';
 import { useAppUser } from 'core/template/components/app/hooks';
-import PageCenter from 'core/template/components/pages/PageCenter';
 import useClipboard from 'layout/clipboard/clipboard.hooks';
 import type { CustomUser } from 'models/api/user';
 import type { Error as ErrorModel } from 'models/base/error';
@@ -76,7 +76,7 @@ export const AdminErrorDetailPage = memo(() => {
   }, [key]);
 
   return (
-    <PageCenter margin={!key ? 2 : 4} width="100%">
+    <AppPageCenter>
       {error && (
         <div
           style={{
@@ -214,7 +214,7 @@ export const AdminErrorDetailPage = memo(() => {
           </Grid>
         </div>
       )}
-    </PageCenter>
+    </AppPageCenter>
   );
 });
 

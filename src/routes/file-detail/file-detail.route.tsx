@@ -13,8 +13,8 @@ import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
+import { AppPageCenter } from 'core/template/branding/AppPageCenter';
 import { useAppUser } from 'core/template/components/app/hooks';
-import PageCenter from 'core/template/components/pages/PageCenter';
 import useAssistant from 'layout/assistant/assistant.hooks';
 import type { File } from 'models/api/file';
 import type { CustomUser } from 'models/api/user';
@@ -542,9 +542,9 @@ export const FileDetailPage = memo(() => {
   const { user: currentUser } = useAppUser<CustomUser>();
 
   return currentUser.roles.includes('submission_view') ? (
-    <PageCenter margin={4} width="100%">
+    <AppPageCenter>
       <FileDetailContent sha256={id} />
-    </PageCenter>
+    </AppPageCenter>
   ) : (
     <ForbiddenPage />
   );

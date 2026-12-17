@@ -7,8 +7,8 @@ import Typography from '@mui/material/Typography';
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute, useAppNavigate, useAppSearchSnapshot } from 'core/router';
-import PageContainer from 'core/template/branding/AppPageContainer';
-import PageFullWidth from 'core/template/components/pages/PageFullWidth';
+import { AppPageContainer } from 'core/template/branding/AppPageContainer';
+import { AppPageFullWidth } from 'core/template/branding/AppPageFullWidth';
 import type { IndexDefinition } from 'models/api/user';
 import type { SubmissionIndexed } from 'models/base/submission';
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
@@ -77,12 +77,12 @@ export const SubmissionsPage = memo(() => {
   }, [currentUser.roles, search?.toString()]);
 
   return currentUser.roles.includes('submission_view') ? (
-    <PageFullWidth margin={4}>
+    <AppPageFullWidth>
       <div style={{ paddingBottom: theme.spacing(2) }}>
         <Typography variant="h4">{t('title')}</Typography>
       </div>
 
-      <PageContainer isSticky>
+      <AppPageContainer isSticky>
         <div style={{ paddingTop: theme.spacing(1) }}>
           <SearchHeader
             params={search.toParams()}
@@ -154,12 +154,12 @@ export const SubmissionsPage = memo(() => {
             ]}
           />
         </div>
-      </PageContainer>
+      </AppPageContainer>
 
       <div style={{ paddingTop: theme.spacing(2), paddingLeft: theme.spacing(0.5), paddingRight: theme.spacing(0.5) }}>
         <SubmissionsTable submissionResults={submissionResults} />
       </div>
-    </PageFullWidth>
+    </AppPageFullWidth>
   ) : (
     <ForbiddenPage />
   );

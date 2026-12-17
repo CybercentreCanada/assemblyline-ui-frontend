@@ -17,7 +17,7 @@ import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute, useAppBlocker, useAppNavigate } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
-import PageFullWidth from 'core/template/components/pages/PageFullWidth';
+import { AppPageFullWidth } from 'core/template/branding/AppPageFullWidth';
 import { HASHES } from 'models/base/badlist';
 import type { Safelist } from 'models/base/safelist';
 import {
@@ -208,7 +208,7 @@ export const ManageSafelistAddPage = memo(() => {
   };
 
   return currentUser.roles.includes('safelist_view') ? (
-    <PageFullWidth margin={2}>
+    <AppPageFullWidth>
       <div
         style={{
           alignItems: 'start',
@@ -424,7 +424,7 @@ export const ManageSafelistAddPage = memo(() => {
           </Grid>
         )}
       </Grid>
-    </PageFullWidth>
+    </AppPageFullWidth>
   ) : (
     <ForbiddenPage />
   );

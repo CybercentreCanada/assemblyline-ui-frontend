@@ -4,8 +4,8 @@ import { AlertTitle, useMediaQuery, useTheme } from '@mui/material';
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
+import { AppPageFullWidth } from 'core/template/branding/AppPageFullWidth';
 import { useAppUser } from 'core/template/components/app/hooks';
-import PageFullWidth from 'core/template/components/pages/PageFullWidth';
 import SimpleList from 'deprecated/components/lists/simplelist/SimpleList';
 import type { CustomUser, IndexDefinition } from 'models/api/user';
 import type { Alert, AlertIndexed, AlertItem } from 'models/base/alert';
@@ -211,7 +211,7 @@ export const AlertsContent = memo(() => {
   if (!currentUser.roles.includes('alert_view')) return <ForbiddenPage />;
   else
     return (
-      <PageFullWidth margin={4}>
+      <AppPageFullWidth>
         <PageHeader
           primary={t('alerts')}
           slotProps={{
@@ -281,7 +281,7 @@ export const AlertsContent = memo(() => {
         >
           {(item: Alert) => <AlertListItem item={item} />}
         </SimpleList>
-      </PageFullWidth>
+      </AppPageFullWidth>
     );
 });
 

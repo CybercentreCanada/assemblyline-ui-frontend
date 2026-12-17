@@ -22,8 +22,8 @@ import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute, useAppBlocker, useAppNavigate, useAppPathParams } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
+import { AppPageCenter } from 'core/template/branding/AppPageCenter';
 import { useAppTheme } from 'core/template/components/app/hooks';
-import PageCenter from 'core/template/components/pages/PageCenter';
 import type { Signature } from 'models/base/signature';
 import type { Statistic } from 'models/base/statistic';
 import { DEFAULT_STATS } from 'models/base/statistic';
@@ -383,7 +383,7 @@ export const ManageSignatureDetailPage = memo(() => {
   };
 
   return (
-    <PageCenter margin={!id && !type && !name && !source ? 2 : 4} width="100%">
+    <AppPageCenter>
       <ConfirmationDialog
         open={deleteDialog}
         handleClose={() => setDeleteDialog(false)}
@@ -641,7 +641,7 @@ export const ManageSignatureDetailPage = memo(() => {
           }}
         />
       </div>
-    </PageCenter>
+    </AppPageCenter>
   );
 });
 

@@ -18,7 +18,7 @@ import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute, useAppBlocker, useAppNavigate } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
-import PageFullWidth from 'core/template/components/pages/PageFullWidth';
+import { AppPageFullWidth } from 'core/template/branding/AppPageFullWidth';
 import type { Badlist } from 'models/base/badlist';
 import {
   ATTRIBUTION_TYPES,
@@ -189,7 +189,7 @@ export const ManageBadlistAddPage = memo(() => {
   };
 
   return (
-    <PageFullWidth margin={2}>
+    <AppPageFullWidth>
       <Grid container spacing={2}>
         <Grid size={{ xs: 'grow' }}>
           <Typography variant="h4">{t('title')}</Typography>
@@ -410,7 +410,7 @@ export const ManageBadlistAddPage = memo(() => {
           </>
         )}
       </Grid>
-    </PageFullWidth>
+    </AppPageFullWidth>
   );
 });
 

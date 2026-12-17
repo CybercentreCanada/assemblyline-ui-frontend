@@ -7,7 +7,7 @@ import { useAPIQuery } from 'core/api/hooks/useApiQuery';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute, useAppBlocker, useAppNavigate, useAppPathParams, useAppSearchSnapshot } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
-import PageCenter from 'core/template/components/pages/PageCenter';
+import { AppPageCenter } from 'core/template/branding/AppPageCenter';
 import _ from 'lodash';
 import type { SearchResult } from 'models/api/search';
 import type { Alert } from 'models/base/alert';
@@ -181,7 +181,7 @@ export const ManageWorkflowCreatePage = memo(() => {
   );
 
   return (
-    <PageCenter margin={2} width="100%">
+    <AppPageCenter>
       {c12nDef.enforce && (
         <div style={{ paddingBottom: theme.spacing(2) }}>
           <Classification
@@ -307,7 +307,7 @@ export const ManageWorkflowCreatePage = memo(() => {
           />
         </Grid>
       </Grid>
-    </PageCenter>
+    </AppPageCenter>
   );
 });
 

@@ -20,7 +20,7 @@ import TableContainer from '@mui/material/TableContainer';
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
-import PageFullSize from 'core/template/branding/AppPageCenter';
+import { AppPageFullSize } from 'core/template/branding/AppPageFullSize';
 import { useAppUser } from 'core/template/components/app/hooks';
 import type { SearchResult } from 'models/api/search';
 import type { CustomUser, IndexDefinition } from 'models/api/user';
@@ -164,9 +164,9 @@ export const RetrohuntDetailPage = memo(
     const PageLayout = useCallback<React.FC<any>>(
       props =>
         isDrawer ? (
-          <PageFullSize margin={2} {...props} />
+          <AppPageFullSize margin={2} {...props} />
         ) : (
-          <PageFullSize
+          <AppPageFullSize
             margin={2}
             styles={{ root: { alignItems: 'center' }, paper: { width: '95%', maxWidth: '1200px' } }}
             {...props}
@@ -363,7 +363,7 @@ export const RetrohuntDetailPage = memo(
     else if (!currentUser.roles.includes('retrohunt_view')) return <ForbiddenPage />;
     else
       return (
-        <PageLayout>
+        <AppPageFullSize>
           <Grid container flexDirection="column" flexWrap="nowrap" flex={1} rowGap={2} marginBottom={theme.spacing(4)}>
             {c12nDef.enforce && (
               <Grid paddingBottom={1}>
@@ -848,7 +848,7 @@ export const RetrohuntDetailPage = memo(
               }}
             />
           </Grid>
-        </PageLayout>
+        </AppPageFullSize>
       );
   }
 );

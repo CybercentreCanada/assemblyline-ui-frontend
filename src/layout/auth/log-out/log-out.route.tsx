@@ -2,7 +2,7 @@ import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined';
 import { CircularProgress, Typography, useTheme } from '@mui/material';
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import { createAppRoute } from 'core/router';
-import PageCardCentered from 'core/template/branding/AppPageCardCentered';
+import { AppPageCardCentered } from 'core/template/branding/AppPageCardCentered';
 import { useAppLayout } from 'core/template/components/app/hooks';
 import useAppBannerVert from 'core/template/components/app/hooks/useAppBannerVert';
 import { memo, useEffect } from 'react';
@@ -30,7 +30,7 @@ export const LogoutPage = memo(() => {
   }, []);
 
   return (
-    <PageCardCentered>
+    <AppPageCardCentered>
       <div style={{ textAlign: 'center' }}>
         {banner}
         <div style={{ marginBottom: theme.spacing(3) }}>
@@ -38,7 +38,7 @@ export const LogoutPage = memo(() => {
         </div>
         <CircularProgress size={24} />
       </div>
-    </PageCardCentered>
+    </AppPageCardCentered>
   );
 });
 

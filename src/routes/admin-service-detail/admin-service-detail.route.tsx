@@ -9,7 +9,7 @@ import { invalidateAPIQuery } from 'core/api/utils/invalidateApiQuery';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute, useAppBlocker, useAppNavigate, useAppPathParams } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
-import PageCenter from 'core/template/components/pages/PageCenter';
+import { AppPageCenter } from 'core/template/branding/AppPageCenter';
 import type { JSONFeedItem } from 'layout/notifications/notifications.hooks';
 import { useNotificationFeed } from 'layout/notifications/notifications.hooks';
 import type { ServiceConstants, Service as ServiceData } from 'models/base/service';
@@ -181,7 +181,7 @@ export const AdminServiceDetailPage = memo(() => {
   }, [configuration?.ui?.services_feed, fetchJSONNotifications, setServiceFeeds]);
 
   return (
-    <PageCenter margin={!svc ? 2 : 4} width="100%" textAlign="left">
+    <AppPageCenter>
       <ConfirmationDialog
         open={deleteDialog}
         handleClose={() => setDeleteDialog(false)}
@@ -343,7 +343,7 @@ export const AdminServiceDetailPage = memo(() => {
           </Button>
         </div>
       ) : null}
-    </PageCenter>
+    </AppPageCenter>
   );
 });
 

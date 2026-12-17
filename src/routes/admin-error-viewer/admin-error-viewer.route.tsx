@@ -5,9 +5,9 @@ import ReportProblemOutlinedIcon from '@mui/icons-material/ReportProblemOutlined
 import { Grid, Typography, useTheme } from '@mui/material';
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import { createAppRoute } from 'core/router';
-import PageContainer from 'core/template/branding/AppPageContainer';
+import { AppPageContainer } from 'core/template/branding/AppPageContainer';
+import { AppPageFullWidth } from 'core/template/branding/AppPageFullWidth';
 import { useAppUser } from 'core/template/components/app/hooks';
-import PageFullWidth from 'core/template/components/pages/PageFullWidth';
 import { createSearchParams, SearchParamsProvider, useSearchParams } from 'features/search-params';
 import type { FacetResult, HistogramResult, SearchResult } from 'models/api/search';
 import type { CustomUser, IndexDefinition } from 'models/api/user';
@@ -162,7 +162,7 @@ const AdminErrorViewerContent = memo(() => {
   }, []);
 
   return currentUser.is_admin ? (
-    <PageFullWidth margin={4}>
+    <AppPageFullWidth>
       <div
         style={{
           width: '100%',
@@ -185,7 +185,7 @@ const AdminErrorViewerContent = memo(() => {
         />
       </div>
 
-      <PageContainer isSticky>
+      <AppPageContainer isSticky>
         <div style={{ paddingTop: theme.spacing(1) }}>
           <SearchHeader
             params={search.toParams()}
@@ -236,7 +236,7 @@ const AdminErrorViewerContent = memo(() => {
             ]}
           />
         </div>
-      </PageContainer>
+      </AppPageContainer>
 
       {errorResults !== null && errorResults.total !== 0 && (
         <Grid container spacing={2}>
@@ -284,7 +284,7 @@ const AdminErrorViewerContent = memo(() => {
       <div style={{ paddingTop: theme.spacing(2), paddingLeft: theme.spacing(0.5), paddingRight: theme.spacing(0.5) }}>
         <ErrorsTable errorResults={errorResults} setErrorKey={setErrorKey} />
       </div>
-    </PageFullWidth>
+    </AppPageFullWidth>
   ) : (
     <Navigate to="/forbidden" replace />
   );
