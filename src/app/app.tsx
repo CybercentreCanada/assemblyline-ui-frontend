@@ -78,8 +78,6 @@ export const AppProviders = memo(({ children }: PropsWithChildren) => {
   // TODO: add this back in
   // const mySearch: AppSearchService<SearchItem> = useMySearch();
 
-  // need to migrate the drawer and deprecate the old one
-
   return (
     <BrowserRouter basename="/">
       <AppPreferenceProvider schema={APP_PREFERENCE_SCHEMA} storageKey={APP_PREFERENCE_STORAGE_KEY}>

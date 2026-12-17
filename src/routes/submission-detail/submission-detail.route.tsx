@@ -42,7 +42,6 @@ import { createAppRoute } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
 import PageCenter from 'core/template/components/pages/PageCenter';
 import useAssistant from 'layout/assistant/assistant.hooks';
-import useDrawer from 'layout/drawer/deprecated/useDrawer';
 import useHighlighter from 'layout/highlighter/highlighter.hooks';
 import type { HighlighMapProps } from 'layout/highlighter/highlighter.providers';
 import type { Configuration } from 'models/api/help';
@@ -60,9 +59,7 @@ import { memo, useCallback, useEffect, useMemo, useReducer, useRef, useState } f
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import Detection from 'routes/file-detail/components/detection';
-import { FileDetailContent } from 'routes/file-detail/file-detail.route';
 import { ForbiddenPage } from 'routes/forbidden/forbidden.page';
-import { ManageHeuristicDetailPage } from 'routes/manage-heuristic-detail/manage-heuristic-detail.route';
 import AISummarySection from 'routes/submission-detail/components/ai_summary';
 import AttackSection from 'routes/submission-detail/components/attack';
 import ErrorSection from 'routes/submission-detail/components/errors';
@@ -126,7 +123,6 @@ export const SubmissionDetailPage = memo(() => {
   const { showSuccessMessage, showErrorMessage } = useMySnackbar();
   const { user: currentUser, configuration: systemConfig, settings } = useALContext();
   const { setHighlightMap } = useHighlighter();
-  const { setGlobalDrawer, globalDrawerOpened } = useDrawer();
   const { id, fid } = useParams<ParamProps>();
 
   const [submission, setSubmission] = useState<ParsedSubmission>(null);
@@ -868,75 +864,6 @@ export const SubmissionDetailPage = memo(() => {
       socket.emit('listen', { wq_id: watchQueue, from_start: true });
     }
   }, [watchQueue, socket, handleErrorMessage]);
-
-  useEffect(() => {
-    if (submission !== null && !globalDrawerOpened && fid !== undefined) {
-      void navigate(`/submission/detail/${id}`);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [globalDrawerOpened]);
-
-  useEffect(() => {
-    if (fid) {
-      if (liveResults) {
-        const curFileLiveResults = [];
-        const curFileLiveErrors = [];
-        Object.entries(liveResults.result).forEach(([resultKey, result]) => {
-          if (resultKey.startsWith(fid)) {
-            curFileLiveResults.push(result);
-          }
-        });
-        Object.entries(liveResults.error).forEach(([errorKey, error]) => {
-          if (errorKey.startsWith(fid)) {
-            curFileLiveErrors.push(error);
-          }
-        });
-        setGlobalDrawer(
-          <FileDetailContent
-            sha256={fid}
-            sid={id}
-            metadata={submission?.metadata}
-            liveResultKeys={liveResultKeys}
-            liveErrors={curFileLiveErrors}
-            force={submission && submission.max_score < 0}
-            filetype_override={submission?.files?.[0]?.sha256 !== fid ? null : submission?.params?.filetype_override}
-          />,
-          { hasMaximize: true }
-        );
-      } else {
-        setGlobalDrawer(
-          <FileDetailContent
-            sha256={fid}
-            sid={id}
-            metadata={submission?.metadata}
-            force={submission && submission.max_score < 0}
-            filetype_override={submission?.files?.[0]?.sha256 !== fid ? null : submission?.params?.filetype_override}
-          />,
-          {
-            hasMaximize: true
-          }
-        );
-      }
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fid, submission]);
-
-  useEffect(() => {
-    if (!fid && location.hash) {
-      setGlobalDrawer(<ManageHeuristicDetailPage heur_id={location.hash.slice(1)} />);
-    }
-  }, [fid, location.hash, setGlobalDrawer]);
-
-  useEffect(() => {
-    if (!fid && !location.hash) setGlobalDrawer(null);
-  }, [fid, location.hash, setGlobalDrawer]);
-
-  useEffect(() => {
-    if (!fid && !globalDrawerOpened && location.hash) {
-      void navigate(`${location.pathname}${location.search ? location.search : ''}`);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fid, globalDrawerOpened]);
 
   useEffect(() => {
     if (loadTrigger === 0) return;
