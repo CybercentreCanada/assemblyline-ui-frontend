@@ -1,25 +1,23 @@
-import DeveloperModeOutlinedIcon from '@mui/icons-material/DeveloperModeOutlined';
 import { useTheme } from '@mui/material';
-import Typography from '@mui/material/Typography';
-import PageCenter from 'core/template/components/pages/PageCenter';
+import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 
-const UnderConstruction = ({ page }) => {
-  const { t } = useTranslation();
+export const AppLogo = memo(() => {
+  const { t } = useTranslation('layout');
   const theme = useTheme();
-  return (
-    <PageCenter width="65%" margin={4}>
-      <div style={{ paddingTop: theme.spacing(10), fontSize: 200 }}>
-        <DeveloperModeOutlinedIcon color="secondary" fontSize="inherit" />
-      </div>
-      <div style={{ paddingBottom: theme.spacing(2) }}>
-        <Typography variant="h3">{page}</Typography>
-      </div>
-      <div>
-        <Typography variant="h6">{t('under_construction')}</Typography>
-      </div>
-    </PageCenter>
-  );
-};
 
-export default UnderConstruction;
+  switch (theme.palette.mode) {
+    case 'dark':
+      return (
+        <img alt={t('logo.alt')} src="/images/noswoop_dark.svg" width="40" height="32" style={{ marginLeft: '-8px' }} />
+      );
+    case 'light':
+      return (
+        <img alt={t('logo.alt')} src="/images/noswoop.svg" width="40" height="32" style={{ marginLeft: '-8px' }} />
+      );
+    default:
+      return null;
+  }
+});
+
+AppLogo.displayName = 'AppLogo';
