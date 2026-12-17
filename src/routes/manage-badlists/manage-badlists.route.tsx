@@ -7,9 +7,9 @@ import { useTheme } from '@mui/material';
 import { useALQuery } from 'core/api/hooks/useAppQuery';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
-import PageContainer from 'core/template/branding/AppPageContainer';
+import { AppPageContainer } from 'core/template/branding/AppPageContainer';
+import { AppPageFullWidth } from 'core/template/branding/AppPageFullWidth';
 import { useAppUser } from 'core/template/components/app/hooks';
-import PageFullWidth from 'core/template/components/pages/PageFullWidth';
 import { createSearchParams, SearchParamsProvider, useSearchParams } from 'features/search-params';
 import type { CustomUser, IndexDefinition } from 'models/api/user';
 import { memo, useCallback, useEffect, useMemo } from 'react';
@@ -80,7 +80,7 @@ export const ManageBadlistsContent = memo(() => {
   }, [setSearchObject]);
 
   return currentUser.roles.includes('badlist_view') ? (
-    <PageFullWidth margin={4}>
+    <AppPageFullWidth>
       <PageHeader
         primary={t('title')}
         slotProps={{
@@ -99,7 +99,7 @@ export const ManageBadlistsContent = memo(() => {
         }
       />
 
-      <PageContainer isSticky>
+      <AppPageContainer isSticky>
         <div style={{ paddingTop: theme.spacing(1) }}>
           <SearchHeader
             params={search.toParams()}
@@ -145,12 +145,12 @@ export const ManageBadlistsContent = memo(() => {
             ]}
           />
         </div>
-      </PageContainer>
+      </AppPageContainer>
 
       <div style={{ paddingTop: theme.spacing(2), paddingLeft: theme.spacing(0.5), paddingRight: theme.spacing(0.5) }}>
         <BadlistTable badlistResults={badlists.data} isLoading={badlists.isLoading} />
       </div>
-    </PageFullWidth>
+    </AppPageFullWidth>
   ) : (
     <ForbiddenPage />
   );

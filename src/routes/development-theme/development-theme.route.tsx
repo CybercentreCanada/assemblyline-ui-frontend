@@ -4,7 +4,7 @@ import PaletteIcon from '@mui/icons-material/Palette';
 import { Button, IconButton, Stack, Switch, useTheme } from '@mui/material';
 import Typography from '@mui/material/Typography';
 import { createAppRoute } from 'core/router';
-import PageCenter from 'core/template/components/pages/PageCenter';
+import { AppPageCenter } from 'core/template/branding/AppPageCenter';
 import { memo } from 'react';
 import { AlertExtendedScan, AlertPriority, AlertStatus } from 'routes/alerts/components/Components';
 import Classification from 'ui/Classification';
@@ -21,7 +21,7 @@ export const DevelopmentThemePage = memo(() => {
   const theme = useTheme();
 
   return (
-    <PageCenter width="65%" margin={4}>
+    <AppPageCenter>
       <Stack alignItems="center" spacing={2}>
         <Typography variant="h4">Icons</Typography>
         <AssemblylineIcon sx={{ width: '192px', height: '192px' }} />
@@ -311,7 +311,7 @@ export const DevelopmentThemePage = memo(() => {
           ))}
         </Stack>
       </Stack>
-    </PageCenter>
+    </AppPageCenter>
   );
 });
 

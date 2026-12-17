@@ -30,8 +30,8 @@ import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute, useAppNavigate, useAppPathParams } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
+import { AppPageCenter } from 'core/template/branding/AppPageCenter';
 import { useAppUser } from 'core/template/components/app/hooks';
-import PageCenter from 'core/template/components/pages/PageCenter';
 import { useEffectOnce } from 'core/template/components/utils/hooks/useEffectOnce';
 import type { CustomUser } from 'models/api/user';
 import type { User } from 'models/base/user';
@@ -307,7 +307,7 @@ export const UserPage = memo(({ username = null }: UserPageProps) => {
   });
 
   return (
-    <PageCenter margin={4} width="100%">
+    <AppPageCenter>
       <React.Fragment key="right">
         <Drawer anchor="right" open={drawerOpen} onClose={() => setDrawerOpen(false)}>
           <div style={{ alignSelf: 'flex-end' }}>
@@ -1065,7 +1065,7 @@ export const UserPage = memo(({ username = null }: UserPageProps) => {
           ) : null}
         </Grid>
       </Grid>
-    </PageCenter>
+    </AppPageCenter>
   );
 });
 

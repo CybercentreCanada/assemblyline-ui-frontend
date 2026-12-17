@@ -4,7 +4,7 @@ import { Dialog, DialogActions, DialogContent, DialogTitle, Skeleton, useTheme }
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import { createAppRoute, useAppBlocker } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
-import PageFullSize from 'core/template/branding/AppPageCenter';
+import { AppPageFullSize } from 'core/template/branding/AppPageFullSize';
 import { useAppTheme, useAppUser } from 'core/template/components/app/hooks';
 import { useEffectOnce } from 'core/template/components/utils/hooks/useEffectOnce';
 import type { CustomUser } from 'models/api/user';
@@ -74,7 +74,7 @@ export const AdminActionsPage = memo(() => {
   useAppBlocker(() => (actions !== originalActions ? 'unsaved_changes' : null), [actions, originalActions]);
 
   return (
-    <PageFullSize margin={4}>
+    <AppPageFullSize margin={4}>
       <PageHeader
         primary={t('title')}
         slotProps={{
@@ -179,7 +179,7 @@ export const AdminActionsPage = memo(() => {
           </ReactResizeDetector>
         </div>
       </div>
-    </PageFullSize>
+    </AppPageFullSize>
   );
 });
 

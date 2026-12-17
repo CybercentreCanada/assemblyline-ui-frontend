@@ -4,8 +4,8 @@ import Skeleton from '@mui/material/Skeleton';
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
+import { AppPageCenter } from 'core/template/branding/AppPageCenter';
 import { useAppBanner } from 'core/template/components/app/hooks';
-import PageCenter from 'core/template/components/pages/PageCenter';
 import { useEffectOnce } from 'core/template/components/utils/hooks/useEffectOnce';
 import { memo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -52,7 +52,7 @@ export const ToSPage = memo(() => {
   });
 
   return configuration.ui.tos ? (
-    <PageCenter margin={4} width="100%">
+    <AppPageCenter>
       <Box
         sx={{
           display: 'inline-block',
@@ -120,7 +120,7 @@ export const ToSPage = memo(() => {
           </>
         )}
       </Box>
-    </PageCenter>
+    </AppPageCenter>
   ) : (
     <NotFoundPage />
   );

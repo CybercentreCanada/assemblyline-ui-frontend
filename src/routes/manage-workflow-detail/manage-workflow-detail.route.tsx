@@ -4,7 +4,7 @@ import { useAPIQuery } from 'core/api/hooks/useApiQuery';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute, useAppPathParams } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
-import PageCenter from 'core/template/components/pages/PageCenter';
+import { AppPageCenter } from 'core/template/branding/AppPageCenter';
 import { PRIORITIES, STATUSES, type Workflow } from 'models/base/workflow';
 import { memo, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -56,7 +56,7 @@ export const ManageWorkflowDetailPage = memo(({ id: propID = null, onClose = nul
   if (!currentUser.roles.includes('workflow_view')) return <ForbiddenPage />;
   else
     return (
-      <PageCenter margin={2} width="100%">
+      <AppPageCenter>
         {c12nDef.enforce && (
           <div style={{ paddingBottom: theme.spacing(2) }}>
             <Classification type="outlined" c12n={workflow.isFetching ? null : workflow.data.classification} />
@@ -230,7 +230,7 @@ export const ManageWorkflowDetailPage = memo(({ id: propID = null, onClose = nul
             </>
           )}
         </div>
-      </PageCenter>
+      </AppPageCenter>
     );
 });
 

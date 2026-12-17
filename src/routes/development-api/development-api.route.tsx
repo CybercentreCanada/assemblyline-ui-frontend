@@ -7,7 +7,7 @@ import { useALQuery } from 'core/api/hooks/useAppQuery';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
-import PageFullSize from 'core/template/branding/AppPageCenter';
+import { AppPageFullSize } from 'core/template/branding/AppPageFullSize';
 import type { ApiDocumentation } from 'models/api';
 import type { Method } from 'models/utils/request';
 import type { editor } from 'monaco-editor';
@@ -193,7 +193,7 @@ export const DevelopmentAPIPage = memo(() => {
   }, [currentRoute, request]);
 
   return (
-    <PageFullSize margin={4}>
+    <AppPageFullSize margin={4}>
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', rowGap: theme.spacing(2) }}>
         <PageHeader
           primary={t('title')}
@@ -377,7 +377,7 @@ export const DevelopmentAPIPage = memo(() => {
           </div>
         )}
       </div>
-    </PageFullSize>
+    </AppPageFullSize>
   );
 });
 

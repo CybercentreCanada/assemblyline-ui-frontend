@@ -1,7 +1,7 @@
 import BusinessOutlinedIcon from '@mui/icons-material/BusinessOutlined';
 import { AppNavigate, createAppRoute } from 'core/router';
+import { AppPageCenter } from 'core/template/branding/AppPageCenter';
 import { useAppConfigs, useAppUser } from 'core/template/components/app/hooks';
-import PageCenter from 'core/template/components/pages/PageCenter';
 import type { CustomUser } from 'models/api/user';
 import { memo } from 'react';
 import LinkGrid from 'ui/linkgrid';
@@ -21,9 +21,9 @@ export const AdminPage = memo(() => {
   }
 
   return currentUser.is_admin || items.length !== 0 ? (
-    <PageCenter margin={4} width="100%">
+    <AppPageCenter>
       <LinkGrid items={layout.topnav.adminMenu.length !== 0 ? layout.topnav.adminMenu : items} />
-    </PageCenter>
+    </AppPageCenter>
   ) : (
     <AppNavigate nav={nav => nav.here<'/forbidden'>({ replace: true }).update({ route: '/forbidden' })} />
   );

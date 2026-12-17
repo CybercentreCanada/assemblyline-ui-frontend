@@ -18,8 +18,8 @@ import Alert from '@mui/material/Alert';
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute, useAppPathParams } from 'core/router';
+import { AppPageFullWidth } from 'core/template/branding/AppPageFullWidth';
 import { useAppUser } from 'core/template/components/app/hooks';
-import PageFullWidth from 'core/template/components/pages/PageFullWidth';
 import ListCarousel from 'deprecated/components/lists/carousel/ListCarousel';
 import ListNavigator from 'deprecated/components/lists/navigator/ListNavigator';
 import useAssistant from 'layout/assistant/assistant.hooks';
@@ -184,7 +184,7 @@ export const AlertDetailPage = memo(() => {
 
   return (
     <Wrapper alert={alert} drawer={inDrawer}>
-      <PageFullWidth margin={inDrawer ? 1 : 4}>
+      <AppPageFullWidth>
         {c12nDef.enforce && (
           <div style={{ display: 'flex', alignItems: 'center', marginBottom: theme.spacing(2) }}>
             <div style={{ flex: 1 }}>
@@ -1005,7 +1005,7 @@ export const AlertDetailPage = memo(() => {
             </>
           )}
         </div>
-      </PageFullWidth>
+      </AppPageFullWidth>
     </Wrapper>
   );
 });

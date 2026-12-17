@@ -4,7 +4,7 @@ import SpeedOutlinedIcon from '@mui/icons-material/SpeedOutlined';
 import { useTheme } from '@mui/material';
 import Typography from '@mui/material/Typography';
 import { createAppRoute } from 'core/router';
-import PageCenter from 'core/template/components/pages/PageCenter';
+import { AppPageCenter } from 'core/template/branding/AppPageCenter';
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -12,7 +12,7 @@ export const QuotaPage = memo(() => {
   const { t } = useTranslation();
   const theme = useTheme();
   return (
-    <PageCenter width="65%" margin={4}>
+    <AppPageCenter>
       <div style={{ paddingTop: theme.spacing(10), fontSize: 200 }}>
         <BlockOutlinedIcon
           style={{ color: theme.palette.mode === 'dark' ? theme.palette.error.light : theme.palette.error.dark }}
@@ -25,7 +25,7 @@ export const QuotaPage = memo(() => {
       <div>
         <Typography variant="h6">{t('quota.description')}</Typography>
       </div>
-    </PageCenter>
+    </AppPageCenter>
   );
 });
 

@@ -1,7 +1,7 @@
 import BlockIcon from '@mui/icons-material/Block';
 import { useTheme } from '@mui/material';
 import Typography from '@mui/material/Typography';
-import PageCenter from 'core/template/components/pages/PageCenter';
+import { AppPageCenter } from 'core/template/branding/AppPageCenter';
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -14,7 +14,7 @@ export const ForbiddenPage = memo(({ disabled = false }: ForbiddenPageProps) => 
   const { t } = useTranslation(['error403']);
   const theme = useTheme();
   return (
-    <PageCenter width="65%" margin={4}>
+    <AppPageCenter>
       <div style={{ paddingTop: theme.spacing(10), fontSize: 200 }}>
         <BlockIcon
           style={{ color: theme.palette.mode === 'dark' ? theme.palette.error.light : theme.palette.error.dark }}
@@ -33,7 +33,7 @@ export const ForbiddenPage = memo(({ disabled = false }: ForbiddenPageProps) => 
           <Typography variant="h6">{t('not_allowed')}</Typography>
         </div>
       )}
-    </PageCenter>
+    </AppPageCenter>
   );
 });
 

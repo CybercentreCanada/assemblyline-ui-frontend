@@ -2,7 +2,7 @@ import LabelOutlinedIcon from '@mui/icons-material/LabelOutlined';
 import { Skeleton, Typography, useTheme } from '@mui/material';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
-import PageCenter from 'core/template/components/pages/PageCenter';
+import { AppPageCenter } from 'core/template/branding/AppPageCenter';
 import { memo } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { NotFoundPage } from 'routes/not-found/not-found.route';
@@ -17,7 +17,7 @@ export const HelpClassificationPage = memo(() => {
   const sp4 = theme.spacing(4);
 
   return c12nDef.enforce ? (
-    <PageCenter margin={4} width="100%" textAlign="left">
+    <AppPageCenter style={{ textAlign: 'left' }}>
       <div style={{ marginBottom: theme.spacing(4) }}>
         <Typography variant="h4">{t('title')}</Typography>
       </div>
@@ -277,7 +277,7 @@ export const HelpClassificationPage = memo(() => {
           <Trans ns="helpClassification" i18nKey="validation_subgroups_note" components={{ bold: <strong /> }} />
         </Typography>
       </div>
-    </PageCenter>
+    </AppPageCenter>
   ) : (
     <NotFoundPage />
   );

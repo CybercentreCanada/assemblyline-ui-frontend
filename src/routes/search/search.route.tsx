@@ -11,8 +11,8 @@ import { useAPIQuery } from 'core/api/hooks/useApiQuery';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute, useAppNavigate, useAppPathParams, useAppSearchSnapshot } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
-import PageContainer from 'core/template/branding/AppPageContainer';
-import PageFullWidth from 'core/template/components/pages/PageFullWidth';
+import { AppPageContainer } from 'core/template/branding/AppPageContainer';
+import { AppPageFullWidth } from 'core/template/branding/AppPageFullWidth';
 import type { SearchResult } from 'models/api/search';
 import type { IndexDefinition, Indexes } from 'models/api/user';
 import type { AlertIndexed } from 'models/base/alert';
@@ -256,12 +256,12 @@ export const SearchPage = () => {
     (id === 'retrohunt' && !configuration.retrohunt.enabled) ? (
     <ForbiddenPage />
   ) : (
-    <PageFullWidth margin={4}>
+    <AppPageFullWidth>
       <div style={{ paddingBottom: theme.spacing(2), textAlign: 'left', width: '100%' }}>
         <Typography variant="h4">{t(`title_${index || id || 'all'}`)}</Typography>
       </div>
 
-      <PageContainer isSticky>
+      <AppPageContainer isSticky>
         <div style={{ paddingTop: theme.spacing(1) }}>
           <SearchBar
             initValue={search ? search.get('query') : ''}
@@ -466,7 +466,7 @@ export const SearchPage = () => {
             )}
           </div>
         </div>
-      </PageContainer>
+      </AppPageContainer>
       {search.get('query') && (
         <div
           style={{ paddingTop: theme.spacing(2), paddingLeft: theme.spacing(0.5), paddingRight: theme.spacing(0.5) }}
@@ -479,7 +479,7 @@ export const SearchPage = () => {
           {tab === 'submission' && <SubmissionsTable submissionResults={submissionResults.data} />}
         </div>
       )}
-    </PageFullWidth>
+    </AppPageFullWidth>
   );
 };
 

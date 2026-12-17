@@ -8,8 +8,8 @@ import { Card, Grid, Skeleton, styled, Switch, Tooltip, Typography, useTheme } f
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
+import { AppPageFullWidth } from 'core/template/branding/AppPageFullWidth';
 import { useAppUser } from 'core/template/components/app/hooks';
-import PageFullWidth from 'core/template/components/pages/PageFullWidth';
 import { useEffectOnce } from 'core/template/components/utils/hooks/useEffectOnce';
 import type { CustomUser } from 'models/api/user';
 import type { AlerterMessage } from 'models/messages/alerter_heartbeat';
@@ -1674,7 +1674,7 @@ export const DashboardPage = memo(() => {
   });
 
   return (
-    <PageFullWidth margin={4}>
+    <AppPageFullWidth>
       <Typography gutterBottom color="primary" variant="h2" align="center">
         {t('title')}
       </Typography>
@@ -1759,7 +1759,7 @@ export const DashboardPage = memo(() => {
             </Grid>
           ))}
       </Grid>
-    </PageFullWidth>
+    </AppPageFullWidth>
   );
 });
 

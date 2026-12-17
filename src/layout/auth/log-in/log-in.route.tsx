@@ -2,7 +2,7 @@ import { Box, Button, CircularProgress, Link, Stack, Typography, useTheme } from
 import { useAPIStore } from 'core/api/api.providers';
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
-import PageCardCentered from 'core/template/branding/AppPageCardCentered';
+import { AppPageCardCentered } from 'core/template/branding/AppPageCardCentered';
 import { useAppBanner, useAppLayout } from 'core/template/components/app/hooks';
 import useAppBannerVert from 'core/template/components/app/hooks/useAppBannerVert';
 import { OneTimePassLogin } from 'layout/auth/log-in/components/otp';
@@ -220,7 +220,7 @@ export const LoginPage = memo(({ allowUserPass, allowSAML, allowSignup, oAuthPro
   }, [hideMenus]);
 
   return (
-    <PageCardCentered>
+    <AppPageCardCentered>
       <Box>{shownControls === 'login' ? bannerVert : banner}</Box>
       {
         {
@@ -342,6 +342,6 @@ export const LoginPage = memo(({ allowUserPass, allowSAML, allowSignup, oAuthPro
           )
         }[shownControls]
       }
-    </PageCardCentered>
+    </AppPageCardCentered>
   );
 });
