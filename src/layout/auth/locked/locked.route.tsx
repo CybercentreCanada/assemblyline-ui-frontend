@@ -55,12 +55,8 @@ export const LockedRoute = createAppRoute({
 
   path: '/locked',
 
-  ancestor: null,
   shortname: () => ['app_route.locked.shortname', { ns: 'locked' }],
   fullname: () => ['app_route.locked.fullname', { ns: 'locked' }],
   shorticon: () => <HourglassEmptyOutlinedIcon />,
-  fullicon: () => <HourglassEmptyOutlinedIcon />,
-
-  disabled: () => false,
-  forbidden: () => false
+  fullicon: () => <HourglassEmptyOutlinedIcon />
 });

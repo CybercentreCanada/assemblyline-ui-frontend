@@ -1,9 +1,11 @@
+import LibraryBooksIcon from '@mui/icons-material/LibraryBooks';
 import useALContext from 'core/config/useALContext';
+import { createAppRoute } from 'core/router';
 import { TableOfContentLayout, useTableOfContent } from 'features/table-of-content/table-of-content.providers';
 import React, { memo, useCallback, useEffect, useMemo } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router';
 import type { LibraryFormStore } from 'routes/development-library/contexts/form';
-import { FormProvider, useForm } from 'routes/development-library/contexts/form';
+import { FormProvider, LIBRARY_TAB_VALUES, useForm } from 'routes/development-library/contexts/form';
 import { DateTimeSection } from 'routes/development-library/sections/DateTime';
 import { HashParamsSection } from 'routes/development-library/sections/HashParams';
 import { InputsSection } from 'routes/development-library/sections/Inputs';
@@ -142,3 +144,21 @@ export const DevelopmentLibraryPage = memo(() => (
     </FormProvider>
   </TableOfContentLayout>
 ));
+
+export const DevelopmentLibraryRoute = createAppRoute({
+  component: DevelopmentLibraryPage,
+
+  path: '/development/library',
+  search: s => ({
+    tab: s.enum(null, LIBRARY_TAB_VALUES)
+  }),
+
+  ancestor: '/development',
+  shortname: () => ['app_route.development_library.shortname', { ns: 'developmentAPI' }],
+  fullname: () => ['app_route.development_library.fullname', { ns: 'developmentAPI' }],
+  shorticon: () => <LibraryBooksIcon />,
+  fullicon: () => <LibraryBooksIcon />,
+
+  forbidden: (_location, config) =>
+    !config.user.is_admin || !['development', 'staging'].includes(config.configuration.system.type)
+});

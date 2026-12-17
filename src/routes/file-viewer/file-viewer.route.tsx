@@ -5,6 +5,7 @@ import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
 import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import OndemandVideoOutlinedIcon from '@mui/icons-material/OndemandVideoOutlined';
+import PageviewOutlinedIcon from '@mui/icons-material/PageviewOutlined';
 import TuneOutlinedIcon from '@mui/icons-material/TuneOutlined';
 import ViewCarouselOutlinedIcon from '@mui/icons-material/ViewCarouselOutlined';
 import WrapTextOutlinedIcon from '@mui/icons-material/WrapTextOutlined';
@@ -27,6 +28,7 @@ import {
 } from '@mui/material';
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
+import { createAppRoute } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
 import PageFullSize from 'core/template/branding/AppPageCenter';
 import { useAppUser } from 'core/template/components/app/hooks';
@@ -47,6 +49,7 @@ import SelectionProvider, { useSelection } from 'routes/file-viewer/file-viewer.
 import { ForbiddenPage } from 'routes/forbidden/forbidden.page';
 import { FileDownloader } from 'ui/buttons/FileDownloader';
 import { IconButton } from 'ui/buttons/IconButton';
+import type { SearchType } from 'ui/HexViewer';
 import { TabContainer } from 'ui/TabContainer';
 
 loader.config({ paths: { vs: '/cdn/monaco_0.35.0/vs' } });
@@ -58,9 +61,11 @@ const TabContent = styled('div')(({ theme }) => ({
   paddingTop: theme.spacing(2)
 }));
 
-export type Tab = 'ascii' | 'code' | 'strings' | 'hex' | 'image';
+export const TAB_OPTIONS = ['ascii', 'code', 'strings', 'hex', 'image'] as const;
 
-export const TAB_OPTIONS: Tab[] = ['ascii', 'code', 'strings', 'hex', 'image'];
+export type Tab = (typeof TAB_OPTIONS)[number];
+
+const FILE_VIEWER_SEARCH_TYPES = ['cursor', 'hex', 'text'] as const satisfies readonly [SearchType, ...SearchType[]];
 
 export const DEFAULT_TAB: Tab = 'ascii';
 
@@ -465,3 +470,57 @@ export const FileViewerPage = memo(() => (
     <FileViewerContent />
   </SelectionProvider>
 ));
+
+export const FileViewerRoute = createAppRoute({
+  component: FileViewerPage,
+
+  path: '/file/viewer/:id/:tab',
+  params: s => ({
+    id: s.string(''),
+    tab: s.enum(TAB_OPTIONS, 'ascii')
+  }),
+  search: s => ({
+    cursor: s.number(null),
+    endIndex: s.number(null),
+    mode: s.enum('text', FILE_VIEWER_SEARCH_TYPES),
+    query: s.string(''),
+    scroll: s.number(null),
+    selectedResult: s.number(null),
+    startIndex: s.number(null)
+  }),
+
+  shortname: location => ['app_route.file_viewer_id_tab.shortname', { ns: 'fileViewer', id: location.path.id }],
+  fullname: location => [
+    'app_route.file_viewer_id_tab.fullname',
+    { ns: 'fileViewer', id: location.path.id, tab: location.path.tab }
+  ],
+  shorticon: () => <PageviewOutlinedIcon />,
+  fullicon: () => <PageviewOutlinedIcon />,
+
+  forbidden: (_location, config) => !config.user.roles.includes('file_detail')
+});
+
+export const FileViewerRootRoute = createAppRoute({
+  component: FileViewerPage,
+
+  path: '/file/viewer/:id',
+  params: s => ({
+    id: s.string('')
+  }),
+  search: s => ({
+    cursor: s.number(null),
+    endIndex: s.number(null),
+    mode: s.enum('text', FILE_VIEWER_SEARCH_TYPES),
+    query: s.string(''),
+    scroll: s.number(null),
+    selectedResult: s.number(null),
+    startIndex: s.number(null)
+  }),
+
+  shortname: location => ['app_route.file_viewer_id.shortname', { ns: 'fileViewer', id: location.path.id }],
+  fullname: location => ['app_route.file_viewer_id.fullname', { ns: 'fileViewer', id: location.path.id }],
+  shorticon: () => <PageviewOutlinedIcon />,
+  fullicon: () => <PageviewOutlinedIcon />,
+
+  forbidden: (_location, config) => !config.user.roles.includes('file_detail')
+});

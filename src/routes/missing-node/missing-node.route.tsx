@@ -41,12 +41,8 @@ export const MissingNodeRoute = createAppRoute({
 
   path: '/missing-node',
 
-  ancestor: null,
   shortname: () => ['app_route.missing_node.shortname', { ns: 'missingNode' }],
   fullname: () => ['app_route.missing_node.fullname', { ns: 'missingNode' }],
   shorticon: () => <LinkOffIcon />,
-  fullicon: () => <LinkOffIcon />,
-
-  disabled: () => false,
-  forbidden: () => false
+  fullicon: () => <LinkOffIcon />
 });
