@@ -151,7 +151,7 @@ export const AlertsContent = memo(() => {
     (item: Alert) => {
       if (!item) return;
       if (isLGDown) document.getElementById(ALERT_SIMPLELIST_ID).blur();
-      navigate(`${location.pathname}${location.search}#/alert/${item.alert_id}`);
+      void navigate(`${location.pathname}${location.search}#/alert/${item.alert_id}`);
     },
     [isLGDown, location.pathname, location.search, navigate]
   );
@@ -167,7 +167,7 @@ export const AlertsContent = memo(() => {
       .join(' AND ');
 
     const state: Partial<Workflow> = { query };
-    navigate(`${location.pathname}${location.search}#/workflow/`, { state });
+    void navigate(`${location.pathname}${location.search}#/workflow/`, { state });
   }, [currentUser.roles, location.pathname, location.search, navigate, search]);
 
   useEffect(() => {
@@ -176,7 +176,7 @@ export const AlertsContent = memo(() => {
 
   useEffect(() => {
     if (alerts.length && !globalDrawerOpened && location.hash) {
-      navigate(`${location.pathname}${location.search}`);
+      void navigate(`${location.pathname}${location.search}`);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [globalDrawerOpened]);

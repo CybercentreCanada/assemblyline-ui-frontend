@@ -24,7 +24,7 @@ import type { Submission } from 'models/base/submission';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate, useParams } from 'react-router';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import AttackSection from 'routes/file-detail/components/attacks';
 import ChildrenSection from 'routes/file-detail/components/childrens';
 import Detection from 'routes/file-detail/components/detection';
@@ -143,7 +143,7 @@ export const FileDetailContent = memo(
           onSuccess: api_data => {
             showSuccessMessage(t('resubmit.success'));
             setTimeout(() => {
-              navigate(`/submission/detail/${api_data.api_response.sid}`);
+              void navigate(`/submission/detail/${api_data.api_response.sid}`);
             }, 500);
           }
         });
@@ -343,7 +343,7 @@ export const FileDetailContent = memo(
 
     useEffect(() => {
       if (loaded && insideDrawer === false && !globalDrawerOpened && location.hash) {
-        navigate(`${location.pathname}${location.search ? location.search : ''}`);
+        void navigate(`${location.pathname}${location.search ? location.search : ''}`);
       }
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [insideDrawer, globalDrawerOpened]);

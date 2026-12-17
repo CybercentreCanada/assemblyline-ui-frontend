@@ -186,7 +186,7 @@ export const ManageBadlistAddPage = memo(({}: ManageBadlistAddPageProps) => {
         setModified(false);
         showSuccessMessage(t('add.success'));
         setTimeout(() => {
-          navigate(`/manage/badlist#${resp.api_response.hash}`);
+          void navigate(`/manage/badlist#${resp.api_response.hash}`);
           window.dispatchEvent(new CustomEvent('reloadBadlist'));
         }, 1000);
       },

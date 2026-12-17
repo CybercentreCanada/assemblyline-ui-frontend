@@ -18,7 +18,7 @@ import type { SubmissionReport } from 'models/api/submission_report';
 import { memo, useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { ForbiddenPage } from 'routes/forbidden/forbidden.page';
 import AISummarySection from 'routes/submission-detail/components/ai_summary';
 import Attack from 'routes/submission-report/components/attack';
@@ -144,10 +144,10 @@ export const SubmissionReportPage = memo(() => {
         onFailure: api_data => {
           if (api_data.api_status_code === 425) {
             showWarningMessage(t('error.too_early'));
-            navigate(`/submission/detail/${id}`);
+            void navigate(`/submission/detail/${id}`);
           } else if (api_data.api_status_code === 404) {
             showErrorMessage(t('error.notfound'));
-            navigate('/notfound');
+            void navigate('/notfound');
           } else {
             showErrorMessage(api_data.api_error_message);
           }

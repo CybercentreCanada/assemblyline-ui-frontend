@@ -90,14 +90,14 @@ export const ManageSafelistsContent = memo(() => {
 
   const setSafelistID = useCallback(
     (wf_id: string) => {
-      navigate(`${location.pathname}${location.search || ''}#${wf_id}`);
+      void navigate(`${location.pathname}${location.search || ''}#${wf_id}`);
     },
     [location.pathname, location.search, navigate]
   );
 
   useEffect(() => {
     if (!location.hash || globalDrawerOpened || !safelistResults) return;
-    navigate(`${location.pathname}${location.search || ''}`);
+    void navigate(`${location.pathname}${location.search || ''}`);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [globalDrawerOpened]);
 

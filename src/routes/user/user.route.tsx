@@ -130,7 +130,7 @@ export const UserPage = memo(({ username = null }: UserPageProps) => {
       onSuccess: () => {
         showSuccessMessage(t('delete.success'));
         setTimeout(() => {
-          navigate('/admin/users');
+          void navigate('/admin/users');
         }, 500);
       },
       onEnter: () => setButtonLoading(true),

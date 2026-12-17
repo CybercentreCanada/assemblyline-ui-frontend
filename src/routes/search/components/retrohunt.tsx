@@ -6,8 +6,7 @@ import type { SearchResult } from 'models/api/search';
 import type { RetrohuntIndexed } from 'models/base/retrohunt';
 import React, { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useLocation } from 'react-router';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router';
 import Classification from 'ui/Classification';
 import CustomChip from 'ui/CustomChip';
 import {

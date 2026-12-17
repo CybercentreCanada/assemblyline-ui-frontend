@@ -11,8 +11,7 @@ import {
 } from '@mui/material';
 import React from 'react';
 import type { To } from 'react-router';
-import { useLocation, useNavigate } from 'react-router';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router';
 import type SimpleSearchQuery from 'ui/SearchBar/simple-search-query';
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
@@ -94,7 +93,7 @@ export const SortableHeaderCell: React.FC<SortableHeaderCellProps> = ({
     if (onSort) {
       onSort(event, { name: sortName, field: searchParams.get(sortName) });
     } else {
-      navigate(`${location.pathname}?${searchParams.toString()}${location.hash}`);
+      void navigate(`${location.pathname}?${searchParams.toString()}${location.hash}`);
     }
   };
 

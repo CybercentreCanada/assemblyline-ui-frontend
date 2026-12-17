@@ -10,8 +10,7 @@ import { Paper, Table, TableBody, TableCell, TableHead, TableRow, TableSortLabel
 import type { FC } from 'react';
 import React, { forwardRef, memo } from 'react';
 import type { To } from 'react-router';
-import { useLocation, useNavigate } from 'react-router';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router';
 import type SimpleSearchQuery from 'ui/SearchBar/simple-search-query';
 
 interface StyledPaperProps extends PaperProps {
@@ -228,7 +227,7 @@ export const SortableGridHeaderCell: FC<SortableGridHeaderCellProps> = memo(
       if (onSort) {
         onSort(event, { name: sortName, field: searchParams.get(sortName) });
       } else {
-        navigate(`${location.pathname}?${searchParams.toString()}${location.hash}`);
+        void navigate(`${location.pathname}?${searchParams.toString()}${location.hash}`);
       }
     };
 
