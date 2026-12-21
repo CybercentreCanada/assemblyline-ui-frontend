@@ -69,14 +69,6 @@ AppLayouts.displayName = 'AppLayouts';
 // App Providers
 //*****************************************************************************************
 
-export type CluePublicConfig = {
-  chunk_size?: number;
-  debug_logging?: boolean;
-  default_timeout?: number;
-  iconify_url?: string;
-  max_request_count?: number;
-};
-
 export const AppProviders = memo(({ children }: PropsWithChildren) => {
   const appRoutes = useAppRoutes();
   const myPreferences: AppPreferenceConfigs = useMyPreferences();
