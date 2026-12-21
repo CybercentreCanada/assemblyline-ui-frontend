@@ -29,8 +29,7 @@ import type { FileIndexed } from 'models/base/file';
 import type { Retrohunt, RetrohuntProgress } from 'models/base/retrohunt';
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useLocation, useNavigate, useParams } from 'react-router';
-import { Link } from 'react-router';
+import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { FileDetailContent } from 'routes/file-detail/file-detail.route';
 import { ForbiddenPage } from 'routes/forbidden/forbidden.page';
 import { NotFoundPage } from 'routes/not-found/not-found.route';
@@ -272,7 +271,10 @@ export const RetrohuntDetailPage = memo(
 
     const handleHitRowClick = useCallback(
       (file: FileIndexed, queryString: string) => {
-        void navigate({ pathname: `/retrohunt/${searchKey}${queryString ? `?${queryString}` : ''}`, hash: file.sha256 });
+        void navigate({
+          pathname: `/retrohunt/${searchKey}${queryString ? `?${queryString}` : ''}`,
+          hash: file.sha256
+        });
       },
       [navigate, searchKey]
     );

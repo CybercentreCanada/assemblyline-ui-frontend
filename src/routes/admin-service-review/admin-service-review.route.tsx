@@ -16,8 +16,7 @@ import type { Service as ServiceData } from 'models/base/service';
 import type { Dispatch, SetStateAction } from 'react';
 import { memo, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Navigate, useLocation } from 'react-router';
-import { Link } from 'react-router';
+import { Link, Navigate, useLocation } from 'react-router';
 import { getVersionQuery } from 'shared/utils/utils';
 import LineGraph from 'ui/LineGraph';
 
