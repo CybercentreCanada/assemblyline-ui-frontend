@@ -3,8 +3,7 @@ import { Button, Dialog, DialogActions, DialogContent, DialogTitle, Skeleton, us
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
 import { useAppTheme } from 'core/template/components/app/hooks';
-import { useEffectOnce } from 'core/template/components/utils/hooks/useEffectOnce';
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import ReactResizeDetector from 'react-resize-detector';
 import { registerYaraCompletionItemProvider, yaraConfig, yaraDef } from 'shared/utils/yara';
@@ -22,7 +21,7 @@ function WrappedYara({ reload, yaraFile, originalYaraFile, setYaraFile }) {
   const { apiCall } = useMyAPI();
   const { isDark: isDarkTheme } = useAppTheme();
 
-  useEffectOnce(() => {
+  useEffect(() => {
     if (!yaraFile) reload();
     // I cannot find a way to hot switch monaco editor's locale but at least I can load
     // the right language on first load...
@@ -31,7 +30,8 @@ function WrappedYara({ reload, yaraFile, originalYaraFile, setYaraFile }) {
     } else {
       loader.config({ 'vs/nls': { availableLanguages: { '*': '' } } });
     }
-  });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const saveChanges = tagData => {
     setOpen(false);

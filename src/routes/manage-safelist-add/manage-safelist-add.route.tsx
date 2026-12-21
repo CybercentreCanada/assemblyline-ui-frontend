@@ -18,7 +18,6 @@ import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
 import PageFullWidth from 'core/template/components/pages/PageFullWidth';
-import { useEffectOnce } from 'core/template/components/utils/hooks/useEffectOnce';
 import { HASHES } from 'models/base/badlist';
 import type { Safelist } from 'models/base/safelist';
 import {
@@ -62,7 +61,7 @@ export const ManageSafelistAddPage = memo(({}: ManageSafelistAddPageProps) => {
   const { apiCall } = useMyAPI();
   const navigate = useNavigate();
 
-  useEffectOnce(() => {
+  useEffect(() => {
     const tempTags = Object.keys(indexes.result)
       .filter(k => k.indexOf('result.sections.tags') !== -1)
       .map(k => k.slice(21));
@@ -79,7 +78,8 @@ export const ManageSafelistAddPage = memo(({}: ManageSafelistAddPageProps) => {
       onEnter: () => setWaiting(true),
       onExit: () => setWaiting(false)
     });
-  });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     // If there are no type selected

@@ -4,8 +4,7 @@ import Skeleton from '@mui/material/Skeleton';
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import { createAppRoute } from 'core/router';
 import PageFullWidth from 'core/template/components/pages/PageFullWidth';
-import { useEffectOnce } from 'core/template/components/utils/hooks/useEffectOnce';
-import { memo, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Classification from 'ui/Classification';
 import CustomChip from 'ui/CustomChip';
@@ -86,7 +85,7 @@ export const HelpServicesPage = memo(() => {
   const [services, setServices] = useState(null);
   const minCardHeight = '240px';
 
-  useEffectOnce(() => {
+  useEffect(() => {
     // Load all services on start
     apiCall({
       url: '/api/v4/service/all/',
@@ -94,7 +93,9 @@ export const HelpServicesPage = memo(() => {
         setServices(api_data.api_response);
       }
     });
-  });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   return (
     <PageFullWidth margin={4}>
       <PageHeader

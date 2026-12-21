@@ -6,9 +6,8 @@ import { createAppRoute } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
 import PageFullSize from 'core/template/branding/AppPageCenter';
 import { useAppTheme, useAppUser } from 'core/template/components/app/hooks';
-import { useEffectOnce } from 'core/template/components/utils/hooks/useEffectOnce';
 import type { CustomUser } from 'models/api/user';
-import { memo, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import ReactResizeDetector from 'react-resize-detector';
 import { Navigate } from 'react-router';
@@ -33,7 +32,7 @@ export const AdminTagSafelistPage = memo(() => {
   const containerEL = useRef<HTMLDivElement>(null);
   const containerDialogEL = useRef<HTMLDivElement>(null);
 
-  useEffectOnce(() => {
+  useEffect(() => {
     if (currentUser.is_admin) {
       reload(false);
     }
@@ -44,7 +43,8 @@ export const AdminTagSafelistPage = memo(() => {
     } else {
       loader.config({ 'vs/nls': { availableLanguages: { '*': '' } } });
     }
-  });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const reload = defValue => {
     apiCall<string>({

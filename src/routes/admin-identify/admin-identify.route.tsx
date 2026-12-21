@@ -5,9 +5,8 @@ import useMyAPI from 'core/api/hooks/useMyAPI';
 import { createAppRoute } from 'core/router';
 import PageFullSize from 'core/template/branding/AppPageCenter';
 import { useAppUser } from 'core/template/components/app/hooks';
-import { useEffectOnce } from 'core/template/components/utils/hooks/useEffectOnce';
 import type { CustomUser } from 'models/api/user';
-import { memo, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate } from 'react-router';
 import LibMagic from 'routes/admin-identify/components/libmagic';
@@ -41,7 +40,7 @@ export const AdminIdentifyPage = memo(() => {
   const [patternsFile, setPatternsFile] = useState(null);
   const [originalPatternsFile, setOriginalPatternsFile] = useState(null);
 
-  useEffectOnce(() => {
+  useEffect(() => {
     // I cannot find a way to hot switch monaco editor's locale but at least I can load
     // the right language on first load...
     if (i18n.language === 'fr') {
@@ -49,7 +48,8 @@ export const AdminIdentifyPage = memo(() => {
     } else {
       loader.config({ 'vs/nls': { availableLanguages: { '*': '' } } });
     }
-  });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleChange = (event, newValue) => {
     setValue(newValue);

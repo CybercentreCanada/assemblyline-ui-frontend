@@ -5,8 +5,7 @@ import { createAppRoute } from 'core/router';
 import PageCardCentered from 'core/template/branding/AppPageCardCentered';
 import { useAppLayout } from 'core/template/components/app/hooks';
 import useAppBannerVert from 'core/template/components/app/hooks/useAppBannerVert';
-import { useEffectOnce } from 'core/template/components/utils/hooks/useEffectOnce';
-import { memo } from 'react';
+import { memo, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
 export const LogoutPage = memo(() => {
@@ -16,7 +15,7 @@ export const LogoutPage = memo(() => {
   const { hideMenus } = useAppLayout();
   const banner = useAppBannerVert();
 
-  useEffectOnce(() => {
+  useEffect(() => {
     hideMenus();
 
     apiCall({
@@ -27,7 +26,8 @@ export const LogoutPage = memo(() => {
         }, 500);
       }
     });
-  });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <PageCardCentered>

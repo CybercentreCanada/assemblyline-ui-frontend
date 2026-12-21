@@ -24,7 +24,6 @@ import { createAppRoute } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
 import { useAppTheme } from 'core/template/components/app/hooks';
 import PageCenter from 'core/template/components/pages/PageCenter';
-import { useEffectOnce } from 'core/template/components/utils/hooks/useEffectOnce';
 import type { Signature } from 'models/base/signature';
 import type { Statistic } from 'models/base/statistic';
 import { DEFAULT_STATS } from 'models/base/statistic';
@@ -230,7 +229,7 @@ export const ManageSignatureDetailPage = memo(
     const { isDark: isDarkTheme } = useAppTheme();
     // const editorRef = useRef(null);
 
-    useEffectOnce(() => {
+    useEffect(() => {
       // I cannot find a way to hot switch monaco editor's locale but at least I can load
       // the right language on first load...
       if (i18n.language === 'fr') {
@@ -238,7 +237,8 @@ export const ManageSignatureDetailPage = memo(
       } else {
         loader.config({ 'vs/nls': { availableLanguages: { '*': '' } } });
       }
-    });
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     const beforeMount = monaco => {
       // Register Yara language

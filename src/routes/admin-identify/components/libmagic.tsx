@@ -3,8 +3,7 @@ import { Dialog, DialogActions, DialogContent, DialogTitle, Skeleton, useTheme }
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
 import { useAppTheme } from 'core/template/components/app/hooks';
-import { useEffectOnce } from 'core/template/components/utils/hooks/useEffectOnce';
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import ReactResizeDetector from 'react-resize-detector';
 import { Button } from 'ui/buttons/Button';
@@ -66,7 +65,7 @@ function WrappedLibMagic({ reload, magicFile, originalMagicFile, setMagicFile })
   const { apiCall } = useMyAPI();
   const { isDark } = useAppTheme();
 
-  useEffectOnce(() => {
+  useEffect(() => {
     if (!magicFile) reload();
     // I cannot find a way to hot switch monaco editor's locale but at least I can load
     // the right language on first load...
@@ -75,7 +74,8 @@ function WrappedLibMagic({ reload, magicFile, originalMagicFile, setMagicFile })
     } else {
       loader.config({ 'vs/nls': { availableLanguages: { '*': '' } } });
     }
-  });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const saveChanges = tagData => {
     setOpen(false);
