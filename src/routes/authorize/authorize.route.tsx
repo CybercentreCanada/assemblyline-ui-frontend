@@ -2,7 +2,7 @@ import KeyOutlinedIcon from '@mui/icons-material/KeyOutlined';
 import { Backdrop, Button, Typography, useTheme } from '@mui/material';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
-import PageCardCentered from 'core/template/branding/AppPageCardCentered';
+import { AppPageCardCentered } from 'core/template/branding/AppPageCardCentered';
 import useAppBannerVert from 'core/template/components/app/hooks/useAppBannerVert';
 import type { Role, Scope } from 'models/base/user';
 import { SCOPES } from 'models/base/user';
@@ -35,7 +35,7 @@ export const AuthorizePage = memo(() => {
 
   return (
     <Backdrop open style={{ backgroundColor: theme.palette.background.default, zIndex: 10000 }} transitionDuration={0}>
-      <PageCardCentered>
+      <AppPageCardCentered>
         {banner}
         <div style={{ display: 'flex', flexDirection: 'column', textAlign: 'center', justifyContent: 'center' }}>
           {!currentUser.roles.includes('obo_access') ? (
@@ -107,7 +107,7 @@ export const AuthorizePage = memo(() => {
             </>
           )}
         </div>
-      </PageCardCentered>
+      </AppPageCardCentered>
     </Backdrop>
   );
 });

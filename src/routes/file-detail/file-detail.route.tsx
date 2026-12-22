@@ -13,7 +13,7 @@ import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
-import PageCenter from 'core/template/components/pages/PageCenter';
+import { AppPageCenter } from 'core/template/branding/AppPageCenter';
 import useAssistant from 'layout/assistant/assistant.hooks';
 import type { File } from 'models/api/file';
 import type { Error } from 'models/base/error';
@@ -34,7 +34,6 @@ import ResultSection from 'routes/file-detail/components/results';
 import TagSection from 'routes/file-detail/components/tags';
 import URIIdentificationSection from 'routes/file-detail/components/uriIdent';
 import { DEFAULT_TAB, TAB_OPTIONS } from 'routes/file-viewer/file-viewer.route';
-import { ForbiddenPage } from 'routes/forbidden/forbidden.page';
 import AISummarySection from 'routes/submission-detail/components/ai_summary';
 import { FileDownloader } from 'ui/buttons/FileDownloader';
 import { IconButton } from 'ui/buttons/IconButton';
@@ -316,7 +315,7 @@ export const FileDetailContent = memo(
       setInsideDrawer(document.getElementById('drawerContent')?.contains(ref.current) || false);
     }, [file]);
 
-    return currentUser.roles.includes('submission_view') ? (
+    return (
       <div id="fileDetailTop" ref={ref} style={{ textAlign: 'left' }}>
         <InputDialog
           open={safelistDialog}
@@ -524,8 +523,6 @@ export const FileDetailContent = memo(
           <ErrorSection errors={file ? file.errors : null} />
         </div>
       </div>
-    ) : (
-      <ForbiddenPage />
     );
   }
 );
@@ -538,14 +535,11 @@ type ParamProps = {
 
 export const FileDetailPage = memo(() => {
   const { id } = useParams<ParamProps>();
-  const { user: currentUser } = useALContext();
 
-  return currentUser.roles.includes('submission_view') ? (
-    <PageCenter margin={4} width="100%">
+  return (
+    <AppPageCenter>
       <FileDetailContent sha256={id} />
-    </PageCenter>
-  ) : (
-    <ForbiddenPage />
+    </AppPageCenter>
   );
 });
 

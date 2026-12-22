@@ -23,14 +23,14 @@ import { invalidateAPIQuery } from 'core/api/utils/invalidateApiQuery';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
-import PageFullWidth from 'core/template/components/pages/PageFullWidth';
+import { AppPageFullWidth } from 'core/template/branding/AppPageFullWidth';
 import type { JSONFeedItem } from 'layout/notifications/notifications.hooks';
 import { useNotificationFeed } from 'layout/notifications/notifications.hooks';
 import type { ServiceIndexed, ServiceUpdateData, ServiceUpdates } from 'models/base/service';
 import type { ChangeEvent } from 'react';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Navigate, useLocation, useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import CommunityServiceTable from 'routes/admin-services/components/CommunityServiceTable';
 import NewServiceTable from 'routes/admin-services/components/NewServiceTable';
 import ServiceTable from 'routes/search/components/service';
@@ -300,8 +300,8 @@ export const AdminServicesPage = memo(() => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [installingServices, showErrorMessage, showInfoMessage, showSuccessMessage, t]);
 
-  return currentUser.is_admin ? (
-    <PageFullWidth margin={4}>
+  return (
+    <AppPageFullWidth>
       <ConfirmationDialog
         open={restoreConfirmation}
         handleClose={() => setRestoreConfirmation(false)}
@@ -511,9 +511,7 @@ export const AdminServicesPage = memo(() => {
           onInstall={onInstallServices}
         />
       </div>
-    </PageFullWidth>
-  ) : (
-    <Navigate to="/forbidden" replace />
+    </AppPageFullWidth>
   );
 });
 

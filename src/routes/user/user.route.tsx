@@ -30,11 +30,11 @@ import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
-import PageCenter from 'core/template/components/pages/PageCenter';
+import { AppPageCenter } from 'core/template/branding/AppPageCenter';
 import type { User } from 'models/base/user';
 import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Navigate, useLocation, useNavigate, useParams } from 'react-router';
+import { useLocation, useNavigate, useParams } from 'react-router';
 import APIKeys from 'routes/user/components/api_keys';
 import Apps from 'routes/user/components/apps';
 import DisableOTP from 'routes/user/components/disable_otp';
@@ -309,10 +309,8 @@ export const UserPage = memo(({ username = null }: UserPageProps) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  return !currentUser.is_admin && location.pathname.includes('/admin/') ? (
-    <Navigate to="/forbidden" replace />
-  ) : (
-    <PageCenter margin={4} width="100%">
+  return (
+    <AppPageCenter>
       <React.Fragment key="right">
         <Drawer anchor="right" open={drawerOpen} onClose={() => setDrawerOpen(false)}>
           <div style={{ alignSelf: 'flex-end' }}>
@@ -1072,7 +1070,7 @@ export const UserPage = memo(({ username = null }: UserPageProps) => {
           ) : null}
         </Grid>
       </Grid>
-    </PageCenter>
+    </AppPageCenter>
   );
 });
 

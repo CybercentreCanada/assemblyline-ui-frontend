@@ -30,7 +30,7 @@ import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
-import PageFullSize from 'core/template/branding/AppPageCenter';
+import { AppPageFullSize } from 'core/template/branding/AppPageFullSize';
 import useAssistant from 'layout/assistant/assistant.hooks';
 import type { File } from 'models/base/file';
 import type { Submission } from 'models/base/submission';
@@ -43,7 +43,6 @@ import { HexSection } from 'routes/file-viewer/components/hex';
 import { ImageSection } from 'routes/file-viewer/components/image';
 import { StringsSection } from 'routes/file-viewer/components/strings';
 import SelectionProvider, { useSelection } from 'routes/file-viewer/file-viewer.providers';
-import { ForbiddenPage } from 'routes/forbidden/forbidden.page';
 import { FileDownloader } from 'ui/buttons/FileDownloader';
 import { IconButton } from 'ui/buttons/IconButton';
 import type { SearchType } from 'ui/HexViewer';
@@ -191,8 +190,8 @@ export const FileViewerContent = memo(() => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [codeAllowed]);
 
-  return currentUser.roles.includes('file_detail') ? (
-    <PageFullSize margin={4}>
+  return (
+    <AppPageFullSize margin={4}>
       <Grid container alignItems="center">
         <Grid flexGrow={1}>
           <Typography variant="h4">{t('title')}</Typography>
@@ -455,9 +454,7 @@ export const FileViewerContent = memo(() => {
           />
         </div>
       )}
-    </PageFullSize>
-  ) : (
-    <ForbiddenPage />
+    </AppPageFullSize>
   );
 });
 

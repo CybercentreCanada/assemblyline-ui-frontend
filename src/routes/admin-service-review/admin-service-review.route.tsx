@@ -8,13 +8,13 @@ import FormControl from '@mui/material/FormControl';
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
-import PageFullWidth from 'core/template/components/pages/PageFullWidth';
+import { AppPageFullWidth } from 'core/template/branding/AppPageFullWidth';
 import type { ServiceStats as ServiceStatsData } from 'models/api/service';
 import type { Service as ServiceData } from 'models/base/service';
 import type { Dispatch, SetStateAction } from 'react';
 import { memo, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, Navigate, useLocation } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { getVersionQuery } from 'shared/utils/utils';
 import LineGraph from 'ui/LineGraph';
 
@@ -266,8 +266,8 @@ export const AdminServiceReviewPage = memo(() => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  return currentUser.is_admin ? (
-    <PageFullWidth margin={4}>
+  return (
+    <AppPageFullWidth>
       <Grid
         container
         alignItems="center"
@@ -348,9 +348,7 @@ export const AdminServiceReviewPage = memo(() => {
           </Grid>
         </>
       )}
-    </PageFullWidth>
-  ) : (
-    <Navigate to="/forbidden" replace />
+    </AppPageFullWidth>
   );
 });
 

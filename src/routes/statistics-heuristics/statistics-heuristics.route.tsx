@@ -3,7 +3,7 @@ import { Skeleton, Typography, useTheme } from '@mui/material';
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
-import PageFullWidth from 'core/template/components/pages/PageFullWidth';
+import { AppPageFullWidth } from 'core/template/branding/AppPageFullWidth';
 import { memo, useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Cell } from 'ui/Table/enhanced_table';
@@ -52,7 +52,7 @@ export const StatisticsHeuristicsPage = memo(() => {
   }
 
   return (
-    <PageFullWidth margin={4}>
+    <AppPageFullWidth>
       <div style={{ paddingBottom: theme.spacing(2) }}>
         <Typography variant="h4">{t('title')}</Typography>
       </div>
@@ -69,7 +69,7 @@ export const StatisticsHeuristicsPage = memo(() => {
       ) : (
         <Skeleton height="10rem" />
       )}
-    </PageFullWidth>
+    </AppPageFullWidth>
   );
 });
 

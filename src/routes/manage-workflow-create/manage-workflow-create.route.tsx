@@ -7,7 +7,7 @@ import { useAPIQuery } from 'core/api/hooks/useApiQuery';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
-import PageCenter from 'core/template/components/pages/PageCenter';
+import { AppPageCenter } from 'core/template/branding/AppPageCenter';
 import _ from 'lodash';
 import type { SearchResult } from 'models/api/search';
 import type { Alert } from 'models/base/alert';
@@ -16,7 +16,6 @@ import { LABELS, PRIORITIES, STATUSES } from 'models/base/workflow';
 import { memo, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useParams } from 'react-router';
-import { ForbiddenPage } from 'routes/forbidden/forbidden.page';
 import { IconButton } from 'ui/buttons/IconButton';
 import Classification from 'ui/Classification';
 import { CheckboxInput } from 'ui/inputs/CheckboxInput';
@@ -180,131 +179,129 @@ export const ManageWorkflowCreatePage = memo(
       ]
     );
 
-    if (!currentUser.roles.includes('workflow_manage')) return <ForbiddenPage />;
-    else
-      return (
-        <PageCenter margin={2} width="100%">
-          {/* <RouterPrompt when={modified && !loading} /> */}
+    return (
+      <AppPageCenter>
+        {/* <RouterPrompt when={modified && !loading} /> */}
 
-          {c12nDef.enforce && (
-            <div style={{ paddingBottom: theme.spacing(2) }}>
-              <Classification
-                type="picker"
-                format="long"
-                c12n={!workflow ? null : workflow.classification}
-                setClassification={v => setWorkflow(wf => ({ ...wf, classification: v }))}
-              />
-            </div>
-          )}
+        {c12nDef.enforce && (
+          <div style={{ paddingBottom: theme.spacing(2) }}>
+            <Classification
+              type="picker"
+              format="long"
+              c12n={!workflow ? null : workflow.classification}
+              setClassification={v => setWorkflow(wf => ({ ...wf, classification: v }))}
+            />
+          </div>
+        )}
 
-          <PageHeader
-            primary={t(id ? 'edit.title' : 'add.title')}
-            secondary={id}
-            secondaryLoading={!workflow}
-            slotProps={{
-              root: { style: { marginBottom: theme.spacing(2) } }
-            }}
-            actions={
-              <>
-                {id ? (
-                  <>
-                    <IconButton tooltip={t('cancel.button')} color="error" onClick={() => onClose(id)}>
-                      <DoDisturbAltOutlinedIcon />
-                    </IconButton>
+        <PageHeader
+          primary={t(id ? 'edit.title' : 'add.title')}
+          secondary={id}
+          secondaryLoading={!workflow}
+          slotProps={{
+            root: { style: { marginBottom: theme.spacing(2) } }
+          }}
+          actions={
+            <>
+              {id ? (
+                <>
+                  <IconButton tooltip={t('cancel.button')} color="error" onClick={() => onClose(id)}>
+                    <DoDisturbAltOutlinedIcon />
+                  </IconButton>
 
-                    <IconButton
-                      tooltip={t('update.button')}
-                      color="success"
-                      disabled={disabled}
-                      onClick={() => handleUpdate.mutate(workflow, runWorkflow)}
-                    >
-                      <CheckIcon />
-                    </IconButton>
-                  </>
-                ) : (
                   <IconButton
-                    tooltip={t('add.button')}
+                    tooltip={t('update.button')}
                     color="success"
                     disabled={disabled}
-                    onClick={() => handleAdd.mutate(workflow, runWorkflow)}
+                    onClick={() => handleUpdate.mutate(workflow, runWorkflow)}
                   >
                     <CheckIcon />
                   </IconButton>
-                )}
-              </>
-            }
-          />
+                </>
+              ) : (
+                <IconButton
+                  tooltip={t('add.button')}
+                  color="success"
+                  disabled={disabled}
+                  onClick={() => handleAdd.mutate(workflow, runWorkflow)}
+                >
+                  <CheckIcon />
+                </IconButton>
+              )}
+            </>
+          }
+        />
 
-          <Grid container spacing={2} textAlign="start">
-            <Grid size={{ xs: 12 }}>
-              <TextInput
-                label={t('name')}
-                loading={!workflow || handleFetch.isFetching}
-                value={!workflow ? null : workflow.name}
-                coercers={c => c.required()}
-                validators={v => v.required()}
-                onChange={(event, value) => setWorkflow(wf => ({ ...wf, name: value }))}
-              />
-            </Grid>
-
-            <Grid size={{ xs: 12 }}>
-              <TextAreaInput
-                label={t('query')}
-                loading={!workflow || handleFetch.isFetching}
-                value={!workflow ? null : workflow.query}
-                progress={handleResults.isDebouncing || handleResults.isFetching ? t('query.validating') : null}
-                coercers={c => c.required()}
-                validators={v => v.required()}
-                validate={() => (handleResults.error ? { status: 'error', message: handleResults.error } : null)}
-                minRows={1}
-                maxRows={5}
-                onChange={(event, value) => setWorkflow(wf => ({ ...wf, query: value }))}
-              />
-            </Grid>
-
-            <Grid size={{ xs: 12 }}>
-              <ChipsInput
-                label={t('labels')}
-                loading={!workflow || handleFetch.isFetching}
-                value={!workflow ? null : workflow.labels}
-                options={LABELS}
-                onChange={(event, value) => setWorkflow(wf => ({ ...wf, labels: value.map(v => v.toUpperCase()) }))}
-                isOptionEqualToValue={(option: string, value: string) => option.toUpperCase() === value.toUpperCase()}
-              />
-            </Grid>
-
-            <Grid size={{ xs: 12, sm: 6 }}>
-              <SelectInput
-                label={t('priority')}
-                loading={!workflow || handleFetch.isFetching}
-                value={!workflow ? null : workflow.priority}
-                options={PRIORITIES.map(v => ({ primary: t(`priority.${v || 'null'}`), value: v }))}
-                onChange={(event, value: Priority) => setWorkflow(wf => ({ ...wf, priority: value }))}
-              />
-            </Grid>
-
-            <Grid size={{ xs: 12, sm: 6 }}>
-              <SelectInput
-                label={t('status')}
-                loading={!workflow || handleFetch.isFetching}
-                value={!workflow ? null : workflow.status}
-                options={STATUSES.map(v => ({ primary: t(`status.${v || 'null'}`), value: v }))}
-                onChange={(event, value: Status) => setWorkflow(wf => ({ ...wf, status: value }))}
-              />
-            </Grid>
-
-            <Grid size={{ xs: 12 }}>
-              <CheckboxInput
-                label={`${t('backport_workflow_prompt')} ${handleResults.data?.total || 0} ${t('backport_workflow_matching')}`}
-                loading={!workflow || handleFetch.isFetching}
-                preventRender={!!id}
-                value={runWorkflow}
-                onChange={(event, value) => setRunWorkflow(() => value)}
-              />
-            </Grid>
+        <Grid container spacing={2} textAlign="start">
+          <Grid size={{ xs: 12 }}>
+            <TextInput
+              label={t('name')}
+              loading={!workflow || handleFetch.isFetching}
+              value={!workflow ? null : workflow.name}
+              coercers={c => c.required()}
+              validators={v => v.required()}
+              onChange={(event, value) => setWorkflow(wf => ({ ...wf, name: value }))}
+            />
           </Grid>
-        </PageCenter>
-      );
+
+          <Grid size={{ xs: 12 }}>
+            <TextAreaInput
+              label={t('query')}
+              loading={!workflow || handleFetch.isFetching}
+              value={!workflow ? null : workflow.query}
+              progress={handleResults.isDebouncing || handleResults.isFetching ? t('query.validating') : null}
+              coercers={c => c.required()}
+              validators={v => v.required()}
+              validate={() => (handleResults.error ? { status: 'error', message: handleResults.error } : null)}
+              minRows={1}
+              maxRows={5}
+              onChange={(event, value) => setWorkflow(wf => ({ ...wf, query: value }))}
+            />
+          </Grid>
+
+          <Grid size={{ xs: 12 }}>
+            <ChipsInput
+              label={t('labels')}
+              loading={!workflow || handleFetch.isFetching}
+              value={!workflow ? null : workflow.labels}
+              options={LABELS}
+              onChange={(event, value) => setWorkflow(wf => ({ ...wf, labels: value.map(v => v.toUpperCase()) }))}
+              isOptionEqualToValue={(option: string, value: string) => option.toUpperCase() === value.toUpperCase()}
+            />
+          </Grid>
+
+          <Grid size={{ xs: 12, sm: 6 }}>
+            <SelectInput
+              label={t('priority')}
+              loading={!workflow || handleFetch.isFetching}
+              value={!workflow ? null : workflow.priority}
+              options={PRIORITIES.map(v => ({ primary: t(`priority.${v || 'null'}`), value: v }))}
+              onChange={(event, value: Priority) => setWorkflow(wf => ({ ...wf, priority: value }))}
+            />
+          </Grid>
+
+          <Grid size={{ xs: 12, sm: 6 }}>
+            <SelectInput
+              label={t('status')}
+              loading={!workflow || handleFetch.isFetching}
+              value={!workflow ? null : workflow.status}
+              options={STATUSES.map(v => ({ primary: t(`status.${v || 'null'}`), value: v }))}
+              onChange={(event, value: Status) => setWorkflow(wf => ({ ...wf, status: value }))}
+            />
+          </Grid>
+
+          <Grid size={{ xs: 12 }}>
+            <CheckboxInput
+              label={`${t('backport_workflow_prompt')} ${handleResults.data?.total || 0} ${t('backport_workflow_matching')}`}
+              loading={!workflow || handleFetch.isFetching}
+              preventRender={!!id}
+              value={runWorkflow}
+              onChange={(event, value) => setRunWorkflow(() => value)}
+            />
+          </Grid>
+        </Grid>
+      </AppPageCenter>
+    );
   }
 );
 

@@ -1,68 +1,45 @@
 import { useMediaQuery, useTheme } from '@mui/material';
-import type { LegacyRef } from 'react';
-import React from 'react';
+import type { CSSProperties, PropsWithChildren } from 'react';
+import { forwardRef, memo } from 'react';
 
-type PageFullSizeProps = {
-  id?: string;
-  ref?: LegacyRef<HTMLDivElement>;
-  children: React.ReactNode;
-  margin?: number;
-  mb?: number;
-  ml?: number;
-  mr?: number;
-  mt?: number;
-  styles?: {
-    root?: React.CSSProperties;
-    paper?: React.CSSProperties;
-  };
-};
+export type AppPageCenterProps = PropsWithChildren<{ style?: CSSProperties }>;
 
-const PageFullSize: React.FC<PageFullSizeProps> = ({
-  ref,
-  children,
-  margin = null,
-  mb = 2,
-  ml = 2,
-  mr = 2,
-  mt = 2,
-  styles = {
-    root: null,
-    paper: null
-  }
-}) => {
-  const theme = useTheme();
-  const divider = useMediaQuery(theme.breakpoints.up('md')) ? 1 : 2;
+export const AppPageCenter = memo(
+  forwardRef<HTMLDivElement, AppPageCenterProps>(({ children, style = null }: AppPageCenterProps, ref) => {
+    const theme = useTheme();
 
-  return (
-    <div
-      ref={ref}
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        height: '100%',
-        width: '100%',
-        minHeight: 0,
-        ...styles.root
-      }}
-    >
+    const divider = useMediaQuery(theme.breakpoints.up('md')) ? 1 : 2;
+
+    return (
       <div
+        ref={ref}
         style={{
-          marginBottom: theme.spacing(margin / divider || mb / divider),
-          marginLeft: theme.spacing(margin / divider || ml / divider),
-          marginRight: theme.spacing(margin / divider || mr / divider),
-          marginTop: theme.spacing(margin / divider || mt / divider),
-
+          flex: 1,
+          minHeight: 0,
           display: 'flex',
           flexDirection: 'column',
-          flexGrow: 1,
-          minHeight: 0,
-          ...styles.paper
+          backgroundColor: theme.palette.background.default
         }}
       >
-        {children}
-      </div>
-    </div>
-  );
-};
+        <div
+          style={{
+            width: '100%',
+            maxWidth: '1200px',
+            marginInline: 'auto',
+            textAlign: 'center',
 
-export default PageFullSize;
+            paddingTop: theme.spacing(4 / divider),
+            paddingBottom: theme.spacing(4 / divider),
+            paddingLeft: theme.spacing(4 / divider),
+            paddingRight: theme.spacing(4 / divider),
+            ...style
+          }}
+        >
+          {children}
+        </div>
+      </div>
+    );
+  })
+);
+
+AppPageCenter.displayName = 'AppPageCenter';

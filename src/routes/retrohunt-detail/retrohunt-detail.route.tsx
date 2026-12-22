@@ -20,16 +20,14 @@ import TableContainer from '@mui/material/TableContainer';
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
-import PageFullSize from 'core/template/branding/AppPageCenter';
+import { AppPageFullSize } from 'core/template/branding/AppPageFullSize';
 import type { SearchResult } from 'models/api/search';
 import type { IndexDefinition } from 'models/api/user';
 import type { FileIndexed } from 'models/base/file';
 import type { Retrohunt, RetrohuntProgress } from 'models/base/retrohunt';
-import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
-import { ForbiddenPage } from 'routes/forbidden/forbidden.page';
-import { NotFoundPage } from 'routes/not-found/not-found.route';
 import RetrohuntErrors from 'routes/retrohunt-detail/components/errors';
 import { RetrohuntRepeat } from 'routes/retrohunt-detail/components/repeat';
 import { safeFieldValue } from 'shared/utils/utils';
@@ -157,20 +155,6 @@ export const RetrohuntDetailPage = memo(
           ? Math.ceil(Math.min(hitResults.total, MAX_TRACKED_RECORDS) / PAGE_SIZE)
           : 0,
       [hitResults]
-    );
-
-    const PageLayout = useCallback<React.FC<any>>(
-      props =>
-        isDrawer ? (
-          <PageFullSize margin={2} {...props} />
-        ) : (
-          <PageFullSize
-            margin={2}
-            styles={{ root: { alignItems: 'center' }, paper: { width: '95%', maxWidth: '1200px' } }}
-            {...props}
-          />
-        ),
-      [isDrawer]
     );
 
     const handleNavigate = useCallback(
@@ -357,497 +341,494 @@ export const RetrohuntDetailPage = memo(
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [retrohunt?.finished, searchKey]);
 
-    if (!configuration?.retrohunt?.enabled) return <NotFoundPage />;
-    else if (!currentUser.roles.includes('retrohunt_view')) return <ForbiddenPage />;
-    else
-      return (
-        <PageLayout>
-          <Grid container flexDirection="column" flexWrap="nowrap" flex={1} rowGap={2} marginBottom={theme.spacing(4)}>
-            {c12nDef.enforce && (
-              <Grid paddingBottom={1}>
-                <Classification
-                  format="long"
-                  type="pill"
-                  size="small"
-                  c12n={retrohunt && 'classification' in retrohunt ? retrohunt.classification : null}
-                />
-              </Grid>
-            )}
+    return (
+      <AppPageFullSize>
+        <Grid container flexDirection="column" flexWrap="nowrap" flex={1} rowGap={2} marginBottom={theme.spacing(4)}>
+          {c12nDef.enforce && (
+            <Grid paddingBottom={1}>
+              <Classification
+                format="long"
+                type="pill"
+                size="small"
+                c12n={retrohunt && 'classification' in retrohunt ? retrohunt.classification : null}
+              />
+            </Grid>
+          )}
 
-            <PageHeader
-              primary={t('header.view')}
-              secondary={() => retrohunt.key}
-              secondaryLoading={!retrohunt}
-              slotProps={{
-                root: { style: { marginBottom: theme.spacing(2) } }
-              }}
-              actions={<RetrohuntRepeat key="repeat" retrohunt={retrohunt} onRepeat={handleRepeat} />}
-            />
+          <PageHeader
+            primary={t('header.view')}
+            secondary={() => retrohunt.key}
+            secondaryLoading={!retrohunt}
+            slotProps={{
+              root: { style: { marginBottom: theme.spacing(2) } }
+            }}
+            actions={<RetrohuntRepeat key="repeat" retrohunt={retrohunt} onRepeat={handleRepeat} />}
+          />
 
-            {!retrohunt || retrohunt?.finished ? null : (
-              <Grid paddingTop={2}>
-                <Grid container flexDirection="row" justifyContent="center">
-                  <Grid size={{ xs: 12, sm: 11, lg: 10 }}>
-                    <SteppedProgress
-                      activeStep={['Filtering', 'Yara', 'Finished'].indexOf(retrohunt.step || 'Starting')}
-                      percentage={Math.ceil(100 * retrohunt.progress)}
-                      steps={[
-                        { label: t('step.filtering'), icon: <FilterAltOutlinedIcon /> },
-                        { label: t('step.yara'), icon: <DataObjectOutlinedIcon /> },
-                        { label: t('step.finished'), icon: <DoneOutlinedIcon /> }
-                      ]}
-                    />
-                  </Grid>
+          {!retrohunt || retrohunt?.finished ? null : (
+            <Grid paddingTop={2}>
+              <Grid container flexDirection="row" justifyContent="center">
+                <Grid size={{ xs: 12, sm: 11, lg: 10 }}>
+                  <SteppedProgress
+                    activeStep={['Filtering', 'Yara', 'Finished'].indexOf(retrohunt.step || 'Starting')}
+                    percentage={Math.ceil(100 * retrohunt.progress)}
+                    steps={[
+                      { label: t('step.filtering'), icon: <FilterAltOutlinedIcon /> },
+                      { label: t('step.yara'), icon: <DataObjectOutlinedIcon /> },
+                      { label: t('step.finished'), icon: <DoneOutlinedIcon /> }
+                    ]}
+                  />
                 </Grid>
               </Grid>
-            )}
+            </Grid>
+          )}
 
-            <TabContainer
-              paper={!isDrawer}
-              style={{ marginTop: theme.spacing(1), marginBottom: theme.spacing(1) }}
-              tabs={{
-                details: {
-                  label: t('details'),
-                  inner: (
-                    <>
-                      <Grid>
-                        <Typography variant="h6">{t('header.information')}</Typography>
-                        <Divider />
-                      </Grid>
+          <TabContainer
+            paper={!isDrawer}
+            style={{ marginTop: theme.spacing(1), marginBottom: theme.spacing(1) }}
+            tabs={{
+              details: {
+                label: t('details'),
+                inner: (
+                  <>
+                    <Grid>
+                      <Typography variant="h6">{t('header.information')}</Typography>
+                      <Divider />
+                    </Grid>
 
-                      <Grid>
-                        <Grid container size="grow">
-                          <Grid size={{ xs: 4, sm: 3, lg: 2 }}>
-                            <span style={{ fontWeight: 500 }}>{t('details.description')}</span>
-                          </Grid>
-                          <Grid size={{ xs: 8, sm: 9, lg: 10 }} style={{ wordBreak: 'break-word' }}>
-                            {retrohunt ? retrohunt.description : <Skeleton />}
-                          </Grid>
+                    <Grid>
+                      <Grid container size="grow">
+                        <Grid size={{ xs: 4, sm: 3, lg: 2 }}>
+                          <span style={{ fontWeight: 500 }}>{t('details.description')}</span>
+                        </Grid>
+                        <Grid size={{ xs: 8, sm: 9, lg: 10 }} style={{ wordBreak: 'break-word' }}>
+                          {retrohunt ? retrohunt.description : <Skeleton />}
+                        </Grid>
 
-                          {configuration?.datastore?.archive?.enabled && (
+                        {configuration?.datastore?.archive?.enabled && (
+                          <>
+                            <Grid size={{ xs: 4, sm: 3, lg: 2 }}>
+                              <span style={{ fontWeight: 500 }}>{t('details.search')}</span>
+                            </Grid>
+                            <Grid size={{ xs: 8, sm: 9, lg: 10 }} style={{ wordBreak: 'break-word' }}>
+                              {retrohunt ? (
+                                (() => {
+                                  switch (retrohunt?.indices) {
+                                    case 'hot':
+                                      return t('details.hot');
+                                    case 'archive':
+                                      return t('details.archive');
+                                    case 'hot_and_archive':
+                                      return t('details.hot_and_archive');
+                                    default:
+                                      return null;
+                                  }
+                                })()
+                              ) : (
+                                <Skeleton />
+                              )}
+                            </Grid>
+                          </>
+                        )}
+
+                        <Grid size={{ xs: 4, sm: 3, lg: 2 }}>
+                          <span style={{ fontWeight: 500 }}>{t('details.creator')}</span>
+                        </Grid>
+                        <Grid size={{ xs: 8, sm: 9, lg: 10 }} style={{ wordBreak: 'break-word' }}>
+                          {retrohunt ? retrohunt.creator : <Skeleton />}
+                        </Grid>
+
+                        <Grid size={{ xs: 4, sm: 3, lg: 2 }}>
+                          <span style={{ fontWeight: 500 }}>{t('details.created')}</span>
+                        </Grid>
+                        <Grid size={{ xs: 8, sm: 9, lg: 10 }} style={{ wordBreak: 'break-word' }}>
+                          {retrohunt ? (
                             <>
-                              <Grid size={{ xs: 4, sm: 3, lg: 2 }}>
-                                <span style={{ fontWeight: 500 }}>{t('details.search')}</span>
-                              </Grid>
-                              <Grid size={{ xs: 8, sm: 9, lg: 10 }} style={{ wordBreak: 'break-word' }}>
-                                {retrohunt ? (
-                                  (() => {
-                                    switch (retrohunt?.indices) {
-                                      case 'hot':
-                                        return t('details.hot');
-                                      case 'archive':
-                                        return t('details.archive');
-                                      case 'hot_and_archive':
-                                        return t('details.hot_and_archive');
-                                      default:
-                                        return null;
-                                    }
-                                  })()
-                                ) : (
-                                  <Skeleton />
-                                )}
-                              </Grid>
+                              <Moment variant="localeDate">{retrohunt.created_time}</Moment>
+                              {' ('}
+                              <Moment variant="fromNow">{retrohunt.created_time}</Moment>)
                             </>
+                          ) : (
+                            <Skeleton />
                           )}
+                        </Grid>
 
-                          <Grid size={{ xs: 4, sm: 3, lg: 2 }}>
-                            <span style={{ fontWeight: 500 }}>{t('details.creator')}</span>
-                          </Grid>
-                          <Grid size={{ xs: 8, sm: 9, lg: 10 }} style={{ wordBreak: 'break-word' }}>
-                            {retrohunt ? retrohunt.creator : <Skeleton />}
-                          </Grid>
-
-                          <Grid size={{ xs: 4, sm: 3, lg: 2 }}>
-                            <span style={{ fontWeight: 500 }}>{t('details.created')}</span>
-                          </Grid>
-                          <Grid size={{ xs: 8, sm: 9, lg: 10 }} style={{ wordBreak: 'break-word' }}>
-                            {retrohunt ? (
-                              <>
-                                <Moment variant="localeDate">{retrohunt.created_time}</Moment>
-                                {' ('}
-                                <Moment variant="fromNow">{retrohunt.created_time}</Moment>)
-                              </>
-                            ) : (
-                              <Skeleton />
-                            )}
-                          </Grid>
-
-                          <Grid size={{ xs: 4, sm: 3, lg: 2 }}>
-                            <span style={{ fontWeight: 500 }}>{t('details.expiry')}</span>
-                          </Grid>
-                          <Grid size={{ xs: 8, sm: 9, lg: 10 }} style={{ wordBreak: 'break-word' }}>
-                            {retrohunt ? (
-                              <>
-                                <Moment variant="localeDate">{retrohunt.expiry_ts}</Moment>
-                                {' ('}
-                                <Moment variant="fromNow">{retrohunt.expiry_ts}</Moment>)
-                              </>
-                            ) : (
-                              <Skeleton />
-                            )}
-                          </Grid>
+                        <Grid size={{ xs: 4, sm: 3, lg: 2 }}>
+                          <span style={{ fontWeight: 500 }}>{t('details.expiry')}</span>
+                        </Grid>
+                        <Grid size={{ xs: 8, sm: 9, lg: 10 }} style={{ wordBreak: 'break-word' }}>
+                          {retrohunt ? (
+                            <>
+                              <Moment variant="localeDate">{retrohunt.expiry_ts}</Moment>
+                              {' ('}
+                              <Moment variant="fromNow">{retrohunt.expiry_ts}</Moment>)
+                            </>
+                          ) : (
+                            <Skeleton />
+                          )}
                         </Grid>
                       </Grid>
+                    </Grid>
 
-                      <Grid>
-                        <Tooltip
-                          title={t('tooltip.search_classification')}
-                          placement="top"
-                          slotProps={{ tooltip: { style: { backgroundColor: theme.palette.grey[700] } } }}
+                    <Grid>
+                      <Tooltip
+                        title={t('tooltip.search_classification')}
+                        placement="top"
+                        slotProps={{ tooltip: { style: { backgroundColor: theme.palette.grey[700] } } }}
+                      >
+                        <div
+                          style={{
+                            display: 'inline-flex',
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            gap: theme.spacing(1),
+                            marginBottom: theme.spacing(0.5)
+                          }}
                         >
-                          <div
-                            style={{
-                              display: 'inline-flex',
-                              flexDirection: 'row',
-                              alignItems: 'center',
-                              gap: theme.spacing(1),
-                              marginBottom: theme.spacing(0.5)
-                            }}
-                          >
-                            <Typography variant="subtitle2">{t('details.search_classification')}</Typography>
-                            <InfoOutlinedIcon />
-                          </div>
-                        </Tooltip>
-                        <Classification
-                          format="long"
-                          type="pill"
-                          size="small"
-                          c12n={
-                            retrohunt && 'search_classification' in retrohunt ? retrohunt.search_classification : null
-                          }
-                        />
-                      </Grid>
-
-                      <Grid>
-                        <Grid container gap={1}>
-                          <Grid size={{ xs: 12 }} marginTop={1}>
-                            <Typography variant="h6">{t('header.hits')}</Typography>
-                            <Divider />
-                          </Grid>
-                          {!retrohunt ? (
-                            <Grid>
-                              <SkeletonCustomChip variant="rectangular" />
-                            </Grid>
-                          ) : (
-                            'truncated' in retrohunt &&
-                            retrohunt.truncated && (
-                              <Grid>
-                                <Tooltip title={t('truncated.tooltip')}>
-                                  <span>
-                                    <CustomChip
-                                      type="round"
-                                      size="small"
-                                      variant="outlined"
-                                      color="error"
-                                      label={t('truncated')}
-                                    />
-                                  </span>
-                                </Tooltip>
-                              </Grid>
-                            )
-                          )}
-
-                          {!retrohunt ? (
-                            <Grid>
-                              <SkeletonCustomChip variant="rectangular" />
-                            </Grid>
-                          ) : (
-                            'tags' in retrohunt &&
-                            Object.keys(retrohunt.tags).length > 0 &&
-                            Object.keys(retrohunt.tags).map((key, i) => (
-                              <Grid key={i}>
-                                <CustomChip
-                                  key={'tag-' + i}
-                                  type="round"
-                                  size="small"
-                                  variant="outlined"
-                                  color="default"
-                                  label={key}
-                                />
-                              </Grid>
-                            ))
-                          )}
-                        </Grid>
-                      </Grid>
-
-                      {!retrohunt ? null : !retrohunt?.finished ? (
-                        <div style={{ width: '100%' }}>
-                          <InformativeAlert>
-                            <AlertTitle>{t('in_progress_title')}</AlertTitle>
-                            {t('in_progress_desc')}
-                          </InformativeAlert>
+                          <Typography variant="subtitle2">{t('details.search_classification')}</Typography>
+                          <InfoOutlinedIcon />
                         </div>
-                      ) : (
-                        <>
-                          <Grid>
-                            {isInitialized && (
-                              <SearchBar
-                                initValue={query ? query.get('query', '') : ''}
-                                placeholder={t('hits.filter')}
-                                searching={isReloading}
-                                suggestions={suggestions}
-                                onValueChange={value => {
-                                  filterValue.current = value;
-                                }}
-                                onClear={() => handleQueryRemove(['query', 'rows', 'offset'])}
-                                onSearch={() => {
-                                  if (filterValue.current !== '') {
-                                    handleQueryChange('query', filterValue.current);
-                                    handleQueryChange('offset', 0);
-                                  } else handleQueryRemove(['query', 'rows', 'offset']);
-                                }}
-                              >
-                                <div
-                                  style={{
-                                    fontStyle: 'italic',
-                                    paddingTop: theme.spacing(0.5),
-                                    display: 'flex',
-                                    justifyContent: 'flex-end',
-                                    flexWrap: 'wrap'
-                                  }}
-                                >
-                                  {hitResults && hitResults.total !== 0 && (
-                                    <Typography variant="subtitle1" color="secondary" style={{ flexGrow: 1 }}>
-                                      {isReloading ? (
-                                        <span>{t('searching')}</span>
-                                      ) : (
-                                        <span>
-                                          <SearchCount
-                                            currentMax={MAX_TRACKED_RECORDS}
-                                            defaultMax={MAX_TRACKED_RECORDS}
-                                            disabled
-                                            loading={isReloading}
-                                            total={hitResults?.total}
-                                            suffix={
-                                              query.get('query') || query.get('filters')
-                                                ? t(`hits.filtered${hitResults.total === 1 ? '' : 's'}`)
-                                                : t(`hits.total${hitResults.total === 1 ? '' : 's'}`)
-                                            }
-                                          />
-                                        </span>
-                                      )}
-                                    </Typography>
-                                  )}
-                                  {hitPageCount > 1 && (
-                                    <Pagination
-                                      page={Math.ceil(1 + query.get('offset') / PAGE_SIZE)}
-                                      onChange={(e, value) => handleQueryChange('offset', (value - 1) * PAGE_SIZE)}
-                                      count={hitPageCount}
-                                      shape="rounded"
-                                      size="small"
-                                    />
-                                  )}
-                                </div>
-                                {query && (
-                                  <div>
-                                    <ChipList
-                                      items={query.getAll('filters', []).map(
-                                        f =>
-                                          ({
-                                            color: f.indexOf('NOT ') === 0 ? 'error' : null,
-                                            label: `${f}`,
-                                            variant: 'outlined',
-                                            onClick: () => {
-                                              query.replace(
-                                                'filters',
-                                                f,
-                                                f.indexOf('NOT ') === 0 ? f.substring(5, f.length - 1) : `NOT (${f})`
-                                              );
-                                              handleNavigate(query);
-                                            },
-                                            onDelete: () => {
-                                              query.remove('filters', f);
-                                              handleNavigate(query);
-                                            }
-                                          }) as CustomChipProps
-                                      )}
-                                    />
-                                  </div>
-                                )}
-                              </SearchBar>
-                            )}
-                          </Grid>
+                      </Tooltip>
+                      <Classification
+                        format="long"
+                        type="pill"
+                        size="small"
+                        c12n={
+                          retrohunt && 'search_classification' in retrohunt ? retrohunt.search_classification : null
+                        }
+                      />
+                    </Grid>
 
-                          <Grid>
-                            <LineGraph
-                              dataset={typeDataSet}
-                              height="200px"
-                              title={t('graph.type.title')}
-                              datatype={t('graph.type.datatype')}
-                              onClick={(evt, element) => {
-                                if (!isReloading && element.length > 0) {
-                                  const ind = element[0].index;
-                                  query.add('filters', `type:${safeFieldValue(Object.keys(typeDataSet)[ind])}`);
-                                  handleNavigate(query);
-                                }
-                              }}
-                            />
-                          </Grid>
-
-                          <Grid>
-                            {!hitResults ? (
-                              <Skeleton variant="rectangular" style={{ height: '6rem', borderRadius: '4px' }} />
-                            ) : hitResults.total === 0 ? (
-                              <div style={{ width: '100%' }}>
-                                <InformativeAlert>
-                                  <AlertTitle>{t('no_files_title')}</AlertTitle>
-                                  {t('no_files_desc')}
-                                </InformativeAlert>
-                              </div>
-                            ) : (
-                              <TableContainer
-                                id="hits-table"
-                                component={Paper}
-                                sx={{ border: isDrawer && `1px solid ${theme.palette.divider}` }}
-                              >
-                                <DivTable stickyHeader>
-                                  <DivTableHead>
-                                    <DivTableRow>
-                                      <SortableHeaderCell
-                                        query={query}
-                                        children={t('details.lasttimeseen')}
-                                        sortName="sort"
-                                        sortField="seen.last"
-                                        onSort={(e, { name, field }) => handleQueryChange(name, field)}
-                                        sx={{ zIndex: 'auto' }}
-                                      />
-                                      <SortableHeaderCell
-                                        query={query}
-                                        children={t('details.count')}
-                                        sortName="sort"
-                                        sortField="seen.count"
-                                        onSort={(e, { name, field }) => handleQueryChange(name, field)}
-                                        sx={{ zIndex: 'auto' }}
-                                      />
-                                      <SortableHeaderCell
-                                        query={query}
-                                        children={t('details.sha256')}
-                                        sortName="sort"
-                                        sortField="sha256"
-                                        onSort={(e, { name, field }) => handleQueryChange(name, field)}
-                                        sx={{ zIndex: 'auto' }}
-                                      />
-                                      <SortableHeaderCell
-                                        query={query}
-                                        children={t('details.filetype')}
-                                        sortName="sort"
-                                        sortField="type"
-                                        onSort={(e, { name, field }) => handleQueryChange(name, field)}
-                                        sx={{ zIndex: 'auto' }}
-                                      />
-                                      <SortableHeaderCell
-                                        query={query}
-                                        children={t('details.size')}
-                                        sortName="sort"
-                                        sortField="size"
-                                        onSort={(e, { name, field }) => handleQueryChange(name, field)}
-                                        sx={{ zIndex: 'auto' }}
-                                      />
-                                      {c12nDef.enforce && (
-                                        <SortableHeaderCell
-                                          query={query}
-                                          children={t('details.classification')}
-                                          sortName="sort"
-                                          sortField="classification"
-                                          onSort={(e, { name, field }) => handleQueryChange(name, field)}
-                                          sx={{ zIndex: 'auto' }}
-                                        />
-                                      )}
-                                      <DivTableCell sx={{ zIndex: 'auto' }} />
-                                    </DivTableRow>
-                                  </DivTableHead>
-                                  <DivTableBody id="hit-body">
-                                    {hitResults.items.map((file, i) => (
-                                      <LinkRow
-                                        key={`${file.sha256}-${i}`}
-                                        component={Link}
-                                        to={`/file/detail/${file.sha256}`}
-                                        hover
-                                        style={{ textDecoration: 'none' }}
-                                        onClick={event => {
-                                          event.preventDefault();
-                                          handleHitRowClick(file, query?.toString());
-                                        }}
-                                        selected={
-                                          isDrawer
-                                            ? location.pathname.endsWith(`/${file?.sha256}`)
-                                            : location.hash.startsWith(`#${file?.sha256}`)
-                                        }
-                                      >
-                                        <DivTableCell>
-                                          <Tooltip title={file.seen.last}>
-                                            <div>
-                                              <Moment variant="fromNow">{file.seen.last}</Moment>
-                                            </div>
-                                          </Tooltip>
-                                        </DivTableCell>
-                                        <DivTableCell>{file.seen.count}</DivTableCell>
-                                        <DivTableCell breakable>{file.sha256}</DivTableCell>
-                                        <DivTableCell>{file.type}</DivTableCell>
-                                        <DivTableCell>{file.size}</DivTableCell>
-                                        {c12nDef.enforce && (
-                                          <DivTableCell>
-                                            <Classification
-                                              type="text"
-                                              size="tiny"
-                                              c12n={file.classification}
-                                              format="short"
-                                            />
-                                          </DivTableCell>
-                                        )}
-                                        <DivTableCell style={{ textAlign: 'center' }}>
-                                          {file.from_archive && (
-                                            <Tooltip title={t('archive')}>
-                                              <ArchiveOutlinedIcon />
-                                            </Tooltip>
-                                          )}
-                                        </DivTableCell>
-                                      </LinkRow>
-                                    ))}
-                                  </DivTableBody>
-                                </DivTable>
-                              </TableContainer>
-                            )}
-                          </Grid>
-
-                          <Grid style={{ height: theme.spacing(8) }}></Grid>
-                        </>
-                      )}
-                    </>
-                  )
-                },
-                yara: {
-                  label: t('yara_rule'),
-                  inner: (
-                    <>
-                      {!retrohunt ? (
-                        <Grid>
-                          <Skeleton style={{ height: '100%', minHeight: '450px', transform: 'none' }} />
+                    <Grid>
+                      <Grid container gap={1}>
+                        <Grid size={{ xs: 12 }} marginTop={1}>
+                          <Typography variant="h6">{t('header.hits')}</Typography>
+                          <Divider />
                         </Grid>
-                      ) : (
-                        <MonacoEditor
-                          language="yara"
-                          value={'yara_signature' in retrohunt ? retrohunt.yara_signature : ''}
-                          options={{ readOnly: true }}
-                        />
-                      )}
-                    </>
-                  )
-                },
-                errors: {
-                  label: t('errors'),
-                  preventRender: !(
-                    retrohunt &&
-                    (retrohunt.total_warnings > 0 || retrohunt.total_errors > 0) &&
-                    currentUser.is_admin
-                  ),
-                  inner: <RetrohuntErrors retrohunt={retrohunt} isDrawer={isDrawer} />
-                }
-              }}
-            />
-          </Grid>
-        </PageLayout>
-      );
+                        {!retrohunt ? (
+                          <Grid>
+                            <SkeletonCustomChip variant="rectangular" />
+                          </Grid>
+                        ) : (
+                          'truncated' in retrohunt &&
+                          retrohunt.truncated && (
+                            <Grid>
+                              <Tooltip title={t('truncated.tooltip')}>
+                                <span>
+                                  <CustomChip
+                                    type="round"
+                                    size="small"
+                                    variant="outlined"
+                                    color="error"
+                                    label={t('truncated')}
+                                  />
+                                </span>
+                              </Tooltip>
+                            </Grid>
+                          )
+                        )}
+
+                        {!retrohunt ? (
+                          <Grid>
+                            <SkeletonCustomChip variant="rectangular" />
+                          </Grid>
+                        ) : (
+                          'tags' in retrohunt &&
+                          Object.keys(retrohunt.tags).length > 0 &&
+                          Object.keys(retrohunt.tags).map((key, i) => (
+                            <Grid key={i}>
+                              <CustomChip
+                                key={'tag-' + i}
+                                type="round"
+                                size="small"
+                                variant="outlined"
+                                color="default"
+                                label={key}
+                              />
+                            </Grid>
+                          ))
+                        )}
+                      </Grid>
+                    </Grid>
+
+                    {!retrohunt ? null : !retrohunt?.finished ? (
+                      <div style={{ width: '100%' }}>
+                        <InformativeAlert>
+                          <AlertTitle>{t('in_progress_title')}</AlertTitle>
+                          {t('in_progress_desc')}
+                        </InformativeAlert>
+                      </div>
+                    ) : (
+                      <>
+                        <Grid>
+                          {isInitialized && (
+                            <SearchBar
+                              initValue={query ? query.get('query', '') : ''}
+                              placeholder={t('hits.filter')}
+                              searching={isReloading}
+                              suggestions={suggestions}
+                              onValueChange={value => {
+                                filterValue.current = value;
+                              }}
+                              onClear={() => handleQueryRemove(['query', 'rows', 'offset'])}
+                              onSearch={() => {
+                                if (filterValue.current !== '') {
+                                  handleQueryChange('query', filterValue.current);
+                                  handleQueryChange('offset', 0);
+                                } else handleQueryRemove(['query', 'rows', 'offset']);
+                              }}
+                            >
+                              <div
+                                style={{
+                                  fontStyle: 'italic',
+                                  paddingTop: theme.spacing(0.5),
+                                  display: 'flex',
+                                  justifyContent: 'flex-end',
+                                  flexWrap: 'wrap'
+                                }}
+                              >
+                                {hitResults && hitResults.total !== 0 && (
+                                  <Typography variant="subtitle1" color="secondary" style={{ flexGrow: 1 }}>
+                                    {isReloading ? (
+                                      <span>{t('searching')}</span>
+                                    ) : (
+                                      <span>
+                                        <SearchCount
+                                          currentMax={MAX_TRACKED_RECORDS}
+                                          defaultMax={MAX_TRACKED_RECORDS}
+                                          disabled
+                                          loading={isReloading}
+                                          total={hitResults?.total}
+                                          suffix={
+                                            query.get('query') || query.get('filters')
+                                              ? t(`hits.filtered${hitResults.total === 1 ? '' : 's'}`)
+                                              : t(`hits.total${hitResults.total === 1 ? '' : 's'}`)
+                                          }
+                                        />
+                                      </span>
+                                    )}
+                                  </Typography>
+                                )}
+                                {hitPageCount > 1 && (
+                                  <Pagination
+                                    page={Math.ceil(1 + query.get('offset') / PAGE_SIZE)}
+                                    onChange={(e, value) => handleQueryChange('offset', (value - 1) * PAGE_SIZE)}
+                                    count={hitPageCount}
+                                    shape="rounded"
+                                    size="small"
+                                  />
+                                )}
+                              </div>
+                              {query && (
+                                <div>
+                                  <ChipList
+                                    items={query.getAll('filters', []).map(
+                                      f =>
+                                        ({
+                                          color: f.indexOf('NOT ') === 0 ? 'error' : null,
+                                          label: `${f}`,
+                                          variant: 'outlined',
+                                          onClick: () => {
+                                            query.replace(
+                                              'filters',
+                                              f,
+                                              f.indexOf('NOT ') === 0 ? f.substring(5, f.length - 1) : `NOT (${f})`
+                                            );
+                                            handleNavigate(query);
+                                          },
+                                          onDelete: () => {
+                                            query.remove('filters', f);
+                                            handleNavigate(query);
+                                          }
+                                        }) as CustomChipProps
+                                    )}
+                                  />
+                                </div>
+                              )}
+                            </SearchBar>
+                          )}
+                        </Grid>
+
+                        <Grid>
+                          <LineGraph
+                            dataset={typeDataSet}
+                            height="200px"
+                            title={t('graph.type.title')}
+                            datatype={t('graph.type.datatype')}
+                            onClick={(evt, element) => {
+                              if (!isReloading && element.length > 0) {
+                                const ind = element[0].index;
+                                query.add('filters', `type:${safeFieldValue(Object.keys(typeDataSet)[ind])}`);
+                                handleNavigate(query);
+                              }
+                            }}
+                          />
+                        </Grid>
+
+                        <Grid>
+                          {!hitResults ? (
+                            <Skeleton variant="rectangular" style={{ height: '6rem', borderRadius: '4px' }} />
+                          ) : hitResults.total === 0 ? (
+                            <div style={{ width: '100%' }}>
+                              <InformativeAlert>
+                                <AlertTitle>{t('no_files_title')}</AlertTitle>
+                                {t('no_files_desc')}
+                              </InformativeAlert>
+                            </div>
+                          ) : (
+                            <TableContainer
+                              id="hits-table"
+                              component={Paper}
+                              sx={{ border: isDrawer && `1px solid ${theme.palette.divider}` }}
+                            >
+                              <DivTable stickyHeader>
+                                <DivTableHead>
+                                  <DivTableRow>
+                                    <SortableHeaderCell
+                                      query={query}
+                                      children={t('details.lasttimeseen')}
+                                      sortName="sort"
+                                      sortField="seen.last"
+                                      onSort={(e, { name, field }) => handleQueryChange(name, field)}
+                                      sx={{ zIndex: 'auto' }}
+                                    />
+                                    <SortableHeaderCell
+                                      query={query}
+                                      children={t('details.count')}
+                                      sortName="sort"
+                                      sortField="seen.count"
+                                      onSort={(e, { name, field }) => handleQueryChange(name, field)}
+                                      sx={{ zIndex: 'auto' }}
+                                    />
+                                    <SortableHeaderCell
+                                      query={query}
+                                      children={t('details.sha256')}
+                                      sortName="sort"
+                                      sortField="sha256"
+                                      onSort={(e, { name, field }) => handleQueryChange(name, field)}
+                                      sx={{ zIndex: 'auto' }}
+                                    />
+                                    <SortableHeaderCell
+                                      query={query}
+                                      children={t('details.filetype')}
+                                      sortName="sort"
+                                      sortField="type"
+                                      onSort={(e, { name, field }) => handleQueryChange(name, field)}
+                                      sx={{ zIndex: 'auto' }}
+                                    />
+                                    <SortableHeaderCell
+                                      query={query}
+                                      children={t('details.size')}
+                                      sortName="sort"
+                                      sortField="size"
+                                      onSort={(e, { name, field }) => handleQueryChange(name, field)}
+                                      sx={{ zIndex: 'auto' }}
+                                    />
+                                    {c12nDef.enforce && (
+                                      <SortableHeaderCell
+                                        query={query}
+                                        children={t('details.classification')}
+                                        sortName="sort"
+                                        sortField="classification"
+                                        onSort={(e, { name, field }) => handleQueryChange(name, field)}
+                                        sx={{ zIndex: 'auto' }}
+                                      />
+                                    )}
+                                    <DivTableCell sx={{ zIndex: 'auto' }} />
+                                  </DivTableRow>
+                                </DivTableHead>
+                                <DivTableBody id="hit-body">
+                                  {hitResults.items.map((file, i) => (
+                                    <LinkRow
+                                      key={`${file.sha256}-${i}`}
+                                      component={Link}
+                                      to={`/file/detail/${file.sha256}`}
+                                      hover
+                                      style={{ textDecoration: 'none' }}
+                                      onClick={event => {
+                                        event.preventDefault();
+                                        handleHitRowClick(file, query?.toString());
+                                      }}
+                                      selected={
+                                        isDrawer
+                                          ? location.pathname.endsWith(`/${file?.sha256}`)
+                                          : location.hash.startsWith(`#${file?.sha256}`)
+                                      }
+                                    >
+                                      <DivTableCell>
+                                        <Tooltip title={file.seen.last}>
+                                          <div>
+                                            <Moment variant="fromNow">{file.seen.last}</Moment>
+                                          </div>
+                                        </Tooltip>
+                                      </DivTableCell>
+                                      <DivTableCell>{file.seen.count}</DivTableCell>
+                                      <DivTableCell breakable>{file.sha256}</DivTableCell>
+                                      <DivTableCell>{file.type}</DivTableCell>
+                                      <DivTableCell>{file.size}</DivTableCell>
+                                      {c12nDef.enforce && (
+                                        <DivTableCell>
+                                          <Classification
+                                            type="text"
+                                            size="tiny"
+                                            c12n={file.classification}
+                                            format="short"
+                                          />
+                                        </DivTableCell>
+                                      )}
+                                      <DivTableCell style={{ textAlign: 'center' }}>
+                                        {file.from_archive && (
+                                          <Tooltip title={t('archive')}>
+                                            <ArchiveOutlinedIcon />
+                                          </Tooltip>
+                                        )}
+                                      </DivTableCell>
+                                    </LinkRow>
+                                  ))}
+                                </DivTableBody>
+                              </DivTable>
+                            </TableContainer>
+                          )}
+                        </Grid>
+
+                        <Grid style={{ height: theme.spacing(8) }}></Grid>
+                      </>
+                    )}
+                  </>
+                )
+              },
+              yara: {
+                label: t('yara_rule'),
+                inner: (
+                  <>
+                    {!retrohunt ? (
+                      <Grid>
+                        <Skeleton style={{ height: '100%', minHeight: '450px', transform: 'none' }} />
+                      </Grid>
+                    ) : (
+                      <MonacoEditor
+                        language="yara"
+                        value={'yara_signature' in retrohunt ? retrohunt.yara_signature : ''}
+                        options={{ readOnly: true }}
+                      />
+                    )}
+                  </>
+                )
+              },
+              errors: {
+                label: t('errors'),
+                preventRender: !(
+                  retrohunt &&
+                  (retrohunt.total_warnings > 0 || retrohunt.total_errors > 0) &&
+                  currentUser.is_admin
+                ),
+                inner: <RetrohuntErrors retrohunt={retrohunt} isDrawer={isDrawer} />
+              }
+            }}
+          />
+        </Grid>
+      </AppPageFullSize>
+    );
   }
 );
 

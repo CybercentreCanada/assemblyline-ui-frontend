@@ -9,12 +9,11 @@ import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
-import PageCenter from 'core/template/components/pages/PageCenter';
+import { AppPageCenter } from 'core/template/branding/AppPageCenter';
 import type { Safelist } from 'models/base/safelist';
 import { memo, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router';
-import { ForbiddenPage } from 'routes/forbidden/forbidden.page';
 import { bytesToSize, safeFieldValue, safeFieldValueURI } from 'shared/utils/utils';
 import { IconButton } from 'ui/buttons/IconButton';
 import Classification from 'ui/Classification';
@@ -193,8 +192,8 @@ export const ManageSafelistDetailPage = memo(
       });
     };
 
-    return currentUser.roles.includes('safelist_view') ? (
-      <PageCenter margin={!id ? 2 : 4} width="100%">
+    return (
+      <AppPageCenter>
         <ConfirmationDialog
           open={deleteDialog}
           handleClose={() => setDeleteDialog(false)}
@@ -537,9 +536,7 @@ export const ManageSafelistDetailPage = memo(
             )}
           </Grid>
         </div>
-      </PageCenter>
-    ) : (
-      <ForbiddenPage />
+      </AppPageCenter>
     );
   }
 );

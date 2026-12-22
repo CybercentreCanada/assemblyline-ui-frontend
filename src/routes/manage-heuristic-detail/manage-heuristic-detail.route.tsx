@@ -5,13 +5,12 @@ import { Grid, Paper, Skeleton, styled, Typography, useTheme } from '@mui/materi
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
-import PageCenter from 'core/template/components/pages/PageCenter';
+import { AppPageCenter } from 'core/template/branding/AppPageCenter';
 import type { Heuristic } from 'models/base/heuristic';
 import { DEFAULT_STATS, type Statistic } from 'models/base/statistic';
 import { memo, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
-import { ForbiddenPage } from 'routes/forbidden/forbidden.page';
 import ResultsTable from 'routes/search/components/results';
 import { safeFieldValueURI } from 'shared/utils/utils';
 import { IconButton } from 'ui/buttons/IconButton';
@@ -105,8 +104,8 @@ export const ManageHeuristicDetailPage = memo(({ heur_id = null }: ManageHeurist
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [heuristic]);
 
-  return currentUser.roles.includes('heuristic_view') ? (
-    <PageCenter margin={!id ? 2 : 4} width="100%">
+  return (
+    <AppPageCenter>
       {c12nDef.enforce && (
         <div style={{ paddingBottom: theme.spacing(4) }}>
           <Classification size="tiny" c12n={heuristic ? heuristic.classification : null} />
@@ -278,9 +277,7 @@ export const ManageHeuristicDetailPage = memo(({ heur_id = null }: ManageHeurist
           )}
         </Grid>
       </div>
-    </PageCenter>
-  ) : (
-    <ForbiddenPage />
+    </AppPageCenter>
   );
 });
 

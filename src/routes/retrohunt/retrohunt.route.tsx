@@ -6,8 +6,8 @@ import { Pagination, Typography, useMediaQuery, useTheme } from '@mui/material';
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
-import PageContainer from 'core/template/branding/AppPageContainer';
-import PageFullWidth from 'core/template/components/pages/PageFullWidth';
+import { AppPageContainer } from 'core/template/branding/AppPageContainer';
+import { AppPageFullWidth } from 'core/template/branding/AppPageFullWidth';
 import type { SearchResult } from 'models/api/search';
 import type { IndexDefinition } from 'models/api/user';
 import type { Retrohunt, RetrohuntIndexed, RetrohuntProgress } from 'models/base/retrohunt';
@@ -245,7 +245,7 @@ export const RetrohuntPage = memo(() => {
   else if (!currentUser.roles.includes('retrohunt_view')) return <Navigate to="/forbidden" replace />;
   else
     return (
-      <PageFullWidth margin={4}>
+      <AppPageFullWidth>
         <PageHeader
           primary={t('title')}
           slotProps={{
@@ -264,7 +264,7 @@ export const RetrohuntPage = memo(() => {
           }
         />
 
-        <PageContainer isSticky>
+        <AppPageContainer isSticky>
           <div style={{ paddingTop: theme.spacing(1) }}>
             <SearchBar
               initValue={query ? query.get('query', '') : ''}
@@ -366,7 +366,7 @@ export const RetrohuntPage = memo(() => {
               )}
             </SearchBar>
           </div>
-        </PageContainer>
+        </AppPageContainer>
 
         <div
           style={{
@@ -381,7 +381,7 @@ export const RetrohuntPage = memo(() => {
             onSort={({ name, field }) => handleQueryChange(name, field)}
           />
         </div>
-      </PageFullWidth>
+      </AppPageFullWidth>
     );
 });
 

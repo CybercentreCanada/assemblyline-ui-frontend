@@ -28,14 +28,13 @@ import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
-import PageFullWidth from 'core/template/components/pages/PageFullWidth';
+import { AppPageFullWidth } from 'core/template/branding/AppPageFullWidth';
 import type { UpdateConfig, UpdateSource } from 'models/base/service';
 import { DEFAULT_SOURCE } from 'models/base/service';
 import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DiGitBranch } from 'react-icons/di';
 import { Link } from 'react-router';
-import { ForbiddenPage } from 'routes/forbidden/forbidden.page';
 import { SourceDetail } from 'routes/manage-signature-source-detail/manage-signature-source-detail.route';
 import Classification from 'ui/Classification';
 import ConfirmationDialog from 'ui/ConfirmationDialog';
@@ -619,8 +618,8 @@ export const ManageSignatureSourcesPage = memo(() => {
     };
   }, [reload]);
 
-  return currentUser.roles.includes('signature_manage') ? (
-    <PageFullWidth margin={4}>
+  return (
+    <AppPageFullWidth>
       <div style={{ textAlign: 'left' }}>
         <PageHeader
           primary={t('title')}
@@ -656,9 +655,7 @@ export const ManageSignatureSourcesPage = memo(() => {
               </div>
             ))}
       </div>
-    </PageFullWidth>
-  ) : (
-    <ForbiddenPage />
+    </AppPageFullWidth>
   );
 });
 

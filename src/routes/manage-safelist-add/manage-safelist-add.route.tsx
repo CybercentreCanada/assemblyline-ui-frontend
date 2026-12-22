@@ -17,7 +17,7 @@ import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
-import PageFullWidth from 'core/template/components/pages/PageFullWidth';
+import { AppPageFullWidth } from 'core/template/branding/AppPageFullWidth';
 import { HASHES } from 'models/base/badlist';
 import type { Safelist } from 'models/base/safelist';
 import {
@@ -29,7 +29,6 @@ import {
 import { memo, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router';
-import { ForbiddenPage } from 'routes/forbidden/forbidden.page';
 import { HASH_MAP, MD5_REGEX, SHA1_REGEX, SHA256_REGEX, SSDEEP_REGEX, TLSH_REGEX } from 'shared/utils/constants';
 import Classification from 'ui/Classification';
 import DatePicker from 'ui/DatePicker';
@@ -218,8 +217,8 @@ export const ManageSafelistAddPage = memo(({}: ManageSafelistAddPageProps) => {
     setSafelist({ ...safelist, ...extras, type: event.target.value });
   };
 
-  return currentUser.roles.includes('safelist_view') ? (
-    <PageFullWidth margin={!id ? 2 : 4}>
+  return (
+    <AppPageFullWidth>
       <RouterPrompt when={modified} />
       <div
         style={{
@@ -436,9 +435,7 @@ export const ManageSafelistAddPage = memo(({}: ManageSafelistAddPageProps) => {
           </Grid>
         )}
       </Grid>
-    </PageFullWidth>
-  ) : (
-    <ForbiddenPage />
+    </AppPageFullWidth>
   );
 });
 

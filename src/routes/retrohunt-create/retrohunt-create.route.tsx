@@ -16,7 +16,7 @@ import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
-import PageFullSize from 'core/template/branding/AppPageCenter';
+import { AppPageFullSize } from 'core/template/branding/AppPageFullSize';
 import type { Retrohunt, RetrohuntIndex } from 'models/base/retrohunt';
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -141,7 +141,7 @@ export const RetrohuntCreatePage = memo(
     if (configuration?.retrohunt?.enabled && currentUser.roles.includes('retrohunt_run'))
       return (
         retrohunt && (
-          <PageFullSize margin={isDrawer ? 2 : 4}>
+          <AppPageFullSize margin={isDrawer ? 2 : 4}>
             <RouterPrompt when={isModified} />
             <ConfirmationDialog
               open={isConfirmationOpen}
@@ -289,7 +289,7 @@ export const RetrohuntCreatePage = memo(
                 </Grid>
               </Grid>
             </Grid>
-          </PageFullSize>
+          </AppPageFullSize>
         )
       );
     else return <ForbiddenPage />;
