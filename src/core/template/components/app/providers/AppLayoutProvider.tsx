@@ -75,7 +75,9 @@ export const AppLayoutContent = memo(({ children }: PropsWithChildren) => {
         {
           side: (
             <AppVertical>
-              <AppVerticalLeft>{user.isReady() && layoutReady && showNavs && <LeftNavDrawer />}</AppVerticalLeft>
+              <AppVerticalLeft data-app-left-nav-container="true">
+                {user.isReady() && layoutReady && showNavs && <LeftNavDrawer />}
+              </AppVerticalLeft>
               <AppVerticalRight
                 id="app-scrollct"
                 style={{ overflow: 'auto', paddingLeft: showNavs && isSM && !isPrinting ? muiTheme.spacing(7) : 0 }}
@@ -91,7 +93,9 @@ export const AppLayoutContent = memo(({ children }: PropsWithChildren) => {
               <div id="top"></div>
               {user.isReady() && layoutReady && showNavs && <AppBar />}
               <AppVertical>
-                <AppVerticalLeft>{user.isReady() && layoutReady && showNavs && <LeftNavDrawer />}</AppVerticalLeft>
+                <AppVerticalLeft data-app-left-nav-container="true">
+                  {user.isReady() && layoutReady && showNavs && <LeftNavDrawer />}
+                </AppVerticalLeft>
                 <AppVerticalRight style={{ paddingLeft: showNavs && isSM && !isPrinting ? muiTheme.spacing(7) : 0 }}>
                   {children}
                 </AppVerticalRight>
