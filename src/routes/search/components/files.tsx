@@ -7,7 +7,7 @@ import type { SearchResult } from 'models/api/search';
 import type { FileIndexed } from 'models/base/file';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import Classification from 'ui/Classification';
 import {
   DivTable,

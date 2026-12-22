@@ -92,7 +92,7 @@ export const SearchParamsProvider = <T extends Params>({
       }
 
       if (prevSearch.current !== nextSearch.toString() && window.location.search.slice(1) !== nextSearch.toString()) {
-        navigate(`${window.location.pathname}?${nextSearch.toString()}${window.location.hash}`);
+        void navigate(`${window.location.pathname}?${nextSearch.toString()}${window.location.hash}`);
       }
     },
     [hidden, navigate]

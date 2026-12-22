@@ -6,8 +6,7 @@ import type { SearchResult } from 'models/api/search';
 import type { Badlist } from 'models/base/badlist';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { useLocation, useNavigate } from 'react-router';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { maxLenStr } from 'shared/utils/utils';
 import Classification from 'ui/Classification';
 import CustomChip from 'ui/CustomChip';
@@ -78,7 +77,7 @@ const WrappedBadlistTable: React.FC<Props> = ({ badlistResults, allowSort = true
               to={`/manage/badlist/${sl_item.id}`}
               onClick={event => {
                 event.preventDefault();
-                navigate(`${location.pathname}${location.search || ''}#${sl_item.id}`);
+                void navigate(`${location.pathname}${location.search || ''}#${sl_item.id}`);
               }}
             >
               <DivTableCell>

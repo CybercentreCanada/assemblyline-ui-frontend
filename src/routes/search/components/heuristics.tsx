@@ -6,7 +6,7 @@ import type { SearchResult } from 'models/api/search';
 import type { Heuristic } from 'models/base/heuristic';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import Classification from 'ui/Classification';
 import {
   DivTable,

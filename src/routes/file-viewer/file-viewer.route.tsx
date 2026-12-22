@@ -38,8 +38,7 @@ import type { File } from 'models/base/file';
 import type { Submission } from 'models/base/submission';
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useLocation, useNavigate, useParams } from 'react-router';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { ASCIISection } from 'routes/file-viewer/components/ascii';
 import CodeSection from 'routes/file-viewer/components/code_summary';
 import { HexSection } from 'routes/file-viewer/components/hex';
@@ -119,7 +118,7 @@ export const FileViewerContent = memo(() => {
         onSuccess: api_data => {
           showSuccessMessage(t('submit.success'));
           setTimeout(() => {
-            navigate(`/submission/detail/${api_data.api_response.sid}`);
+            void navigate(`/submission/detail/${api_data.api_response.sid}`);
           }, 500);
         }
       });
@@ -145,7 +144,7 @@ export const FileViewerContent = memo(() => {
         onSuccess: api_data => {
           showSuccessMessage(t('submit.success'));
           setTimeout(() => {
-            navigate(`/submission/detail/${api_data.api_response.sid}`);
+            void navigate(`/submission/detail/${api_data.api_response.sid}`);
           }, 500);
         }
       });
@@ -398,7 +397,7 @@ export const FileViewerContent = memo(() => {
             defaultTab={DEFAULT_TAB}
             paper
             onChange={(_event, value) => {
-              navigate(`/file/viewer/${sha256}/${value}/${location.search}${location.hash}`, { replace: true });
+              void navigate(`/file/viewer/${sha256}/${value}/${location.search}${location.hash}`, { replace: true });
               selection?.setSelection?.(null);
             }}
             tabs={{

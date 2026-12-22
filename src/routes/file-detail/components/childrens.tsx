@@ -3,7 +3,7 @@ import { AlertTitle, Box, IconButton, Skeleton, Tooltip, Typography, useTheme } 
 import type { Childrens } from 'models/api/file';
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import InformativeAlert from 'ui/InformativeAlert';
 import SectionContainer from 'ui/SectionContainer';
 

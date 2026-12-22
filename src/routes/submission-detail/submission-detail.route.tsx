@@ -58,8 +58,7 @@ import type { Attack, Tag } from 'models/base/tagging';
 import moment from 'moment';
 import { memo, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useLocation, useNavigate, useParams } from 'react-router';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import Detection from 'routes/file-detail/components/detection';
 import { FileDetailContent } from 'routes/file-detail/file-detail.route';
 import { ForbiddenPage } from 'routes/forbidden/forbidden.page';
@@ -549,7 +548,7 @@ export const SubmissionDetailPage = memo(() => {
           setSummary(null);
           setTree(null);
           setTimeout(() => {
-            navigate(`/submission/detail/${api_data.api_response.sid}`);
+            void navigate(`/submission/detail/${api_data.api_response.sid}`);
           }, 500);
         }
       });
@@ -571,7 +570,7 @@ export const SubmissionDetailPage = memo(() => {
             setSummary(null);
             setTree(null);
             setTimeout(() => {
-              navigate(`/submission/detail/${api_data.api_response.sid}`);
+              void navigate(`/submission/detail/${api_data.api_response.sid}`);
             }, 500);
           }
         });
@@ -605,7 +604,7 @@ export const SubmissionDetailPage = memo(() => {
           showSuccessMessage(t('delete.success'));
           setDeleteDialog(false);
           setTimeout(() => {
-            navigate('/submissions');
+            void navigate('/submissions');
           }, 500);
         },
         onEnter: () => setWaitingDialog(true),
@@ -872,7 +871,7 @@ export const SubmissionDetailPage = memo(() => {
 
   useEffect(() => {
     if (submission !== null && !globalDrawerOpened && fid !== undefined) {
-      navigate(`/submission/detail/${id}`);
+      void navigate(`/submission/detail/${id}`);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [globalDrawerOpened]);
@@ -934,7 +933,7 @@ export const SubmissionDetailPage = memo(() => {
 
   useEffect(() => {
     if (!fid && !globalDrawerOpened && location.hash) {
-      navigate(`${location.pathname}${location.search ? location.search : ''}`);
+      void navigate(`${location.pathname}${location.search ? location.search : ''}`);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fid, globalDrawerOpened]);
