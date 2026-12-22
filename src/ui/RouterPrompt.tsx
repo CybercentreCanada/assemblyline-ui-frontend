@@ -1,6 +1,4 @@
 import { useBlocker } from 'core/router/useBlocker';
-import { GD_EVENT_PREVENTED, GD_EVENT_PROCEED } from 'layout/drawer/deprecated/DrawerProvider';
-import useDrawer from 'layout/drawer/deprecated/useDrawer';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import ConfirmationDialog from 'ui/ConfirmationDialog';
@@ -16,7 +14,6 @@ export function RouterPrompt(props) {
     cancelText = null
   } = props;
   const { t } = useTranslation();
-  const { setDrawerClosePrompt } = useDrawer();
   const [open, setOpen] = useState<boolean>(false);
   const [cancel, setCancel] = useState<boolean>(false);
   const [currentTX, setCurrentTX] = useState(null);
@@ -28,13 +25,7 @@ export function RouterPrompt(props) {
   }, []);
 
   // When condition is met, prevent drawer from being closed and prevent page to be reloaded
-  useEffect(() => {
-    if (when && !cancel) {
-      setDrawerClosePrompt(true);
-    } else {
-      setDrawerClosePrompt(false);
-    }
-  }, [setDrawerClosePrompt, when, cancel]);
+  useEffect(() => {}, [when, cancel]);
 
   // Receive drawer close prevented messages
   useEffect(() => {
@@ -44,20 +35,14 @@ export function RouterPrompt(props) {
         setOpen(true);
       }
     }
-
-    window.addEventListener(GD_EVENT_PREVENTED, showDialog);
-    return () => {
-      window.removeEventListener(GD_EVENT_PREVENTED, showDialog);
-    };
   }, [when]);
 
   // unblock all on un-mount
   useEffect(() => {
     return () => {
       setCancel(true);
-      setDrawerClosePrompt(false);
     };
-  }, [setDrawerClosePrompt]);
+  }, []);
 
   // Setup route blocker
   useBlocker(blocker, when && !cancel);
@@ -67,7 +52,6 @@ export function RouterPrompt(props) {
     canRoute => {
       if (canRoute) {
         setCancel(true);
-        window.dispatchEvent(new CustomEvent(GD_EVENT_PROCEED));
         if (currentTX) setTimeout(() => currentTX.retry(), 250);
       }
     },

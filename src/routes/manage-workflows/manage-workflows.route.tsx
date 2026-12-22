@@ -9,7 +9,6 @@ import PageContainer from 'core/template/branding/AppPageContainer';
 import { useAppUser } from 'core/template/components/app/hooks';
 import PageFullWidth from 'core/template/components/pages/PageFullWidth';
 import { createSearchParams, SearchParamsProvider, useSearchParams } from 'features/search-params';
-import useDrawer from 'layout/drawer/deprecated/useDrawer';
 import type { CustomUser, IndexDefinition } from 'models/api/user';
 import type { WorkflowIndexed } from 'models/base/workflow';
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
@@ -17,8 +16,6 @@ import { useTranslation } from 'react-i18next';
 import { BiNetworkChart } from 'react-icons/bi';
 import { useLocation, useNavigate } from 'react-router';
 import { ForbiddenPage } from 'routes/forbidden/forbidden.page';
-import { ManageWorkflowCreatePage } from 'routes/manage-workflow-create/manage-workflow-create.route';
-import { ManageWorkflowDetailPage } from 'routes/manage-workflow-detail/manage-workflow-detail.route';
 import WorkflowTable from 'routes/search/components/workflow';
 import { PageHeader } from 'ui/layouts/PageHeader';
 import { DEFAULT_SUGGESTION } from 'ui/SearchBar/search-textfield';
@@ -51,7 +48,6 @@ export const ManageWorkflowsContent = memo(() => {
   const { apiCall } = useMyAPI();
   const { indexes } = useALContext();
   const { user: currentUser } = useAppUser<CustomUser>();
-  const { globalDrawerOpened, setGlobalDrawer, closeGlobalDrawer } = useDrawer();
   const { search, setSearchParams, setSearchObject } = useSearchParams<WorkflowsParams>();
 
   const [workflowResults, setWorkflowResults] = useState<SearchResults>(null);
@@ -96,39 +92,6 @@ export const ManageWorkflowsContent = memo(() => {
     (wf_id: string) => navigate(`${location.pathname}${location.search}#/detail/${wf_id}`),
     [location.pathname, location.search, navigate]
   );
-
-  useEffect(() => {
-    if (!location.hash || globalDrawerOpened || !workflowResults) return;
-    void navigate(`${location.pathname}${location.search || ''}`);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [globalDrawerOpened]);
-
-  useEffect(() => {
-    const url = new URL(`${window.location.origin}${location.hash.slice(1)}`);
-
-    if (url.pathname.startsWith('/detail/')) {
-      setGlobalDrawer(
-        <ManageWorkflowDetailPage
-          id={url.pathname.slice('/detail/'.length)}
-          onClose={() => navigate(`${location.pathname}${location.search}`)}
-        />
-      );
-    } else if (url.pathname.startsWith('/create/')) {
-      setGlobalDrawer(
-        <ManageWorkflowCreatePage
-          id={url.pathname.slice('/create/'.length)}
-          onClose={id =>
-            id
-              ? navigate(`${location.pathname}${location.search}#/detail/${id}`)
-              : navigate(`${location.pathname}${location.search}`)
-          }
-        />
-      );
-    } else {
-      closeGlobalDrawer();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [location.hash]);
 
   useEffect(() => {
     handleReload(search);

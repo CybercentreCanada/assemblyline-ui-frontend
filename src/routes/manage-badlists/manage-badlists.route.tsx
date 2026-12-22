@@ -11,14 +11,11 @@ import PageContainer from 'core/template/branding/AppPageContainer';
 import { useAppUser } from 'core/template/components/app/hooks';
 import PageFullWidth from 'core/template/components/pages/PageFullWidth';
 import { createSearchParams, SearchParamsProvider, useSearchParams } from 'features/search-params';
-import useDrawer from 'layout/drawer/deprecated/useDrawer';
 import type { CustomUser, IndexDefinition } from 'models/api/user';
 import { memo, useCallback, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router';
 import { ForbiddenPage } from 'routes/forbidden/forbidden.page';
-import { ManageBadlistAddPage } from 'routes/manage-badlist-add/manage-badlist-add.route';
-import { ManageBadlistDetailPage } from 'routes/manage-badlist-detail/manage-badlist-detail.route';
 import BadlistTable from 'routes/search/components/badlist';
 import { IconButton } from 'ui/buttons/IconButton';
 import { PageHeader } from 'ui/layouts/PageHeader';
@@ -44,7 +41,6 @@ export const ManageBadlistsContent = memo(() => {
   const navigate = useNavigate();
   const { indexes } = useALContext();
   const { user: currentUser } = useAppUser<CustomUser>();
-  const { globalDrawerOpened, setGlobalDrawer, closeGlobalDrawer } = useDrawer();
   const { search, setSearchParams, setSearchObject } = useSearchParams<BadlistParams>();
 
   const suggestions = useMemo<IndexDefinition>(
@@ -71,19 +67,6 @@ export const ManageBadlistsContent = memo(() => {
     },
     [setSearchObject]
   );
-
-  useEffect(() => {
-    if (!location.hash || globalDrawerOpened || !badlists.data) return;
-    void navigate(`${location.pathname}${location.search || ''}`);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [globalDrawerOpened]);
-
-  useEffect(() => {
-    if (!location.hash) closeGlobalDrawer();
-    else if (location.hash === '#new') setGlobalDrawer(<ManageBadlistAddPage close={closeGlobalDrawer} />);
-    else setGlobalDrawer(<ManageBadlistDetailPage badlist_id={location.hash.slice(1)} close={closeGlobalDrawer} />);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [location.hash]);
 
   useEffect(() => {
     function reload() {
