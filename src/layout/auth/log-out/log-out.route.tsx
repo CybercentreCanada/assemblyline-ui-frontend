@@ -1,5 +1,7 @@
+import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined';
 import { CircularProgress, Typography, useTheme } from '@mui/material';
 import useMyAPI from 'core/api/hooks/useMyAPI';
+import { createAppRoute } from 'core/router';
 import PageCardCentered from 'core/template/branding/AppPageCardCentered';
 import { useAppLayout } from 'core/template/components/app/hooks';
 import useAppBannerVert from 'core/template/components/app/hooks/useAppBannerVert';
@@ -41,3 +43,14 @@ export const LogoutPage = memo(() => {
 });
 
 LogoutPage.displayName = 'LogoutPage';
+
+export const LogoutRoute = createAppRoute({
+  component: LogoutPage,
+
+  path: '/logout',
+
+  shortname: () => ['app_route.log_out.shortname', { ns: 'logout' }],
+  fullname: () => ['app_route.log_out.fullname', { ns: 'logout' }],
+  shorticon: () => <LogoutOutlinedIcon />,
+  fullicon: () => <LogoutOutlinedIcon />
+});

@@ -1,7 +1,9 @@
 // import NoAccountsOutlinedIcon from '@mui/icons-material/NoAccountsOutlined';
 import BlockOutlinedIcon from '@mui/icons-material/BlockOutlined';
+import SpeedOutlinedIcon from '@mui/icons-material/SpeedOutlined';
 import { useTheme } from '@mui/material';
 import Typography from '@mui/material/Typography';
+import { createAppRoute } from 'core/router';
 import PageCenter from 'core/template/components/pages/PageCenter';
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -28,3 +30,14 @@ export const QuotaPage = memo(() => {
 });
 
 QuotaPage.displayName = 'QuotaPage';
+
+export const QuotaRoute = createAppRoute({
+  component: QuotaPage,
+
+  path: '/quota',
+
+  shortname: () => ['app_route.quota.shortname', { ns: 'quota' }],
+  fullname: () => ['app_route.quota.fullname', { ns: 'quota' }],
+  shorticon: () => <SpeedOutlinedIcon />,
+  fullicon: () => <SpeedOutlinedIcon />
+});
