@@ -42,7 +42,7 @@ import { createAppRoute } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
 import PageCenter from 'core/template/components/pages/PageCenter';
 import useAssistant from 'layout/assistant/assistant.hooks';
-import useDrawer from 'layout/drawer/drawer.hooks';
+import useDrawer from 'layout/drawer/deprecated/useDrawer';
 import useHighlighter from 'layout/highlighter/highlighter.hooks';
 import type { HighlighMapProps } from 'layout/highlighter/highlighter.providers';
 import type { Configuration } from 'models/api/help';

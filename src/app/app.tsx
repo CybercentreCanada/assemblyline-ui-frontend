@@ -36,7 +36,7 @@ import { AppAuthLayout } from 'layout/auth/components/AppAuthLayout';
 import CarouselProvider from 'layout/carousel/carousel.providers';
 import { AppClueProvider } from 'layout/clue';
 import { AppDebugLayout } from 'layout/debug';
-import DrawerProvider from 'layout/drawer/drawer.providers';
+import DrawerProvider from 'layout/drawer/deprecated/DrawerProvider';
 import { ExternalLookupProvider } from 'layout/external-lookup/external-lookup.providers';
 import HighlightProvider from 'layout/highlighter/highlighter.providers';
 import QuotaProvider from 'layout/quota/quota.providers';
