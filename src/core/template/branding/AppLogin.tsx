@@ -1,9 +1,8 @@
 import { Login } from '@mui/icons-material';
 import { Box, Button, Stack, TextField, styled } from '@mui/material';
+import useALContext from 'core/config/useALContext';
 import { AppBrand } from 'core/template/branding/AppBrand';
 import PageCardCentered from 'core/template/branding/AppPageCardCentered';
-import { useAppUser } from 'core/template/components/app/hooks';
-import type { CustomUser } from 'models/api/user';
 import { useSnackbar } from 'notistack';
 import { useCallback, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -23,7 +22,7 @@ const InjectCss = styled(Stack)(({ theme }) => ({
 
 const UserLoginForm = () => {
   const { t } = useTranslation();
-  const { setUser } = useAppUser<CustomUser>();
+  const { setUser } = useALContext();
   const { enqueueSnackbar, closeSnackbar } = useSnackbar();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');

@@ -4,10 +4,9 @@ import { AlertTitle, useMediaQuery, useTheme } from '@mui/material';
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
-import { useAppUser } from 'core/template/components/app/hooks';
 import PageFullWidth from 'core/template/components/pages/PageFullWidth';
 import SimpleList from 'deprecated/components/lists/simplelist/SimpleList';
-import type { CustomUser, IndexDefinition } from 'models/api/user';
+import type { IndexDefinition } from 'models/api/user';
 import type { Alert, AlertIndexed, AlertItem } from 'models/base/alert';
 import type { Workflow } from 'models/base/workflow';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -76,8 +75,7 @@ export const AlertsContent = memo(() => {
   const location = useLocation();
   const navigate = useNavigate();
   const { apiCall } = useMyAPI();
-  const { indexes } = useALContext();
-  const { user: currentUser } = useAppUser<CustomUser>();
+  const { indexes, user: currentUser } = useALContext();
   const { search, setSearchParams, setSearchObject } = useSearchParams<AlertSearchParams>();
 
   const [alerts, setAlerts] = useState<AlertItem[]>([]);

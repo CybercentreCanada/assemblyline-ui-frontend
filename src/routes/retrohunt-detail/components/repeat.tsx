@@ -18,8 +18,6 @@ import {
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
-import { useAppUser } from 'core/template/components/app/hooks';
-import type { CustomUser } from 'models/api/user';
 import type { Retrohunt } from 'models/base/retrohunt';
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -38,8 +36,7 @@ export const RetrohuntRepeat = memo(({ retrohunt = null, onRepeat = () => null }
   const { t } = useTranslation(['retrohunt']);
   const theme = useTheme();
   const { apiCall } = useMyAPI();
-  const { c12nDef, configuration } = useALContext();
-  const { user: currentUser } = useAppUser<CustomUser>();
+  const { c12nDef, configuration, user: currentUser } = useALContext();
   const { showSuccessMessage, showErrorMessage } = useMySnackbar();
 
   const [data, setData] = useState<RetrohuntData>(null);

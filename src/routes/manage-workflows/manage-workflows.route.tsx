@@ -6,10 +6,9 @@ import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
 import PageContainer from 'core/template/branding/AppPageContainer';
-import { useAppUser } from 'core/template/components/app/hooks';
 import PageFullWidth from 'core/template/components/pages/PageFullWidth';
 import { createSearchParams, SearchParamsProvider, useSearchParams } from 'features/search-params';
-import type { CustomUser, IndexDefinition } from 'models/api/user';
+import type { IndexDefinition } from 'models/api/user';
 import type { WorkflowIndexed } from 'models/base/workflow';
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -46,8 +45,7 @@ export const ManageWorkflowsContent = memo(() => {
   const location = useLocation();
   const navigate = useNavigate();
   const { apiCall } = useMyAPI();
-  const { indexes } = useALContext();
-  const { user: currentUser } = useAppUser<CustomUser>();
+  const { indexes, user: currentUser } = useALContext();
   const { search, setSearchParams, setSearchObject } = useSearchParams<WorkflowsParams>();
 
   const [workflowResults, setWorkflowResults] = useState<SearchResults>(null);

@@ -2,8 +2,7 @@ import AddIcon from '@mui/icons-material/Add';
 import RemoveIcon from '@mui/icons-material/Remove';
 import { Alert, alpha, IconButton, LinearProgress, Slider, styled } from '@mui/material';
 import useMyAPI from 'core/api/hooks/useMyAPI';
-import { useAppUser } from 'core/template/components/app/hooks';
-import type { CustomUser } from 'models/api/user';
+import useALContext from 'core/config/useALContext';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ForbiddenPage } from 'routes/forbidden/forbidden.page';
 
@@ -97,7 +96,7 @@ type Props = {
 
 const WrappedImageSection = ({ name = null, sha256 = null }: Props) => {
   const { apiCall } = useMyAPI();
-  const { user: currentUser } = useAppUser<CustomUser>();
+  const { user: currentUser } = useALContext();
 
   const [src, setSrc] = useState<string>(null);
   const [error, setError] = useState<string>(null);

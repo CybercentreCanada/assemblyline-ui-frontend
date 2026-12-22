@@ -25,10 +25,9 @@ import {
   useTheme
 } from '@mui/material';
 import useMyAPI from 'core/api/hooks/useMyAPI';
+import useALContext from 'core/config/useALContext';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
-import { useAppUser } from 'core/template/components/app/hooks';
 import type { To } from 'history';
-import type { CustomUser } from 'models/api/user';
 import type { AlertItem } from 'models/base/alert';
 import type { CSSProperties } from 'react';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -200,7 +199,7 @@ export const AlertGroup: React.FC<AlertActionProps> = React.memo(
   }: AlertActionProps) => {
     const { t } = useTranslation(['alerts']);
     const theme = useTheme();
-    const { user: currentUser } = useAppUser<CustomUser>();
+    const { user: currentUser } = useALContext();
     const { search, setSearchObject } = useSearchParams<AlertSearchParams>();
 
     const groupBy = useMemo<string>(() => {
@@ -251,7 +250,7 @@ export const AlertOwnership: React.FC<AlertActionProps> = React.memo(
     const { t } = useTranslation(['alerts']);
     const theme = useTheme();
     const { apiCall } = useMyAPI();
-    const { user: currentUser } = useAppUser<CustomUser>();
+    const { user: currentUser } = useALContext();
     const { showErrorMessage, showSuccessMessage } = useMySnackbar();
     const { search } = useSearchParams<AlertSearchParams>();
 
@@ -385,7 +384,7 @@ export const AlertSubmission: React.FC<AlertActionProps> = React.memo(
   }: AlertActionProps) => {
     const { t } = useTranslation(['alerts']);
     const theme = useTheme();
-    const { user: currentUser } = useAppUser<CustomUser>();
+    const { user: currentUser } = useALContext();
 
     return (
       <AlertActionButton
@@ -419,7 +418,7 @@ export const AlertWorkflow: React.FC<AlertWorkflowProps> = React.memo(
   }: AlertWorkflowProps) => {
     const { t } = useTranslation(['alerts']);
     const theme = useTheme();
-    const { user: currentUser } = useAppUser<CustomUser>();
+    const { user: currentUser } = useALContext();
     const { search } = useSearchParams<AlertSearchParams>();
 
     const [openWorkflow, setOpenWorkflow] = useState<boolean>(false);
@@ -475,7 +474,7 @@ export const AlertSafelist: React.FC<AlertActionProps> = React.memo(
     const { t } = useTranslation(['alerts']);
     const theme = useTheme();
     const { apiCall } = useMyAPI();
-    const { user: currentUser } = useAppUser<CustomUser>();
+    const { user: currentUser } = useALContext();
     const { showErrorMessage, showSuccessMessage } = useMySnackbar();
 
     const [loading, setLoading] = useState<boolean>(false);
@@ -557,7 +556,7 @@ export const AlertBadlist: React.FC<AlertActionProps> = React.memo(
     const { t } = useTranslation(['alerts']);
     const theme = useTheme();
     const { apiCall } = useMyAPI();
-    const { user: currentUser } = useAppUser<CustomUser>();
+    const { user: currentUser } = useALContext();
     const { showErrorMessage, showSuccessMessage } = useMySnackbar();
 
     const [loading, setLoading] = useState<boolean>(false);
@@ -636,7 +635,7 @@ const WrappedAlertActions = ({ alert, inDrawer = false }: Props) => {
   const { t } = useTranslation('alerts');
   const theme = useTheme();
   const location = useLocation();
-  const { user: currentUser } = useAppUser<CustomUser>();
+  const { user: currentUser } = useALContext();
 
   const [open, setOpen] = useState<boolean>(false);
   const [render, setRender] = useState<boolean>(false);

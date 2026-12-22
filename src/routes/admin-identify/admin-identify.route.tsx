@@ -2,10 +2,9 @@ import { loader } from '@monaco-editor/react';
 import FindInPageOutlinedIcon from '@mui/icons-material/FindInPageOutlined';
 import { Alert, Box, Grid, Paper, styled, Tab, Tabs, Typography, useTheme } from '@mui/material';
 import useMyAPI from 'core/api/hooks/useMyAPI';
+import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
 import PageFullSize from 'core/template/branding/AppPageCenter';
-import { useAppUser } from 'core/template/components/app/hooks';
-import type { CustomUser } from 'models/api/user';
 import { memo, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate } from 'react-router';
@@ -27,7 +26,7 @@ const TabContent = styled('div')(({ theme }) => ({
 export const AdminIdentifyPage = memo(() => {
   const { t, i18n } = useTranslation(['adminIdentify']);
   const theme = useTheme();
-  const { user: currentUser } = useAppUser<CustomUser>();
+  const { user: currentUser } = useALContext();
   const { apiCall } = useMyAPI();
 
   const [value, setValue] = useState('magic');

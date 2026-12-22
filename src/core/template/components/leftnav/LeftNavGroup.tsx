@@ -1,7 +1,8 @@
 import { ChevronRight, ExpandLess, ExpandMore } from '@mui/icons-material';
 import { Collapse, List, ListItemButton, ListItemIcon, ListItemText, Popover, Tooltip, useTheme } from '@mui/material';
+import useALContext from 'core/config/useALContext';
 import type { AppLeftNavGroup } from 'core/template/components/app/AppConfigs';
-import { useAppConfigs, useAppLeftNav, useAppUser } from 'core/template/components/app/hooks';
+import { useAppConfigs, useAppLeftNav } from 'core/template/components/app/hooks';
 import LeftNavItem from 'core/template/components/leftnav/LeftNavItem';
 import { memo, useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -61,7 +62,7 @@ const GroupListItem = memo(
 );
 
 const LeftNavGroup = ({ group, onItemClick }: LeftNavGroupProps) => {
-  const user = useAppUser();
+  const { validateProps } = useALContext();
   const leftnav = useAppLeftNav();
   const { preferences } = useAppConfigs();
   const [popoverTarget, setPopoverTarget] = useState<(EventTarget & Element) | undefined>();
@@ -88,7 +89,7 @@ const LeftNavGroup = ({ group, onItemClick }: LeftNavGroupProps) => {
     }
   }, [leftnav.open, collapseOpen]);
 
-  return user.validateProps(group.userPropValidators) ? (
+  return validateProps(group.userPropValidators) ? (
     <div>
       <GroupListItem
         group={group}

@@ -7,11 +7,10 @@ import ReportProblemOutlinedIcon from '@mui/icons-material/ReportProblemOutlined
 import ViewCarouselOutlinedIcon from '@mui/icons-material/ViewCarouselOutlined';
 import { Card, Grid, IconButton, styled, Tooltip, Typography, useMediaQuery, useTheme } from '@mui/material';
 import useMyAPI from 'core/api/hooks/useMyAPI';
+import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
-import { useAppUser } from 'core/template/components/app/hooks';
 import PageCenter from 'core/template/components/pages/PageCenter';
 import useClipboard from 'layout/clipboard/clipboard.hooks';
-import type { CustomUser } from 'models/api/user';
 import type { Error as ErrorModel } from 'models/base/error';
 import type { ReactElement } from 'react';
 import { memo, useEffect, useMemo, useState } from 'react';
@@ -53,7 +52,7 @@ export const AdminErrorDetailPage = memo(({ error_key = null }: AdminErrorDetail
   const { apiCall } = useMyAPI();
   const location = useLocation();
   const { key, type, source, name } = useParams<ParamProps>();
-  const { user: currentUser } = useAppUser<CustomUser>();
+  const { user: currentUser } = useALContext();
   const downSM = useMediaQuery(theme.breakpoints.down('md'));
 
   const typeMap = useMemo<Record<Error['type'], ReactElement>>(() => {

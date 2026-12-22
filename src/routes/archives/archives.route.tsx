@@ -73,7 +73,6 @@ export const ArchivesPage = memo(() => {
   const theme = useTheme();
   const location = useLocation();
   const downSM = useMediaQuery(theme.breakpoints.down('md'));
-
   const navigate = useNavigate();
   const { apiCall } = useMyAPI();
   const { user: currentUser, configuration } = useALContext();

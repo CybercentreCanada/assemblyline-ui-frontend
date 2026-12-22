@@ -13,11 +13,9 @@ import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
-import { useAppUser } from 'core/template/components/app/hooks';
 import PageCenter from 'core/template/components/pages/PageCenter';
 import useAssistant from 'layout/assistant/assistant.hooks';
 import type { File } from 'models/api/file';
-import type { CustomUser } from 'models/api/user';
 import type { Error } from 'models/base/error';
 import type { Submission } from 'models/base/submission';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -70,8 +68,7 @@ export const FileDetailContent = memo(
     const location = useLocation();
     const navigate = useNavigate();
     const { apiCall } = useMyAPI();
-    const { c12nDef, configuration, settings } = useALContext();
-    const { user: currentUser } = useAppUser<CustomUser>();
+    const { c12nDef, configuration, settings, user: currentUser } = useALContext();
     const { showSuccessMessage } = useMySnackbar();
     const { addInsight, removeInsight } = useAssistant();
 
@@ -541,7 +538,7 @@ type ParamProps = {
 
 export const FileDetailPage = memo(() => {
   const { id } = useParams<ParamProps>();
-  const { user: currentUser } = useAppUser<CustomUser>();
+  const { user: currentUser } = useALContext();
 
   return currentUser.roles.includes('submission_view') ? (
     <PageCenter margin={4} width="100%">

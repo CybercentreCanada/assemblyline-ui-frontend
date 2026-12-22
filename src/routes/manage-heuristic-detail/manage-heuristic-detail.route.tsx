@@ -5,9 +5,7 @@ import { Grid, Paper, Skeleton, styled, Typography, useTheme } from '@mui/materi
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
-import { useAppUser } from 'core/template/components/app/hooks';
 import PageCenter from 'core/template/components/pages/PageCenter';
-import type { CustomUser } from 'models/api/user';
 import type { Heuristic } from 'models/base/heuristic';
 import { DEFAULT_STATS, type Statistic } from 'models/base/statistic';
 import { memo, useEffect, useState } from 'react';
@@ -50,8 +48,7 @@ export const ManageHeuristicDetailPage = memo(({ heur_id = null }: ManageHeurist
   const [histogram, setHistogram] = useState<any>(null);
   const [results, setResults] = useState<any>(null);
   const { apiCall } = useMyAPI();
-  const { c12nDef } = useALContext();
-  const { user: currentUser } = useAppUser<CustomUser>();
+  const { c12nDef, user: currentUser } = useALContext();
 
   useEffect(() => {
     if (currentUser.roles.includes('heuristic_view')) {

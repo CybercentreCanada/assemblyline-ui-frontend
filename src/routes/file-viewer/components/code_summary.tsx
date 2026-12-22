@@ -1,7 +1,6 @@
 import { Alert, CircularProgress, styled, Tooltip, useTheme } from '@mui/material';
 import useMyAPI from 'core/api/hooks/useMyAPI';
-import { useAppUser } from 'core/template/components/app/hooks';
-import type { CustomUser } from 'models/api/user';
+import useALContext from 'core/config/useALContext';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ForbiddenPage } from 'routes/forbidden/forbidden.page';
@@ -29,7 +28,7 @@ type Props = {
 
 const WrappedCodeSection: React.FC<Props> = ({ sha256, archiveOnly = false }) => {
   const { apiCall } = useMyAPI();
-  const { user: currentUser } = useAppUser<CustomUser>();
+  const { user: currentUser } = useALContext();
   const { t, i18n } = useTranslation(['fileViewer']);
   const theme = useTheme();
 

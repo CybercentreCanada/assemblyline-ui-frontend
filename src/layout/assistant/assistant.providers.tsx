@@ -24,8 +24,6 @@ import MuiPopper from '@mui/material/Popper';
 import { styled } from '@mui/material/styles';
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
-import type { AppUser } from 'core/template/components/app/AppUserService';
-import { useAppUser } from 'core/template/components/app/hooks';
 import AppAvatar from 'core/template/components/display/AppAvatar';
 import { isEnter } from 'deprecated/utils/keyboard';
 import React, { useEffect, useRef, useState } from 'react';
@@ -91,8 +89,7 @@ export const AssistantContext = React.createContext<AssistantContextProps>(null)
 function AssistantProvider({ children }: AssistantProviderProps) {
   const { t, i18n } = useTranslation(['assistant']);
   const theme = useTheme();
-  const appUser = useAppUser<AppUser>();
-  const { user: currentUser, configuration } = useALContext();
+  const { configuration, user: currentUser } = useALContext();
   const { apiCall } = useMyAPI();
 
   const [open, setOpen] = useState(false);
@@ -424,7 +421,7 @@ function AssistantProvider({ children }: AssistantProviderProps) {
                                       <SmartToyOutlinedIcon />
                                     </Avatar>
                                   ) : (
-                                    <AppAvatar url={appUser.user.avatar} email={appUser.user.email} />
+                                    <AppAvatar url={currentUser.avatar} email={currentUser.email} />
                                   )}
                                   <Paper
                                     sx={{

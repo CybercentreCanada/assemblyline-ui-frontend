@@ -1,3 +1,4 @@
+import useALContext from 'core/config/useALContext';
 import { AppStorageKeys } from 'core/template/components/app/AppConstants';
 import { type BreadcrumbItem, getRoute, useAppSitemap } from 'core/template/components/app/hooks/useAppSitemap';
 import useLocalStorageItem from 'core/template/components/utils/hooks/useLocalStorageItem';
@@ -5,7 +6,7 @@ import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router';
 
 import { AppBreadcrumbsContext } from 'core/template/components/app/AppContexts';
-import { useAppConfigs, useAppUser } from 'core/template/components/app/hooks';
+import { useAppConfigs } from 'core/template/components/app/hooks';
 
 const { LS_KEY_BREADCRUMBS_ENABLED } = AppStorageKeys;
 
@@ -16,9 +17,9 @@ type AppBreadcrumbsProviderProps = {
 const DefaultAppBreadcrumbsProvider = ({ children }: AppBreadcrumbsProviderProps) => {
   const { pathname } = useLocation();
   const { sitemap, preferences } = useAppConfigs();
-  const user = useAppUser();
+  const { isReady } = useALContext();
   const { appendRoute } = useAppSitemap();
-  const isUserReady = user.isReady();
+  const isUserReady = isReady();
 
   // States.
   const [items, setItems] = useState<BreadcrumbItem[]>(() =>

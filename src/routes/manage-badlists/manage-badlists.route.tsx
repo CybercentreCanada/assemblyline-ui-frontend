@@ -8,10 +8,9 @@ import { useALQuery } from 'core/api/hooks/useAppQuery';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
 import PageContainer from 'core/template/branding/AppPageContainer';
-import { useAppUser } from 'core/template/components/app/hooks';
 import PageFullWidth from 'core/template/components/pages/PageFullWidth';
 import { createSearchParams, SearchParamsProvider, useSearchParams } from 'features/search-params';
-import type { CustomUser, IndexDefinition } from 'models/api/user';
+import type { IndexDefinition } from 'models/api/user';
 import { memo, useCallback, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router';
@@ -39,8 +38,7 @@ export const ManageBadlistsContent = memo(() => {
   const theme = useTheme();
   const location = useLocation();
   const navigate = useNavigate();
-  const { indexes } = useALContext();
-  const { user: currentUser } = useAppUser<CustomUser>();
+  const { indexes, user: currentUser } = useALContext();
   const { search, setSearchParams, setSearchObject } = useSearchParams<BadlistParams>();
 
   const suggestions = useMemo<IndexDefinition>(
