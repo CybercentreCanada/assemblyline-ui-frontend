@@ -32,10 +32,9 @@ import { createAppRoute } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
 import { useAppUser } from 'core/template/components/app/hooks';
 import PageCenter from 'core/template/components/pages/PageCenter';
-import { useEffectOnce } from 'core/template/components/utils/hooks/useEffectOnce';
 import type { CustomUser } from 'models/api/user';
 import type { User } from 'models/base/user';
-import React, { memo, useMemo, useRef, useState } from 'react';
+import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router';
 import APIKeys from 'routes/user/components/api_keys';
@@ -301,7 +300,7 @@ export const UserPage = memo(({ username = null }: UserPageProps) => {
     }
   };
 
-  useEffectOnce(() => {
+  useEffect(() => {
     // Make interface editable
     setEditable(currentUser.is_admin || currentUser.roles.includes('self_manage'));
 
@@ -309,7 +308,8 @@ export const UserPage = memo(({ username = null }: UserPageProps) => {
     reloadUser();
 
     getQuotas();
-  });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return !currentUser.is_admin && location.pathname.includes('/admin/') ? (
     <Navigate to="/forbidden" replace />

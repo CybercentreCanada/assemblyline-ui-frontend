@@ -2,7 +2,7 @@ import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import { Typography } from '@mui/material';
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
-import { useEffectOnce } from 'core/template/components/utils/hooks/useEffectOnce';
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { decode, encode } from 'shared/utils/cbor';
 import toArrayBuffer from 'shared/utils/toArrayBuffer';
@@ -18,7 +18,7 @@ export function SecurityTokenLogin({ username, setShownControls, setWebAuthNResp
   const { apiCall } = useMyAPI();
   const { showErrorMessage } = useMySnackbar();
 
-  useEffectOnce(() => {
+  useEffect(() => {
     apiCall({
       url: `/api/v4/webauthn/authenticate/begin/${username}/`,
       onSuccess: api_data => {
@@ -51,7 +51,8 @@ export function SecurityTokenLogin({ username, setShownControls, setWebAuthNResp
         }
       }
     });
-  });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', textAlign: 'center' }}>

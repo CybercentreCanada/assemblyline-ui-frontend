@@ -10,7 +10,6 @@ import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
 import { useAppUser } from 'core/template/components/app/hooks';
 import PageFullWidth from 'core/template/components/pages/PageFullWidth';
-import { useEffectOnce } from 'core/template/components/utils/hooks/useEffectOnce';
 import type { CustomUser } from 'models/api/user';
 import type { AlerterMessage } from 'models/messages/alerter_heartbeat';
 import type { ArchiveMessage } from 'models/messages/archive_heartbeat';
@@ -1571,14 +1570,15 @@ export const DashboardPage = memo(() => {
     });
   }
 
-  useEffectOnce(() => {
+  useEffect(() => {
     reloadStatuses();
     const intervalID = setInterval(reloadStatuses, 30000);
 
     return () => {
       clearInterval(intervalID);
     };
-  });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleAlerterHeartbeat = (hb: AlerterMessage['msg']) => {
     // eslint-disable-next-line no-console
@@ -1641,7 +1641,7 @@ export const DashboardPage = memo(() => {
     setServices({ type: 'scaler', hb });
   };
 
-  useEffectOnce(() => {
+  useEffect(() => {
     const socket = io(NAMESPACE);
 
     socket.on('connect', () => {
@@ -1671,7 +1671,7 @@ export const DashboardPage = memo(() => {
     return () => {
       socket.disconnect();
     };
-  });
+  }, []);
 
   return (
     <PageFullWidth margin={4}>

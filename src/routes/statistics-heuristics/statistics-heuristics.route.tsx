@@ -4,8 +4,7 @@ import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
 import PageFullWidth from 'core/template/components/pages/PageFullWidth';
-import { useEffectOnce } from 'core/template/components/utils/hooks/useEffectOnce';
-import { memo, useCallback, useState } from 'react';
+import { memo, useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Cell } from 'ui/Table/enhanced_table';
 import EnhancedTable from 'ui/Table/enhanced_table';
@@ -22,7 +21,7 @@ export const StatisticsHeuristicsPage = memo(() => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  useEffectOnce(() => {
+  useEffect(() => {
     apiCall({
       method: 'GET',
       url: '/api/v4/heuristics/stats/',
@@ -30,7 +29,8 @@ export const StatisticsHeuristicsPage = memo(() => {
         setSignatureStats(api_data.api_response);
       }
     });
-  });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const cells: Cell[] = [
     { id: 'heur_id', break: false, numeric: false, disablePadding: false, label: t('heur_id') },

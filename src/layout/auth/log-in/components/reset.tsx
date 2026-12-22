@@ -1,8 +1,7 @@
 import { Button, CircularProgress, TextField, Typography } from '@mui/material';
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
-import { useEffectOnce } from 'core/template/components/utils/hooks/useEffectOnce';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router';
 
@@ -49,12 +48,13 @@ export function ResetPasswordNow({ buttonLoading, setButtonLoading, reset }: Res
     event.preventDefault();
   }
 
-  useEffectOnce(() => {
+  useEffect(() => {
     setResetID(params.get('reset_id'));
     if (params.get('reset_id')) {
       void navigate('/');
     }
-  });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <form onSubmit={onSubmit}>
