@@ -1,0 +1,10 @@
+{
+  "history.latest": "#{{index}} (dernier)",
+  "history.snapshot": "#{{index}}",
+  "history.title": "Historique",
+  "stores.listeners_one": "{{count}} abonné",
+  "stores.listeners_other": "{{count}} abonnés",
+  "stores.snapshots_one": "{{count}} instantané",
+  "stores.snapshots_other": "{{count}} instantanés",
+  "stores.title": "Stores"
+}

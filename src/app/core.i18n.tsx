@@ -22,6 +22,8 @@ import tosEN from 'layout/auth/terms-of-service/terms-of-service.i18n.en.json';
 import tosFR from 'layout/auth/terms-of-service/terms-of-service.i18n.fr.json';
 import carouselEN from 'layout/carousel/carousel.i18n.en.json';
 import carouselFR from 'layout/carousel/carousel.i18n.fr.json';
+import debugEN from 'layout/debug/debug.i18n.en.json';
+import debugFR from 'layout/debug/debug.i18n.fr.json';
 import notificationEN from 'layout/notifications/notifications.i18n.en.json';
 import notificationFR from 'layout/notifications/notifications.i18n.fr.json';
 import { initReactI18next } from 'react-i18next';
@@ -152,6 +154,7 @@ const resources = {
     clue: clueEN,
     dashboard: dashboardEN,
     dateTime: dateTimeEN,
+    debug: debugEN,
     developmentAPI: developmentAPIEN,
     error: errorEN,
     error403: forbiddenEN,
@@ -221,6 +224,7 @@ const resources = {
     clue: clueFR,
     dashboard: dashboardFR,
     dateTime: dateTimeFR,
+    debug: debugFR,
     developmentAPI: developmentAPIFR,
     error: errorFR,
     error403: forbiddenFR,
