@@ -9,8 +9,8 @@ type ProcessTimelineProps = {
   processes: SandboxProcessItem[];
   body: SandboxData;
   onSelect?: (process: SandboxProcessItem) => void;
-  startTime?: string | Date;
-  endTime?: string | Date;
+  startTime?: string;
+  endTime?: string;
   rowHeight?: number;
   verticalMargin?: number;
   opacity?: number;

@@ -4,7 +4,7 @@ export type FileScore = {
   psid?: string;
 
   /** Expiry timestamp, used for garbage collection */
-  expiry_ts: string | Date;
+  expiry_ts: string;
 
   /** Maximum score for the associated submission */
   score: number;

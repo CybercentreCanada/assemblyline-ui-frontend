@@ -7,10 +7,10 @@ export type Statistic = {
   count: number;
 
   /** Date of first hit of statistic */
-  first_hit?: string | Date;
+  first_hit?: string;
 
   /** Date of last hit of statistic */
-  last_hit?: string | Date;
+  last_hit?: string;
 
   /** Maximum value of all stastical hits */
   max: number;

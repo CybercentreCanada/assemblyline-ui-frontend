@@ -93,7 +93,7 @@ export type Tag = {
 /** Badlist Model */
 export type Badlist = {
   /** Date when the badlisted hash was added */
-  added: string & Date;
+  added: string;
 
   /** Attribution related to the bad hash */
   attribution?: Attribution;
@@ -129,7 +129,7 @@ export type Badlist = {
   type: BadHashType;
 
   /** Last date when sources were added to the bad hash */
-  updated: string & Date;
+  updated: string;
 };
 
 export const DEFAULT_BADLIST_TAG: { tag: Tag } = {

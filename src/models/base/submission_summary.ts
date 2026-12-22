@@ -7,7 +7,7 @@ export type SubmissionSummary = {
   classification: string;
 
   /** Expiry timestamp */
-  expiry_ts: string | Date;
+  expiry_ts: string;
 
   /** Has this cache entry been filtered? */
   filtered: boolean;
