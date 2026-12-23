@@ -1,5 +1,4 @@
 // TODO: change syntax to "import type {theme}" to avoid potential problems like type-only imports being incorrectly bundled.
-import { ClueDatabaseContext, ClueProvider } from '@cccsaurora/clue-ui';
 import { DEFAULT_APP_CONFIG_STORE } from 'app/core.config';
 import { DEFAULT_APP_INTERFACE_STORE } from 'app/core.interface';
 import { APP_PREFERENCE_SCHEMA, APP_PREFERENCE_STORAGE_KEY, DEFAULT_APP_PREFERENCE_STORE } from 'app/core.preference';
@@ -35,17 +34,16 @@ import AssistantProvider from 'layout/assistant/assistant.providers';
 import useMyUser from 'layout/auth/auth.hooks';
 import { AppAuthLayout } from 'layout/auth/components/AppAuthLayout';
 import CarouselProvider from 'layout/carousel/carousel.providers';
+import { AppClueProvider } from 'layout/clue';
 import DrawerProvider from 'layout/drawer/drawer.providers';
 import { ExternalLookupProvider } from 'layout/external-lookup/external-lookup.providers';
 import HighlightProvider from 'layout/highlighter/highlighter.providers';
 import QuotaProvider from 'layout/quota/quota.providers';
 import SafeResultsProvider from 'layout/safe-results/safe-results.providers';
-import type { CustomUser, WhoAmIProps } from 'models/api/user';
+import type { CustomUser } from 'models/api/user';
 import type { PropsWithChildren } from 'react';
-import { memo, useContext, useMemo } from 'react';
-import { useTranslation } from 'react-i18next';
+import { memo } from 'react';
 import { BrowserRouter } from 'react-router-dom';
-import JSONEditor from 'ui/JSONEditor';
 
 //*****************************************************************************************
 // App Layouts
@@ -71,28 +69,12 @@ AppLayouts.displayName = 'AppLayouts';
 // App Providers
 //*****************************************************************************************
 
-export type CluePublicConfig = {
-  chunk_size?: number;
-  debug_logging?: boolean;
-  default_timeout?: number;
-  iconify_url?: string;
-  max_request_count?: number;
-};
-
 export const AppProviders = memo(({ children }: PropsWithChildren) => {
   const appRoutes = useAppRoutes();
   const myPreferences: AppPreferenceConfigs = useMyPreferences();
   const myThemes: AppTheme[] = useMyTheme();
   const mySitemap: AppSiteMapConfigs = useMySitemap();
   const myUser: AppUserService<CustomUser> = useMyUser();
-
-  const i18next = useTranslation('clue');
-  const database = useContext(ClueDatabaseContext);
-
-  const clueConfig = useMemo<CluePublicConfig>(
-    () => (myUser as unknown as WhoAmIProps)?.configuration?.ui?.api_proxies?.clue as CluePublicConfig,
-    [myUser]
-  );
 
   return (
     <BrowserRouter basename="/">
@@ -104,24 +86,7 @@ export const AppProviders = memo(({ children }: PropsWithChildren) => {
                 <AppErrorProvider>
                   <AppUserProvider service={myUser}>
                     <AppSnackbarProvider>
-                      <ClueProvider
-                        baseURL={location.origin + '/api/v4/proxy/clue'}
-                        chunkSize={clueConfig?.chunk_size || 200}
-                        database={database}
-                        debugLogging={clueConfig?.debug_logging || false}
-                        defaultTimeout={clueConfig?.default_timeout || 60}
-                        i18next={i18next}
-                        maxRequestCount={clueConfig?.max_request_count || 3}
-                        ReactJson={JSONEditor}
-                        {...(clueConfig?.iconify_url
-                          ? {
-                              customIconify: clueConfig?.iconify_url,
-                              publicIconify: false
-                            }
-                          : {
-                              publicIconify: true
-                            })}
-                      >
+                      <AppClueProvider>
                         <HighlightProvider>
                           <ExternalLookupProvider>
                             <AppLayoutProvider>
@@ -137,7 +102,7 @@ export const AppProviders = memo(({ children }: PropsWithChildren) => {
                             </AppLayoutProvider>
                           </ExternalLookupProvider>
                         </HighlightProvider>
-                      </ClueProvider>
+                      </AppClueProvider>
                     </AppSnackbarProvider>
                   </AppUserProvider>
                 </AppErrorProvider>

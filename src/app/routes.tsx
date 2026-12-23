@@ -1,9 +1,6 @@
-import type { SnackbarEvents } from '@cccsaurora/clue-ui';
-import { SNACKBAR_EVENT_ID } from '@cccsaurora/clue-ui';
 import { Typography } from '@mui/material';
 import useALContext from 'core/config/useALContext';
 import { CrashPage } from 'core/error/error.route';
-import useMySnackbar from 'core/snackbar/snackbar.hooks';
 import { LoadingPage } from 'layout/auth/loading/loading.route';
 import { LogoutPage } from 'layout/auth/log-out/log-out.route';
 import { ToSPage } from 'layout/auth/terms-of-service/terms-of-service.route';
@@ -110,29 +107,6 @@ function RouteActions() {
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
-
-  const { showSuccessMessage, showErrorMessage, showInfoMessage, showWarningMessage } = useMySnackbar();
-
-  useEffect(() => {
-    const handleMessage = (event: CustomEvent<SnackbarEvents>) => {
-      const { detail } = event;
-      if (detail.level === 'success') {
-        showSuccessMessage(detail.message);
-      } else if (detail.level === 'error') {
-        showErrorMessage(detail.message);
-      } else if (detail.level === 'info') {
-        showInfoMessage(detail.message);
-      } else if (detail.level === 'warning') {
-        showWarningMessage(detail.message);
-      }
-    };
-
-    window.addEventListener(SNACKBAR_EVENT_ID, handleMessage);
-
-    return () => {
-      window.removeEventListener(SNACKBAR_EVENT_ID, handleMessage);
-    };
-  }, [showErrorMessage, showInfoMessage, showSuccessMessage, showWarningMessage]);
 
   return null;
 }
