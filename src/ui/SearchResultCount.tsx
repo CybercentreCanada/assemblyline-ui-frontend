@@ -17,7 +17,7 @@ const SearchResultCount: React.FC<SearchResultCountProps> = ({ count, max = 1000
 
   const trackFullHits = () => {
     params.set('track_total_hits', 'true');
-    navigate(`${location.pathname}?${params.toString()}${location.hash}`);
+    void navigate(`${location.pathname}?${params.toString()}${location.hash}`);
   };
 
   const formattedNumber = x => x.toString().replace(/\B(?<!\.\d*)(?=(\d{3})+(?!\d))/g, ' ');

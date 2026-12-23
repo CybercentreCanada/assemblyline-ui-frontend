@@ -10,8 +10,7 @@ import { HEURISTIC_LEVELS } from 'models/base/heuristic';
 import type { Section } from 'models/base/result';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useLocation, useNavigate } from 'react-router';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { safeFieldValueURI } from 'shared/utils/utils';
 import ResultSection from 'ui/ResultCard/result_section';
 import SectionContainer from 'ui/SectionContainer';
@@ -167,7 +166,7 @@ const WrappedHeuristic: React.FC<HeuristicProps> = ({ name, id, sections, level,
               color="inherit"
               onClick={e => {
                 e.preventDefault();
-                navigate(`${location.pathname.split('/').slice(0, 4).join('/')}#${id}`);
+                void navigate(`${location.pathname.split('/').slice(0, 4).join('/')}#${id}`);
               }}
             >
               <OpenInNewOutlinedIcon />

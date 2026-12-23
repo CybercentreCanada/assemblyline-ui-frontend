@@ -74,7 +74,7 @@ export const ManageBadlistsContent = memo(() => {
 
   useEffect(() => {
     if (!location.hash || globalDrawerOpened || !badlists.data) return;
-    navigate(`${location.pathname}${location.search || ''}`);
+    void navigate(`${location.pathname}${location.search || ''}`);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [globalDrawerOpened]);
 

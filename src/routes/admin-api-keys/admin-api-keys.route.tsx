@@ -49,7 +49,7 @@ const AdminAPIKeysContent = memo(() => {
 
   const setApikeyID = useCallback(
     (key_id: string) => {
-      navigate(`${location.pathname}${location.search || ''}#${key_id}`);
+      void navigate(`${location.pathname}${location.search || ''}#${key_id}`);
     },
     [location.pathname, location.search, navigate]
   );
@@ -93,7 +93,7 @@ const AdminAPIKeysContent = memo(() => {
 
   useEffect(() => {
     if (!location.hash || globalDrawerOpened || !apikeySearchResults) return;
-    navigate(`${location.pathname}${location.search || ''}`);
+    void navigate(`${location.pathname}${location.search || ''}`);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [globalDrawerOpened]);
 

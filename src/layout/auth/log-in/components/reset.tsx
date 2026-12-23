@@ -52,7 +52,7 @@ export function ResetPasswordNow({ buttonLoading, setButtonLoading, reset }: Res
   useEffectOnce(() => {
     setResetID(params.get('reset_id'));
     if (params.get('reset_id')) {
-      navigate('/');
+      void navigate('/');
     }
   });
 

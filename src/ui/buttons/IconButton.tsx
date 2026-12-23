@@ -2,8 +2,8 @@ import type { IconButtonProps as MuiIconButtonProps, TooltipProps } from '@mui/m
 import { IconButton as MuiIconButton, Skeleton, useTheme } from '@mui/material';
 import type { CSSProperties } from 'react';
 import React, { useMemo } from 'react';
-import type { LinkProps } from 'react-router-dom';
-import { Link } from 'react-router-dom';
+import type { LinkProps } from 'react-router';
+import { Link } from 'react-router';
 import { getTextContent } from 'shared/utils/utils';
 import type { CircularProgressProps } from 'ui/buttons/CircularProgress';
 import { CircularProgress } from 'ui/buttons/CircularProgress';

@@ -199,7 +199,7 @@ export const ManageSafelistAddPage = memo(({}: ManageSafelistAddPageProps) => {
         setModified(false);
         showSuccessMessage(t('add.success'));
         setTimeout(() => {
-          navigate(`/manage/safelist#${resp.api_response.hash}`);
+          void navigate(`/manage/safelist#${resp.api_response.hash}`);
           window.dispatchEvent(new CustomEvent('reloadSafelist'));
         }, 1000);
       },

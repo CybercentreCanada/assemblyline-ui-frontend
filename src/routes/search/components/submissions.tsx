@@ -8,7 +8,7 @@ import type { SearchResult } from 'models/api/search';
 import type { SubmissionIndexed } from 'models/base/submission';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import type { SubmissionParams } from 'routes/submissions/submissions.route';
 import { maxLenStr } from 'shared/utils/utils';
 import Classification from 'ui/Classification';
