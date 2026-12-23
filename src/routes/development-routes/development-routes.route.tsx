@@ -10,8 +10,9 @@ import { DevelopmentRoutesTable, toRouteTableRow } from 'routes/development-rout
 import { PageHeader } from 'ui/layouts/PageHeader';
 
 export const DevelopmentRoutesPage = memo(() => {
-  const { t } = useTranslation('developmentRoutes');
-  const { configuration, user } = useALContext();
+  const { t } = useTranslation(['developmentRoutes']);
+  const appConfig = useALContext();
+  const { configuration, user } = appConfig;
 
   const routes = useAppLocationParamStore(state => Object.values(state.routes));
 
@@ -26,8 +27,8 @@ export const DevelopmentRoutesPage = memo(() => {
         ? []
         : [...routes]
             .sort((first, second) => first.path.localeCompare(second.path))
-            .map(route => toRouteTableRow(route, configuration)),
-    [configuration, notAllowed, routes]
+            .map(route => toRouteTableRow(route, appConfig)),
+    [appConfig, notAllowed, routes]
   );
 
   return notAllowed ? (

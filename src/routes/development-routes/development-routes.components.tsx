@@ -34,8 +34,9 @@ export type ParamKindBadgeProps = {
 };
 
 export const ParamKindBadge = memo(({ kind }: ParamKindBadgeProps) => {
-  const { t } = useTranslation('developmentRoutes');
+  const { t } = useTranslation(['developmentRoutes']);
   const theme = useTheme();
+  const label = t(`kind.${kind}`);
 
   const backgroundColor = {
     string: theme.palette.info.main,
@@ -47,16 +48,19 @@ export const ParamKindBadge = memo(({ kind }: ParamKindBadgeProps) => {
   }[kind];
 
   return (
-    <Tooltip title={t(`kind.${kind}`)}>
-      <span
-        tabIndex={0}
+    <Tooltip title={label}>
+      <button
+        type="button"
+        aria-label={label}
         style={{
+          all: 'unset',
           display: 'inline-flex',
           alignItems: 'center',
           justifyContent: 'center',
           width: 24,
           height: 24,
           flexShrink: 0,
+          cursor: 'help',
           borderRadius: theme.shape.borderRadius,
           backgroundColor,
           color: theme.palette.getContrastText(backgroundColor),
@@ -66,7 +70,7 @@ export const ParamKindBadge = memo(({ kind }: ParamKindBadgeProps) => {
         }}
       >
         {PARAM_KIND_LABEL[kind]}
-      </span>
+      </button>
     </Tooltip>
   );
 });
@@ -109,9 +113,10 @@ export type SearchParamEntryProps = {
 };
 
 export const SearchParamEntry = memo(({ param }: SearchParamEntryProps) => {
-  const { t } = useTranslation('developmentRoutes');
+  const { t } = useTranslation(['developmentRoutes']);
   const theme = useTheme();
 
+  const sourceLabel = t(`source.${param.source}`);
   const sourceColor = {
     search: theme.palette.info.main,
     state: theme.palette.secondary.main,
@@ -121,16 +126,19 @@ export const SearchParamEntry = memo(({ param }: SearchParamEntryProps) => {
   return (
     <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
       <ParamKindBadge kind={param.kind} />
-      <Tooltip title={t(`source.${param.source}`)}>
-        <span
-          tabIndex={0}
+      <Tooltip title={sourceLabel}>
+        <button
+          type="button"
+          aria-label={sourceLabel}
           style={{
+            all: 'unset',
             display: 'inline-flex',
             alignItems: 'center',
             justifyContent: 'center',
             width: 24,
             height: 24,
             flexShrink: 0,
+            cursor: 'help',
             borderRadius: theme.shape.borderRadius,
             border: `1px solid ${sourceColor}`,
             color: sourceColor,
@@ -138,7 +146,7 @@ export const SearchParamEntry = memo(({ param }: SearchParamEntryProps) => {
           }}
         >
           {SOURCE_ICON[param.source]}
-        </span>
+        </button>
       </Tooltip>
       <Typography variant="body1">{param.key}</Typography>
       {param.defaultValueLabel !== '—' && (
@@ -158,13 +166,21 @@ export const SearchParamEntry = memo(({ param }: SearchParamEntryProps) => {
           variant="outlined"
         />
       )}
-      {param.flags.map(flag => (
-        <Tooltip key={flag} title={t(`flag.${flag}`)}>
-          <span tabIndex={0} style={{ display: 'inline-flex', alignItems: 'center' }}>
-            {FLAG_CHIP_ICON[flag]}
-          </span>
-        </Tooltip>
-      ))}
+      {param.flags.map(flag => {
+        const label = t(`flag.${flag}`);
+
+        return (
+          <Tooltip key={flag} title={label}>
+            <button
+              type="button"
+              aria-label={label}
+              style={{ all: 'unset', display: 'inline-flex', alignItems: 'center', cursor: 'help' }}
+            >
+              {FLAG_CHIP_ICON[flag]}
+            </button>
+          </Tooltip>
+        );
+      })}
     </div>
   );
 });
@@ -206,7 +222,7 @@ export type DevelopmentRoutesTableProps = {
 };
 
 export const DevelopmentRoutesTable = memo(({ rows }: DevelopmentRoutesTableProps) => {
-  const { t } = useTranslation('developmentRoutes');
+  const { t } = useTranslation(['developmentRoutes']);
 
   const [sorting, setSorting] = useState<SortingState>([{ id: 'path', desc: false }]);
 
@@ -238,14 +254,35 @@ export const DevelopmentRoutesTable = memo(({ rows }: DevelopmentRoutesTableProp
       <Table size="small" sx={{ minWidth: 1200 }}>
         <TableHead>
           <TableRow>
-            <TableCell sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>{t('header.path')}</TableCell>
-            <TableCell colSpan={3} sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
+            <TableCell rowSpan={2} scope="col" sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
+              {t('header.path')}
+            </TableCell>
+            <TableCell colSpan={3} scope="colgroup" sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
               {t('header.metadata')}
             </TableCell>
-            <TableCell sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>{t('header.path_params')}</TableCell>
-            <TableCell sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>{t('header.search_params')}</TableCell>
-            <TableCell sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>{t('header.hash_param')}</TableCell>
-            <TableCell sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>{t('header.guard_functions')}</TableCell>
+            <TableCell rowSpan={2} scope="col" sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
+              {t('header.path_params')}
+            </TableCell>
+            <TableCell rowSpan={2} scope="col" sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
+              {t('header.search_params')}
+            </TableCell>
+            <TableCell rowSpan={2} scope="col" sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
+              {t('header.hash_param')}
+            </TableCell>
+            <TableCell rowSpan={2} scope="col" sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
+              {t('header.guard_functions')}
+            </TableCell>
+          </TableRow>
+          <TableRow>
+            <TableCell scope="col" sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
+              {t('header.icon')}
+            </TableCell>
+            <TableCell scope="col" sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
+              {t('header.english')}
+            </TableCell>
+            <TableCell scope="col" sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
+              {t('header.french')}
+            </TableCell>
           </TableRow>
         </TableHead>
         <TableBody>

@@ -1,7 +1,6 @@
 import type { InferHashParamBlueprintFromValue } from 'features/hash-params';
 import type { InferPathParamBlueprintFromValue } from 'features/path-params';
 import i18next from 'i18next';
-import type { Configuration } from 'models/base/config';
 import type { ReactNode } from 'react';
 import type {
   DevelopmentRoutesHashParamSpec,
@@ -11,7 +10,7 @@ import type {
   DevelopmentRoutesTableRowData
 } from 'routes/development-routes';
 
-type RouteIconFactory = (location: never, configuration: Configuration) => ReactNode;
+type RouteIconFactory = (location: never, config: AppConfigStore) => ReactNode;
 
 //*****************************************************************************************
 // Mock Route Location
@@ -109,9 +108,9 @@ export const formatRouteName = (value: unknown, lng: 'en' | 'fr' = 'en'): string
   if (Array.isArray(value)) {
     if (value.length === 0) return '—';
     if (typeof value[0] === 'string' || (Array.isArray(value[0]) && value[0].every(key => typeof key === 'string'))) {
-      const key = value[0];
+      const keys = Array.isArray(value[0]) ? value[0] : [value[0]];
       const options = (value[1] ?? undefined) as Record<string, unknown> | undefined;
-      return i18next.t(key, { ...options, lng }) || (Array.isArray(key) ? key[0] : key);
+      return i18next.t(keys, { ...options, lng }) || keys[0];
     }
     return formatValue(value);
   }
@@ -124,18 +123,18 @@ export const formatRouteName = (value: unknown, lng: 'en' | 'fr' = 'en'): string
  * @name renderIcon
  * @description Invokes a route's `shorticon`/`fullicon` callback with a mock location so it can be rendered outside of real navigation.
  * @param iconFactory - Route icon callback to invoke.
- * @param configuration - Application config state passed to the icon callback.
+ * @param config - Full application config store passed to the icon callback.
  * @param route - Route used to build the mock location argument.
  * @returns The rendered icon element, or `—` when no icon factory is provided.
  */
 export const renderIcon = (
   iconFactory: RouteIconFactory | undefined,
-  configuration: Configuration,
+  config: AppConfigStore,
   route: AppRoute | null = null
 ): ReactNode => {
   if (!iconFactory) return '—';
   const location = route ? (createMockRouteLocation(route) as never) : ({ path: {}, search: {}, hash: null } as never);
-  return iconFactory(location, configuration) ?? '—';
+  return iconFactory(location, config) ?? '—';
 };
 
 /**
@@ -237,22 +236,22 @@ export const formatHashParam = (route: AppRoute): DevelopmentRoutesHashParamSpec
  * @name toRouteTableRow
  * @description Flattens a route definition into a display-ready row for the development routes inventory table.
  * @param route - Route to flatten.
- * @param configuration - Application config state passed to route metadata callbacks.
+ * @param config - Full application config store passed to route metadata callbacks.
  * @returns A fully populated table row.
  */
-export const toRouteTableRow = (route: AppRoute, configuration: Configuration): DevelopmentRoutesTableRowData => {
+export const toRouteTableRow = (route: AppRoute, config: AppConfigStore): DevelopmentRoutesTableRowData => {
   const mockLocation = createMockRouteLocation(route) as never;
 
   return {
     route,
     path: route.path,
     ancestor: route.ancestor ?? '—',
-    shortNameEN: formatRouteName(route.shortname?.(mockLocation, configuration as never), 'en'),
-    shortNameFR: formatRouteName(route.shortname?.(mockLocation, configuration as never), 'fr'),
-    fullNameEN: formatRouteName(route.fullname?.(mockLocation, configuration as never), 'en'),
-    fullNameFR: formatRouteName(route.fullname?.(mockLocation, configuration as never), 'fr'),
-    shortIcon: renderIcon(route.shorticon as unknown as RouteIconFactory, configuration, route),
-    fullIcon: renderIcon(route.fullicon as unknown as RouteIconFactory, configuration, route),
+    shortNameEN: formatRouteName(route.shortname?.(mockLocation, config), 'en'),
+    shortNameFR: formatRouteName(route.shortname?.(mockLocation, config), 'fr'),
+    fullNameEN: formatRouteName(route.fullname?.(mockLocation, config), 'en'),
+    fullNameFR: formatRouteName(route.fullname?.(mockLocation, config), 'fr'),
+    shortIcon: renderIcon(route.shorticon, config, route),
+    fullIcon: renderIcon(route.fullicon, config, route),
     pathParams: formatPathParams(route),
     searchParams: formatSearchParams(route),
     hashParam: formatHashParam(route),

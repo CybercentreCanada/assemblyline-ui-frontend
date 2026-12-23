@@ -1,7 +1,7 @@
+import { DEFAULT_APP_CONFIG_STORE } from 'app/core.config';
 import { createHashParamCodec } from 'features/hash-params';
 import { PATH_PARAM_BLUEPRINTS_MAP } from 'features/path-params';
 import i18next from 'i18next';
-import type { Configuration } from 'models/base/config';
 import {
   createMockRouteLocation,
   formatFunctionText,
@@ -14,6 +14,14 @@ import {
   toRouteTableRow
 } from 'routes/development-routes';
 import { describe, expect, it } from 'vitest';
+
+const getTestAppConfigStore = (): AppConfigStore => ({
+  ...DEFAULT_APP_CONFIG_STORE,
+  user: {
+    ...DEFAULT_APP_CONFIG_STORE.user,
+    is_admin: false
+  }
+});
 
 //*****************************************************************************************
 // createMockRouteLocation
@@ -135,25 +143,25 @@ describe('formatRouteName', () => {
 
 describe('renderIcon', () => {
   it('returns a placeholder when no icon factory is provided', () => {
-    expect(renderIcon(undefined, {} as Configuration)).toBe('—');
+    expect(renderIcon(undefined, DEFAULT_APP_CONFIG_STORE)).toBe('—');
   });
 
   it('invokes the icon factory with a mock location and application configuration', () => {
-    const configState = {
-      system: { type: 'development' }
-    } as unknown as Configuration;
+    const configState = getTestAppConfigStore();
     const route = { path: '/manage/signature/detail/:id', params: { type: { id: '' } } } as AppRoute;
 
-    const iconFactory = (location: never, config: Configuration) => `${JSON.stringify(location)}|${config.system.type}`;
+    const iconFactory = (location: never, config: AppConfigStore) =>
+      `${JSON.stringify(location)}|${config.configuration?.system?.type}|${config.user?.is_admin}`;
 
     const result = renderIcon(iconFactory, configState, route);
 
     expect(result).toContain('SampleId');
     expect(result).toContain('development');
+    expect(result).toContain('false');
   });
 
   it('returns a placeholder when the icon factory resolves to null', () => {
-    expect(renderIcon(() => null, {} as Configuration)).toBe('—');
+    expect(renderIcon(() => null, DEFAULT_APP_CONFIG_STORE)).toBe('—');
   });
 });
 
@@ -352,20 +360,19 @@ describe('toRouteTableRow', () => {
       path: '/development/routes',
       ancestor: '/development',
       params: { blueprints: {} },
-      shortname: (_location: never, config: AppConfigStore) => config.configuration?.system?.type ?? 'unknown',
-      fullname: (_location: never, config: AppConfigStore) => config.configuration?.system?.type ?? 'unknown',
-      shorticon: (_location: never, config: AppConfigStore) => config.configuration?.system?.type ?? 'unknown',
-      fullicon: (_location: never, config: AppConfigStore) => config.configuration?.system?.type ?? 'unknown',
+      shortname: (_location: never, config: AppConfigStore) =>
+        `${config.configuration?.system?.type ?? 'unknown'}:${config.user?.is_admin ?? 'missing'}`,
+      fullname: (_location: never, config: AppConfigStore) =>
+        `${config.configuration?.system?.type ?? 'unknown'}:${config.user?.is_admin ?? 'missing'}`,
+      shorticon: (_location: never, config: AppConfigStore) =>
+        `${config.configuration?.system?.type ?? 'unknown'}:${config.user?.is_admin ?? 'missing'}`,
+      fullicon: (_location: never, config: AppConfigStore) =>
+        `${config.configuration?.system?.type ?? 'unknown'}:${config.user?.is_admin ?? 'missing'}`,
       disabled: () => false,
-      forbidden: (_location: never, config: AppConfigStore) => !config.user.is_admin
+      forbidden: (_location: never, config: AppConfigStore) => !config.user?.is_admin
     } as unknown as AppRoute;
 
-    const configState = {
-      configuration: { system: { type: 'development' } },
-      user: { is_admin: true }
-    } as unknown as Configuration;
-
-    const row = toRouteTableRow(route, configState);
+    const row = toRouteTableRow(route, getTestAppConfigStore());
 
     expect(row.route).toBe(route);
     expect(row.path).toBe('/development/routes');
@@ -373,17 +380,17 @@ describe('toRouteTableRow', () => {
     expect(row.pathParams).toEqual([]);
     expect(row.searchParams).toEqual([]);
     expect(row.hashParam).toBeNull();
-    expect(row.shortNameEN).toBe('development');
-    expect(row.fullNameFR).toBe('development');
-    expect(row.shortIcon).toBe('development');
-    expect(row.fullIcon).toBe('development');
+    expect(row.shortNameEN).toBe('development:false');
+    expect(row.fullNameFR).toBe('development:false');
+    expect(row.shortIcon).toBe('development:false');
+    expect(row.fullIcon).toBe('development:false');
     expect(row.disabled).toContain('=>');
     expect(row.forbidden).toContain('is_admin');
   });
 
   it('falls back to a placeholder ancestor when the route has none', () => {
     const route = { path: '/development/routes', params: { blueprints: {} } } as unknown as AppRoute;
-    const row = toRouteTableRow(route, {} as Configuration);
+    const row = toRouteTableRow(route, DEFAULT_APP_CONFIG_STORE);
 
     expect(row.ancestor).toBe('—');
     expect(row.disabled).toBe('—');
