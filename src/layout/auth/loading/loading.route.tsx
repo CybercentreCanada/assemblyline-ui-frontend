@@ -1,4 +1,6 @@
+import PendingOutlinedIcon from '@mui/icons-material/PendingOutlined';
 import { CircularProgress } from '@mui/material';
+import { createAppRoute } from 'core/router';
 import { useAppBannerVert } from 'core/template/components/app/hooks';
 import { memo } from 'react';
 
@@ -25,3 +27,14 @@ export const LoadingPage = memo(({ showImage = true }: LoadingPageProps) => {
 });
 
 LoadingPage.displayName = 'LoadingPage';
+
+export const LoadingRoute = createAppRoute({
+  component: LoadingPage,
+
+  path: '/loading',
+
+  shortname: () => ['app_route.loading.shortname', { ns: 'alerts' }],
+  fullname: () => ['app_route.loading.fullname', { ns: 'alerts' }],
+  shorticon: () => <PendingOutlinedIcon />,
+  fullicon: () => <PendingOutlinedIcon />
+});
