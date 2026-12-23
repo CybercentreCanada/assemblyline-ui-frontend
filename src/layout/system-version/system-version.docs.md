@@ -1,6 +1,6 @@
 # layout/system-version
 
-Displays the system environment type and software version watermark on non-production environments.
+Displays the system software version and localized environment label as a watermark on non-production environments.
 
 ## Responsibilities
 

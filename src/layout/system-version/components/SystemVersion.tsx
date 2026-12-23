@@ -1,7 +1,14 @@
 import type { SxProps, Theme } from '@mui/material';
 import { Typography, useTheme } from '@mui/material';
 import useALContext from 'core/config/useALContext';
+import type { SystemType } from 'models/base/config';
 import { memo, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+
+const SYSTEM_TYPE_TRANSLATION_KEYS = {
+  development: 'environment.development',
+  staging: 'environment.staging'
+} satisfies Record<Exclude<SystemType, 'production'>, string>;
 
 type SystemVersionSxArray = Extract<NonNullable<SxProps<Theme>>, readonly unknown[]>;
 
@@ -21,6 +28,7 @@ export type SystemVersionProps = {
 
 export const SystemVersion = memo(({ className = 'no-print', sx }: SystemVersionProps) => {
   const theme = useTheme();
+  const { t } = useTranslation(['systemVersion']);
   const { configuration } = useALContext();
 
   const systemType = configuration?.system?.type;
@@ -43,7 +51,7 @@ export const SystemVersion = memo(({ className = 'no-print', sx }: SystemVersion
   return systemType && systemType !== 'production' ? (
     <Typography className={className} variant="body2" sx={systemVersionSx}>
       {`Assemblyline ${systemVersion ?? ''} :: `}
-      <span style={{ textTransform: 'capitalize' }}>{systemType}</span>
+      <span style={{ textTransform: 'capitalize' }}>{t(SYSTEM_TYPE_TRANSLATION_KEYS[systemType])}</span>
     </Typography>
   ) : null;
 });
