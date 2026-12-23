@@ -177,3 +177,5 @@ export const RetrohuntRepeat = memo(({ retrohunt = null, onRepeat = () => null }
       </>
     );
 });
+
+RetrohuntRepeat.displayName = 'RetrohuntRepeat';
