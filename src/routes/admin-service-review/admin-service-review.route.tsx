@@ -9,7 +9,6 @@ import useMyAPI from 'core/api/hooks/useMyAPI';
 import { createAppRoute } from 'core/router';
 import { useAppUser } from 'core/template/components/app/hooks';
 import PageFullWidth from 'core/template/components/pages/PageFullWidth';
-import { useEffectOnce } from 'core/template/components/utils/hooks/useEffectOnce';
 import type { ServiceStats as ServiceStatsData } from 'models/api/service';
 import type { CustomUser } from 'models/api/user';
 import type { Service as ServiceData } from 'models/base/service';
@@ -256,7 +255,7 @@ export const AdminServiceReviewPage = memo(() => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedService]);
 
-  useEffectOnce(() => {
+  useEffect(() => {
     if (currentUser.is_admin) {
       apiCall<ServiceData[]>({
         url: '/api/v4/service/all/',
@@ -265,7 +264,8 @@ export const AdminServiceReviewPage = memo(() => {
         }
       });
     }
-  });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return currentUser.is_admin ? (
     <PageFullWidth margin={4}>

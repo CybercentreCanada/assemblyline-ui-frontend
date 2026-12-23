@@ -25,7 +25,6 @@ import { createAppRoute } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
 import { useAppUser } from 'core/template/components/app/hooks';
 import PageFullWidth from 'core/template/components/pages/PageFullWidth';
-import { useEffectOnce } from 'core/template/components/utils/hooks/useEffectOnce';
 import type { JSONFeedItem } from 'layout/notifications/notifications.hooks';
 import { useNotificationFeed } from 'layout/notifications/notifications.hooks';
 import type { CustomUser } from 'models/api/user';
@@ -216,7 +215,7 @@ export const AdminServicesPage = memo(() => {
     [pollInstalling]
   );
 
-  useEffectOnce(() => {
+  useEffect(() => {
     if (currentUser.is_admin) {
       reload();
       pollInstalling(true);
@@ -225,7 +224,8 @@ export const AdminServicesPage = memo(() => {
     return () => {
       window.removeEventListener('reloadServicesEvent', reload);
     };
-  });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const setService = useCallback(
     (service_name: string) => {

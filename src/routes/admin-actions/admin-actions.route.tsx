@@ -6,9 +6,8 @@ import { createAppRoute } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
 import PageFullSize from 'core/template/branding/AppPageCenter';
 import { useAppTheme, useAppUser } from 'core/template/components/app/hooks';
-import { useEffectOnce } from 'core/template/components/utils/hooks/useEffectOnce';
 import type { CustomUser } from 'models/api/user';
-import { memo, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import ReactResizeDetector from 'react-resize-detector';
 import { Navigate } from 'react-router';
@@ -31,7 +30,7 @@ export const AdminActionsPage = memo(() => {
   const { user: currentUser } = useAppUser<CustomUser>();
   const { isDark: isDarkTheme } = useAppTheme();
 
-  useEffectOnce(() => {
+  useEffect(() => {
     reload(false);
     // I cannot find a way to hot switch monaco editor's locale but at least I can load
     // the right language on first load...
@@ -40,7 +39,8 @@ export const AdminActionsPage = memo(() => {
     } else {
       loader.config({ 'vs/nls': { availableLanguages: { '*': '' } } });
     }
-  });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const reload = defValue => {
     if (currentUser.is_admin) {

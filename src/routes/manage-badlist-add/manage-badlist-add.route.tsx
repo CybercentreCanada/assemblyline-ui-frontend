@@ -19,7 +19,6 @@ import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
 import PageFullWidth from 'core/template/components/pages/PageFullWidth';
-import { useEffectOnce } from 'core/template/components/utils/hooks/useEffectOnce';
 import type { Badlist } from 'models/base/badlist';
 import {
   ATTRIBUTION_TYPES,
@@ -63,7 +62,7 @@ export const ManageBadlistAddPage = memo(({}: ManageBadlistAddPageProps) => {
   const { apiCall } = useMyAPI();
   const navigate = useNavigate();
 
-  useEffectOnce(() => {
+  useEffect(() => {
     const tempTags = Object.keys(indexes.result)
       .filter(k => k.indexOf('result.sections.tags') !== -1)
       .map(k => k.slice(21));
@@ -80,7 +79,8 @@ export const ManageBadlistAddPage = memo(({}: ManageBadlistAddPageProps) => {
       onEnter: () => setWaiting(true),
       onExit: () => setWaiting(false)
     });
-  });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     // If there are no type selected

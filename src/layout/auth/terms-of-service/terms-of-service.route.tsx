@@ -6,8 +6,7 @@ import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
 import { useAppBanner } from 'core/template/components/app/hooks';
 import PageCenter from 'core/template/components/pages/PageCenter';
-import { useEffectOnce } from 'core/template/components/utils/hooks/useEffectOnce';
-import { memo, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Markdown from 'react-markdown';
 import { NotFoundPage } from 'routes/not-found/not-found.route';
@@ -42,14 +41,15 @@ export const ToSPage = memo(() => {
     });
   }
 
-  useEffectOnce(() => {
+  useEffect(() => {
     if (configuration.ui.tos) {
       apiCall({
         url: '/api/v4/help/tos/',
         onSuccess: api_data => setTos(api_data.api_response)
       });
     }
-  });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return configuration.ui.tos ? (
     <PageCenter margin={4} width="100%">

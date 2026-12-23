@@ -12,7 +12,6 @@ import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
 import PageCenter from 'core/template/components/pages/PageCenter';
-import { useEffectOnce } from 'core/template/components/utils/hooks/useEffectOnce';
 import useAssistant from 'layout/assistant/assistant.hooks';
 import type { SubmissionReport } from 'models/api/submission_report';
 import { memo, useCallback, useEffect, useState } from 'react';
@@ -133,7 +132,7 @@ export const SubmissionReportPage = memo(() => {
     }
   }, [originalReport, showInfoContent, configuration]);
 
-  useEffectOnce(() => {
+  useEffect(() => {
     if (currentUser.roles.includes('submission_view')) {
       apiCall({
         url: `/api/v4/submission/report/${id}/`,
@@ -153,7 +152,8 @@ export const SubmissionReportPage = memo(() => {
         }
       });
     }
-  });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     if (originalReport) {
