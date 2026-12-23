@@ -1,13 +1,25 @@
+import CheckIcon from '@mui/icons-material/Check';
+import FingerprintOutlinedIcon from '@mui/icons-material/FingerprintOutlined';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
+import RemoveCircleOutlineOutlinedIcon from '@mui/icons-material/RemoveCircleOutlineOutlined';
 import SettingsEthernetIcon from '@mui/icons-material/SettingsEthernet';
-import { Grid, Typography, useTheme } from '@mui/material';
+import SystemUpdateAltIcon from '@mui/icons-material/SystemUpdateAlt';
+import ToggleOffOutlinedIcon from '@mui/icons-material/ToggleOffOutlined';
+import ToggleOnIcon from '@mui/icons-material/ToggleOn';
+import { Grid, Tooltip, Typography, useMediaQuery, useTheme } from '@mui/material';
 import Badge from '@mui/material/Badge';
+import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
-import type { EnvironmentVariable, UpdateSource, UpdateSourceCommon } from 'models/base/service';
-import { FETCH_METHODS } from 'models/base/service';
-import React, { memo, useCallback, useMemo } from 'react';
+import { createAppRoute, useAppBlocker, useAppNavigate, useAppPathParams, useAppSearchSnapshot } from 'core/router';
+import useMySnackbar from 'core/snackbar/snackbar.hooks';
+import { AppPageCenter } from 'core/template/branding/AppPageCenter';
+import type { EnvironmentVariable, UpdateConfig, UpdateSource, UpdateSourceCommon } from 'models/base/service';
+import { DEFAULT_SOURCE, FETCH_METHODS } from 'models/base/service';
+import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { showReset } from 'routes/admin-service-detail/components/service.utils';
+import { IconButton } from 'ui/buttons/IconButton';
+import ConfirmationDialog from 'ui/ConfirmationDialog';
 import { CheckboxInput } from 'ui/inputs/CheckboxInput';
 import { ClassificationInput } from 'ui/inputs/ClassificationInput';
 import { JSONInput } from 'ui/inputs/JSONInput';
@@ -16,12 +28,13 @@ import { SelectInput } from 'ui/inputs/SelectInput';
 import { SliderInput } from 'ui/inputs/SliderInput';
 import { TextAreaInput } from 'ui/inputs/TextAreaInput';
 import { TextInput } from 'ui/inputs/TextInput';
+import { PageHeader } from 'ui/layouts/PageHeader';
 import Moment from 'ui/Moment';
 import { TabContainer } from 'ui/TabContainer';
 
 export type SourceDetailProps = {
   source: UpdateSource;
-  defaults: UpdateSource;
+  defaults: Partial<UpdateSource>;
   addMode: boolean;
   showDetails: boolean;
   setSource: React.Dispatch<React.SetStateAction<UpdateSource>>;
@@ -39,7 +52,7 @@ export const SourceDetail = memo(
 
     const noManagedIdentity = useCallback(
       (
-        src: UpdateSource
+        src: Partial<UpdateSource>
       ): src is UpdateSourceCommon & { use_managed_identity: false; username?: string; password?: string } => true,
       []
     );
@@ -416,4 +429,242 @@ export const SourceDetail = memo(
   }
 );
 
-SourceDetail.displayName = 'SourceDetail';
+const isSourceUpdating = (source: UpdateSource) => source.status.state === 'UPDATING';
+const queueSourceUpdate = (source: UpdateSource) => ({
+  ...source,
+  status: { ...source.status, state: 'UPDATING', message: 'Queued for update..' }
+});
+
+export const ManageSignatureSourceDetailPage = memo(() => {
+  const { t } = useTranslation(['manageSignatureSources']);
+  const theme = useTheme();
+  const navigate = useAppNavigate<'/manage/source/:id'>();
+  const service = useAppPathParams<'/manage/source/:id'>()?.id;
+  const search = useAppSearchSnapshot<'/manage/source/:id'>();
+  const { apiCall } = useMyAPI();
+  const { c12nDef } = useALContext();
+  const { showSuccessMessage } = useMySnackbar();
+
+  const [source, setSource] = useState<UpdateSource>(null);
+  const [modified, setModified] = useState<boolean>(false);
+  const [deleteDialog, setDeleteDialog] = useState<boolean>(false);
+  const [buttonLoading, setButtonLoading] = useState<boolean>(false);
+
+  const isXL = useMediaQuery(theme.breakpoints.only('xl'));
+
+  useAppBlocker(() => (modified ? 'unsaved_changes' : null), [modified]);
+
+  const base = search.get('base');
+  const defaults = search.get('defaults');
+  const generatesSignatures = search.get('generatesSignatures');
+
+  useEffect(() => {
+    if (base) {
+      setSource({ ...DEFAULT_SOURCE, default_classification: c12nDef.UNRESTRICTED, ...base });
+    } else {
+      setSource({ ...DEFAULT_SOURCE, default_classification: c12nDef.UNRESTRICTED });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [base]);
+
+  const saveChanges = () => {
+    apiCall({
+      method: base?.name ? 'POST' : 'PUT',
+      url: base?.name
+        ? `/api/v4/signature/sources/${service}/${encodeURIComponent(source.name)}/`
+        : `/api/v4/signature/sources/${service}/`,
+      body: source,
+      onSuccess: () => {
+        showSuccessMessage(t(base?.name ? 'change.success' : 'add.success'));
+        setModified(false);
+        if (!base || !isXL) navigate.here().closePanel({ route: '/manage/sources' });
+        setTimeout(() => window.dispatchEvent(new CustomEvent('reloadUpdateSources')), 1000);
+      },
+      onEnter: () => setButtonLoading(true),
+      onExit: () => setButtonLoading(false)
+    });
+  };
+
+  const deleteSource = () => setDeleteDialog(true);
+
+  const executeDeleteSource = () => {
+    navigate.here().closePanel({ route: '/manage/sources' });
+    apiCall({
+      url: `/api/v4/signature/sources/${service}/${encodeURIComponent(source.name)}/`,
+      method: 'DELETE',
+      onSuccess: () => {
+        showSuccessMessage(t('delete.success'));
+        setTimeout(() => window.dispatchEvent(new CustomEvent('reloadUpdateSources')), 1000);
+      },
+      onEnter: () => setButtonLoading(true),
+      onExit: () => setButtonLoading(false)
+    });
+  };
+
+  const triggerSourceUpdate = () => {
+    apiCall({
+      method: 'PUT',
+      url: `/api/v4/signature/sources/update/${service}/?sources=${encodeURIComponent(source.name)}`,
+      onSuccess: () => {
+        showSuccessMessage(`${t('update.response.success')}: ${source.name} (${service})`);
+        setSource(queueSourceUpdate(source));
+        setTimeout(() => window.dispatchEvent(new CustomEvent('reloadUpdateSources')), 500);
+      }
+    });
+  };
+
+  const toggleSource = () => {
+    apiCall({
+      method: 'PUT',
+      url: `/api/v4/signature/sources/enable/${service}/${encodeURIComponent(source.name)}/`,
+      body: { enabled: !source.enabled },
+      onSuccess: () => {
+        setSource({ ...source, enabled: !source.enabled });
+        setTimeout(() => window.dispatchEvent(new CustomEvent('reloadUpdateSources')), 100);
+      }
+    });
+  };
+
+  const saveEnabled = source?.name && source?.uri && modified && !buttonLoading;
+
+  return (
+    source && (
+      <AppPageCenter>
+        <ConfirmationDialog
+          open={deleteDialog}
+          handleClose={() => setDeleteDialog(false)}
+          handleAccept={executeDeleteSource}
+          title={t('delete.title')}
+          cancelText={t('delete.cancelText')}
+          acceptText={t('delete.acceptText')}
+          text={t('delete.text')}
+          waiting={buttonLoading}
+        />
+
+        <PageHeader
+          primary={service}
+          secondary={`${t(base ? 'editing_source' : 'adding_source')}${base ? ` (${base.name})` : ''}`}
+          slotProps={{
+            root: { style: { marginBottom: theme.spacing(2) } }
+          }}
+          actions={
+            <>
+              {base && (
+                <Tooltip key="enabled" title={t(source.enabled ? 'disable' : 'enable')}>
+                  <IconButton onClick={toggleSource} size="large">
+                    {source.enabled ? <ToggleOnIcon /> : <ToggleOffOutlinedIcon />}
+                  </IconButton>
+                </Tooltip>
+              )}
+              {base && generatesSignatures && (
+                <Tooltip key="view" title={t('view_signatures')}>
+                  <IconButton
+                    nav={nav =>
+                      nav.to().create({
+                        route: '/manage/signatures',
+                        search: {
+                          query: `type:${service.toLowerCase()} AND source:${source.name}`
+                        }
+                      })
+                    }
+                    style={{
+                      color: theme.palette.mode === 'dark' ? '#F' : '#0'
+                    }}
+                    size="large"
+                  >
+                    <FingerprintOutlinedIcon />
+                  </IconButton>
+                </Tooltip>
+              )}
+              {base && (
+                <Tooltip key="update" title={t('update')}>
+                  <IconButton
+                    style={{
+                      color: isSourceUpdating(source)
+                        ? theme.palette.action.disabled
+                        : theme.palette.mode === 'dark'
+                          ? theme.palette.info.light
+                          : theme.palette.info.dark
+                    }}
+                    disabled={isSourceUpdating(source)}
+                    onClick={triggerSourceUpdate}
+                    size="large"
+                  >
+                    <SystemUpdateAltIcon />
+                  </IconButton>
+                </Tooltip>
+              )}
+              <Tooltip key="save" title={t(base ? 'change.save' : 'add.save')}>
+                <IconButton
+                  style={{
+                    color: saveEnabled
+                      ? theme.palette.mode === 'dark'
+                        ? theme.palette.success.light
+                        : theme.palette.success.dark
+                      : theme.palette.grey[750]
+                  }}
+                  onClick={saveChanges}
+                  disabled={!saveEnabled}
+                  size="large"
+                >
+                  <CheckIcon />
+                </IconButton>
+              </Tooltip>
+              {base && (
+                <Tooltip key="removve" title={t('delete')}>
+                  <IconButton
+                    style={{
+                      color: theme.palette.mode === 'dark' ? theme.palette.error.light : theme.palette.error.dark
+                    }}
+                    onClick={deleteSource}
+                    size="large"
+                  >
+                    <RemoveCircleOutlineOutlinedIcon />
+                  </IconButton>
+                </Tooltip>
+              )}
+            </>
+          }
+        />
+
+        <SourceDetail
+          source={source}
+          defaults={defaults}
+          addMode={!base?.name}
+          setSource={setSource}
+          setModified={setModified}
+          showDetails={false}
+        />
+      </AppPageCenter>
+    )
+  );
+});
+
+export const ManageSignatureSourceDetailRoute = createAppRoute({
+  component: ManageSignatureSourceDetailPage,
+
+  path: '/manage/source/:id',
+  params: s => ({
+    id: s.string('')
+  }),
+  search: s => ({
+    base: s.object(null as Partial<UpdateSource>).source('transient'),
+    defaults: s.object(null as Partial<UpdateSource>).source('transient'),
+    generatesSignatures: s.boolean(null as UpdateConfig['generates_signatures']).source('transient')
+  }),
+
+  ancestor: '/manage/sources',
+  shortname: location => [
+    'app_route.manage_signature_source_detail.shortname',
+    { ns: 'manageSignatureSources', id: location.path.id }
+  ],
+  fullname: location => [
+    'app_route.manage_signature_source_detail.fullname',
+    { ns: 'manageSignatureSources', id: location.path.id }
+  ],
+  shorticon: () => null,
+  fullicon: () => null,
+
+  disabled: () => false,
+  forbidden: (_location, config) => !config.user.roles.includes('signature_manage')
+});

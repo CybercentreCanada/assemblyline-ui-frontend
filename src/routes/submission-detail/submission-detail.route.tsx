@@ -38,7 +38,7 @@ import {
 } from '@mui/material';
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
-import { createAppRoute } from 'core/router';
+import { AppLink, createAppRoute, useAppLocation, useAppNavigate, useAppPathParams } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
 import { AppPageCenter } from 'core/template/branding/AppPageCenter';
 import useAssistant from 'layout/assistant/assistant.hooks';
@@ -57,7 +57,6 @@ import type { Attack, Tag } from 'models/base/tagging';
 import moment from 'moment';
 import { memo, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate, useParams } from 'react-router';
 import Detection from 'routes/file-detail/components/detection';
 import AISummarySection from 'routes/submission-detail/components/ai_summary';
 import AttackSection from 'routes/submission-detail/components/attack';
@@ -81,11 +80,6 @@ import VerdictBar from 'ui/VerdictBar';
 const NAMESPACE = '/live_submission';
 const MESSAGE_TIMEOUT = 5000;
 const OUTSTANDING_TRIGGER_COUNT = 4;
-
-type ParamProps = {
-  id: string;
-  fid?: string;
-};
 
 const resultReducer = (currentResults: MultipleKeys, newResults: MultipleKeys) => {
   if (newResults === null) return null;
@@ -115,13 +109,13 @@ const incrementReducer = (old: number, increment: number) => {
 export const SubmissionDetailPage = memo(() => {
   const { t, i18n } = useTranslation(['submissionDetail']);
   const theme = useTheme();
-  const navigate = useNavigate();
+  const navigate = useAppNavigate();
   const { apiCall } = useMyAPI();
   const { addInsight, removeInsight } = useAssistant();
   const { showSuccessMessage, showErrorMessage } = useMySnackbar();
   const { user: currentUser, configuration: systemConfig, settings } = useALContext();
   const { setHighlightMap } = useHighlighter();
-  const { id, fid } = useParams<ParamProps>();
+  const id = useAppPathParams<'/submission/detail/:id'>()?.id;
 
   const [submission, setSubmission] = useState<ParsedSubmission>(null);
   const [summary, setSummary] = useState<SubmissionSummary>(null);
@@ -151,6 +145,8 @@ export const SubmissionDetailPage = memo(() => {
   const [processedKeys, setProcessedKeys] = useReducer(messageReducer, []);
   const [liveResults, setLiveResults] = useReducer(resultReducer, null);
   const [loadTrigger, incrementLoadTrigger] = useReducer(incrementReducer, 0);
+
+  const fid = useAppLocation<'/file/detail/:id'>('to')(s => (s.route === '/file/detail/:id' ? s.path.id : null));
 
   const anchorRef = useRef<HTMLDivElement>(null);
 
@@ -477,6 +473,11 @@ export const SubmissionDetailPage = memo(() => {
   );
 
   const resetLiveMode = useCallback(() => {
+    if (loadInterval) {
+      clearInterval(loadInterval);
+      setLoadInterval(null);
+    }
+
     if (socket) {
       // Disconnect socket
       socket.disconnect();
@@ -494,7 +495,7 @@ export const SubmissionDetailPage = memo(() => {
       setLastSuccessfulTrigger(0);
       setWatchQueue(null);
     }
-  }, [socket]);
+  }, [loadInterval, socket]);
 
   const archive = useCallback(
     (
@@ -542,7 +543,7 @@ export const SubmissionDetailPage = memo(() => {
           setSummary(null);
           setTree(null);
           setTimeout(() => {
-            void navigate(`/submission/detail/${api_data.api_response.sid}`);
+            navigate.here().update({ route: '/submission/detail/:id', path: { id: api_data.api_response.sid } });
           }, 500);
         }
       });
@@ -564,7 +565,7 @@ export const SubmissionDetailPage = memo(() => {
             setSummary(null);
             setTree(null);
             setTimeout(() => {
-              void navigate(`/submission/detail/${api_data.api_response.sid}`);
+              navigate.here().update({ route: '/submission/detail/:id', path: { id: api_data.api_response.sid } });
             }, 500);
           }
         });
@@ -598,7 +599,7 @@ export const SubmissionDetailPage = memo(() => {
           showSuccessMessage(t('delete.success'));
           setDeleteDialog(false);
           setTimeout(() => {
-            void navigate('/submissions');
+            navigate.here().closePanel({ route: '/submissions' });
           }, 500);
         },
         onEnter: () => setWaitingDialog(true),
@@ -662,21 +663,26 @@ export const SubmissionDetailPage = memo(() => {
   };
 
   useEffect(() => {
+    let active = true;
+
     if (currentUser.roles.includes('submission_view')) {
       apiCall<Configuration>({
         url: '/api/v4/help/configuration/',
         onSuccess: api_data => {
+          if (!active) return;
           setConfiguration(api_data.api_response);
         }
       });
       apiCall<Submission>({
         url: `/api/v4/submission/${id}/`,
         onSuccess: api_data => {
+          if (!active) return;
           setSubmission(parseSubmissionErrors(api_data.api_response));
         }
       });
     }
     return () => {
+      active = false;
       setSubmission(null);
       setSummary(null);
       setTree(null);
@@ -703,6 +709,8 @@ export const SubmissionDetailPage = memo(() => {
   }, [id]);
 
   useEffect(() => {
+    let active = true;
+
     if (submission) {
       if (submission.state === 'completed') {
         if (socket) setNotifyFavicon();
@@ -710,6 +718,7 @@ export const SubmissionDetailPage = memo(() => {
         apiCall<SubmissionSummary>({
           url: `/api/v4/submission/summary/${id}/`,
           onSuccess: summ_data => {
+            if (!active) return;
             setHighlightMap(summ_data.api_response.map);
             setSummary(summ_data.api_response);
             if (summ_data.api_response.filtered) {
@@ -723,6 +732,7 @@ export const SubmissionDetailPage = memo(() => {
         apiCall<SubmissionTree>({
           url: `/api/v4/submission/tree/${id}/`,
           onSuccess: tree_data => {
+            if (!active) return;
             setTree(tree_data.api_response.tree);
             if (tree_data.api_response.filtered) {
               setFiltered(true);
@@ -755,6 +765,10 @@ export const SubmissionDetailPage = memo(() => {
       }
       setBaseFiles(submission.files.map(f => f.sha256));
     }
+
+    return () => {
+      active = false;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [submission, systemConfig]);
 
@@ -862,6 +876,53 @@ export const SubmissionDetailPage = memo(() => {
       socket.emit('listen', { wq_id: watchQueue, from_start: true });
     }
   }, [watchQueue, socket, handleErrorMessage]);
+
+  useEffect(() => {
+    if (fid) {
+      if (liveResults) {
+        const curFileLiveResults = [];
+        const curFileLiveErrors = [];
+        Object.entries(liveResults.result).forEach(([resultKey, result]) => {
+          if (resultKey.startsWith(fid)) {
+            curFileLiveResults.push(result);
+          }
+        });
+        Object.entries(liveResults.error).forEach(([errorKey, error]) => {
+          if (errorKey.startsWith(fid)) {
+            curFileLiveErrors.push(error);
+          }
+        });
+
+        curFileLiveResults.sort();
+        curFileLiveErrors.sort();
+
+        navigate.to<'/file/detail/:id'>({ replace: true }).update(s => ({
+          ...s,
+          search: {
+            name: s?.search?.name ?? null,
+            sid: submission?.sid ?? null,
+            metadata: submission?.metadata,
+            liveResultKeys: liveResultKeys,
+            liveErrors: curFileLiveErrors,
+            force: submission && submission.max_score < 0,
+            filetypeOverride: submission?.files?.[0]?.sha256 !== fid ? null : submission?.params?.filetype_override
+          }
+        }));
+      } else {
+        navigate.to<'/file/detail/:id'>({ replace: true }).update(s => ({
+          ...s,
+          search: {
+            name: s?.search?.name ?? null,
+            sid: submission?.sid ?? null,
+            metadata: submission?.metadata,
+            force: submission && submission.max_score < 0,
+            filetypeOverride: submission?.files?.[0]?.sha256 !== fid ? null : submission?.params?.filetype_override
+          }
+        }));
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fid, submission]);
 
   useEffect(() => {
     if (loadTrigger === 0) return;
@@ -1039,7 +1100,7 @@ export const SubmissionDetailPage = memo(() => {
       />
 
       <div ref={anchorRef} style={{ width: '100%' }} />
-      {outstandingOpen && outstanding && Object.keys(outstanding).length > 0 && (
+      {outstandingOpen && submission && submission.state !== 'completed' && (
         <Popper
           anchorEl={anchorRef.current}
           placement="bottom-end"
@@ -1071,23 +1132,29 @@ export const SubmissionDetailPage = memo(() => {
               </IconButton>
             }
           >
-            <span style={{ fontWeight: 500, textAlign: 'left' }}>{t('outstanding.title')}</span>
-            <Grid container style={{ marginTop: theme.spacing(1) }}>
-              <Grid size={{ xs: 6 }}>
-                <b>{t('outstanding.services')}</b>
-              </Grid>
-              <Grid size={{ xs: 6 }}>
-                <b>{t('outstanding.files')}</b>
-              </Grid>
-            </Grid>
-            {Object.keys(outstanding).map(service => (
-              <Grid key={service} container>
-                <Grid size={{ xs: 6 }}>
-                  <b>{service}</b>
+            {outstanding && Object.keys(outstanding).length > 0 ? (
+              <>
+                <span style={{ fontWeight: 500, textAlign: 'left' }}>{t('outstanding.title')}</span>
+                <Grid container style={{ marginTop: theme.spacing(1) }}>
+                  <Grid size={{ xs: 6 }}>
+                    <b>{t('outstanding.services')}</b>
+                  </Grid>
+                  <Grid size={{ xs: 6 }}>
+                    <b>{t('outstanding.files')}</b>
+                  </Grid>
                 </Grid>
-                <Grid size={{ xs: 6 }}>{outstanding[service]}</Grid>
-              </Grid>
-            ))}
+                {Object.keys(outstanding).map(service => (
+                  <Grid key={service} container>
+                    <Grid size={{ xs: 6 }}>
+                      <b>{service}</b>
+                    </Grid>
+                    <Grid size={{ xs: 6 }}>{outstanding[service]}</Grid>
+                  </Grid>
+                ))}
+              </>
+            ) : (
+              <span style={{ fontWeight: 500, textAlign: 'left' }}>{t('outstanding.empty')}</span>
+            )}
           </Alert>
         </Popper>
       )}
@@ -1180,15 +1247,19 @@ export const SubmissionDetailPage = memo(() => {
                     <List disablePadding>
                       {submission?.files?.[0]?.sha256 && (
                         <ListItemButton
-                          component={Link}
-                          to={`/submit?hash=${submission.files[0].sha256}`}
-                          state={{
-                            c12n: submission.classification,
-                            metadata: submission.metadata,
-                            params: {
-                              filetype_override: submission?.params?.filetype_override
-                            }
-                          }}
+                          component={AppLink}
+                          nav={nav =>
+                            nav.to().create({
+                              route: '/submit',
+                              search: {
+                                classification: submission.classification,
+                                filetypeOverride: submission?.params?.filetype_override,
+                                hash: submission.files[0].sha256,
+                                metadata: submission.metadata
+                              }
+                            })
+                          }
+                          navDeps={[submission.files, submission.classification, submission.metadata]}
                           dense
                           onClick={() => setResubmitAnchor(null)}
                         >
@@ -1245,14 +1316,13 @@ export const SubmissionDetailPage = memo(() => {
             </IconButton>
 
             <IconButton
-              component={Link}
               size="large"
               tooltip={t('report_view')}
               {...(!submission
                 ? { loading: true }
                 : {
                     preventRender: submission.state !== 'completed',
-                    to: `/submission/report/${submission.sid}`
+                    nav: nav => nav.here().update({ route: '/submission/report/:id', path: { id: submission.sid } })
                   })}
             >
               <ChromeReaderModeOutlinedIcon />
@@ -1265,16 +1335,19 @@ export const SubmissionDetailPage = memo(() => {
               <Typography variant="caption" component={'div'}>
                 <i>
                   <span>{t('psid')}: </span>
-                  <Link
+                  <AppLink
                     style={{ textDecoration: 'none', color: theme.palette.primary.main }}
-                    to={`/submission/detail/${submission.params.psid}`}
+                    nav={nav =>
+                      nav.to().create({ route: '/submission/detail/:id', path: { id: submission.params.psid } })
+                    }
+                    navDeps={[submission.params.psid]}
                   >
                     {submission.params.psid}
-                  </Link>
+                  </AppLink>
                 </i>
               </Typography>
             )}
-            {socket && (
+            {submission && submission.state !== 'completed' && (
               <div
                 style={{
                   width: '100%',
@@ -1285,7 +1358,6 @@ export const SubmissionDetailPage = memo(() => {
                 }}
               >
                 <Button
-                  disabled
                   sx={{
                     color: `${theme.palette.mode === 'dark' ? theme.palette.primary.light : theme.palette.primary.dark} !important`,
                     display: 'flex',
@@ -1295,12 +1367,8 @@ export const SubmissionDetailPage = memo(() => {
                     textTransform: 'none',
                     width: '100%'
                   }}
-                  {...(outstanding &&
-                    Object.keys(outstanding).length > 0 && {
-                      disabled: false,
-                      tooltip: t('outstanding_services.show'),
-                      onClick: () => setOutstandingOpen(true)
-                    })}
+                  tooltip={t('outstanding_services.show')}
+                  onClick={() => setOutstandingOpen(true)}
                 >
                   {liveStatus === 'processing' ? (
                     <PlayCircleOutlineIcon
@@ -1464,7 +1532,7 @@ export const SubmissionDetailPage = memo(() => {
           sid={id}
           baseFiles={baseFiles}
           force={submission && submission.max_score < 0}
-          filetype_override={submission?.params?.filetype_override}
+          filetypeOverride={submission?.params?.filetype_override}
         />
       </div>
     </AppPageCenter>

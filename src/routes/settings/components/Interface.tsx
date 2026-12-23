@@ -37,9 +37,7 @@ export const InterfaceSection = React.memo(() => {
     ];
   }, [configuration, t]);
 
-  if (!configuration || !settings) return null;
-
-  return (
+  return !configuration || !settings ? null : (
     <form.Subscribe selector={state => [state.values.state.loading, state.values.state.disabled] as const}>
       {([loading, disabled]) => (
         <div style={{ display: 'flex', flexDirection: 'column', rowGap: theme.spacing(0.5) }}>

@@ -1,50 +1,34 @@
 import BlockIcon from '@mui/icons-material/Block';
 import FingerprintOutlinedIcon from '@mui/icons-material/FingerprintOutlined';
 import RecordVoiceOverOutlinedIcon from '@mui/icons-material/RecordVoiceOverOutlined';
-import { useMediaQuery, useTheme } from '@mui/material';
+import { useTheme } from '@mui/material';
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
-import { createAppRoute } from 'core/router';
+import { createAppRoute, useAppNavigate, useAppSearchSnapshot } from 'core/router';
 import { AppPageContainer } from 'core/template/branding/AppPageContainer';
 import { AppPageFullWidth } from 'core/template/branding/AppPageFullWidth';
-import { createSearchParams, SearchParamsProvider, useSearchParams } from 'features/search-params';
 import type { SearchResult } from 'models/api/search';
 import type { IndexDefinition } from 'models/api/user';
 import type { Signature } from 'models/base/signature';
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useLocation, useNavigate } from 'react-router';
-import SignaturesTable from 'routes/search/components/signatures';
+import { SignaturesTable } from 'routes/search/components/signatures';
 import { FileDownloader } from 'ui/buttons/FileDownloader';
 import { PageHeader } from 'ui/layouts/PageHeader';
 import { DEFAULT_SUGGESTION } from 'ui/SearchBar/search-textfield';
 import SearchHeader from 'ui/SearchBar/SearchHeader';
 
-export const SIGNATURES_PARAMS = createSearchParams(p => ({
-  query: p.string(''),
-  offset: p.number(0).min(0).source('transient').ephemeral(),
-  rows: p.number(25).locked().source('transient').ephemeral(),
-  sort: p.string('type asc').ephemeral(),
-  filters: p.filters([]),
-  track_total_hits: p.number(10000).nullable().ephemeral(),
-  refresh: p.boolean(false).source('transient').ephemeral()
-}));
-
-export type SignaturesParams = typeof SIGNATURES_PARAMS;
-
-export const ManageSignaturesContent = memo(() => {
+export const ManageSignaturesPage = memo(() => {
   const { t } = useTranslation(['manageSignatures']);
   const theme = useTheme();
-  const location = useLocation();
-  const navigate = useNavigate();
+  const navigate = useAppNavigate<'/manage/signatures'>();
+  const search = useAppSearchSnapshot<'/manage/signatures'>();
   const { apiCall } = useMyAPI();
+
   const { indexes, user: currentUser } = useALContext();
-  const { search, setSearchParams, setSearchObject } = useSearchParams<SignaturesParams>();
 
   const [signatureResults, setSignatureResults] = useState<SearchResult<Signature>>(null);
   const [searching, setSearching] = useState<boolean>(false);
-
-  const isXL = useMediaQuery(theme.breakpoints.only('xl'));
 
   const suggestions = useMemo<IndexDefinition>(
     () => ({ ...indexes.signature, ...DEFAULT_SUGGESTION }),
@@ -62,12 +46,17 @@ export const ManageSignaturesContent = memo(() => {
 
   const handleToggleFilter = useCallback(
     (filter: string) => {
-      setSearchObject(o => {
-        const filters = o.filters.includes(filter) ? o.filters.filter(f => f !== filter) : [...o.filters, filter];
-        return { ...o, offset: 0, filters };
-      });
+      navigate.here<'/manage/signatures'>().update(s => ({
+        ...s,
+        search: {
+          ...s.search,
+          filters: s.search.filters.includes(filter)
+            ? s.search.filters.filter(f => f !== filter)
+            : [...s.search.filters, filter]
+        }
+      }));
     },
-    [setSearchObject]
+    [navigate]
   );
 
   const handleReload = useCallback(
@@ -90,12 +79,6 @@ export const ManageSignaturesContent = memo(() => {
     [currentUser.roles]
   );
 
-  const setSignatureID = useCallback(
-    (sig_id: string) => navigate(`${location.pathname}${location.search || ''}#${sig_id}`),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [location.search]
-  );
-
   useEffect(() => {
     handleReload(search);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -103,14 +86,15 @@ export const ManageSignaturesContent = memo(() => {
 
   useEffect(() => {
     function reload() {
-      setSearchObject(o => ({ ...o, offset: 0, refresh: !o.refresh }));
+      navigate
+        .here<'/manage/signatures'>()
+        .update(s => ({ ...s, search: { ...s.search, offset: 0, refresh: !s.search.refresh } }));
     }
-
     window.addEventListener('reloadSignatures', reload);
     return () => {
       window.removeEventListener('reloadSignatures', reload);
     };
-  }, [setSearchObject]);
+  }, [navigate]);
 
   return (
     <AppPageFullWidth>
@@ -139,7 +123,11 @@ export const ManageSignaturesContent = memo(() => {
                 ? t(`filtered${signatureResults?.total === 1 ? '' : 's'}`)
                 : t(`total${signatureResults?.total === 1 ? '' : 's'}`)
             }
-            onChange={v => setSearchParams(v)}
+            onChange={v =>
+              navigate
+                .here()
+                .update(s => ({ ...s, search: { ...s.search, ...ManageSignaturesRoute.search.full(v).toObject() } }))
+            }
             paramDefaults={search.defaults().toObject()}
             searchInputProps={{ placeholder: t('filter'), options: suggestions }}
             actionProps={[
@@ -171,19 +159,11 @@ export const ManageSignaturesContent = memo(() => {
       </AppPageContainer>
 
       <div style={{ paddingTop: theme.spacing(2), paddingLeft: theme.spacing(0.5), paddingRight: theme.spacing(0.5) }}>
-        <SignaturesTable signatureResults={signatureResults} setSignatureID={setSignatureID} />
+        <SignaturesTable signatureResults={signatureResults} />
       </div>
     </AppPageFullWidth>
   );
 });
-
-ManageSignaturesContent.displayName = 'ManageSignaturesContent';
-
-export const ManageSignaturesPage = memo(() => (
-  <SearchParamsProvider params={SIGNATURES_PARAMS}>
-    <ManageSignaturesContent />
-  </SearchParamsProvider>
-));
 
 ManageSignaturesPage.displayName = 'ManageSignaturesPage';
 

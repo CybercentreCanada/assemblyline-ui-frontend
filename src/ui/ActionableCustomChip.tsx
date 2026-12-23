@@ -2,6 +2,7 @@ import useALContext from 'core/config/useALContext';
 import useExternalLookup from 'layout/external-lookup/external-lookup.hooks';
 import type { ExternalLinkType } from 'models/base/config';
 import React, { useCallback, useState } from 'react';
+import type { SearchIndex } from 'ui/ActionMenu';
 import ActionMenu from 'ui/ActionMenu';
 import type { CustomChipProps } from 'ui/CustomChip';
 import CustomChip from 'ui/CustomChip';
@@ -12,7 +13,7 @@ export type ActionableCustomChipProps = CustomChipProps & {
   category?: ExternalLinkType;
   classification?: string;
   data_type?: string;
-  index?: string;
+  index?: SearchIndex | null;
   label?: string;
   value?: string;
 };

@@ -47,9 +47,7 @@ export const SubmissionOptionsSection = React.memo(() => {
     return configuration.submission.max_dtl !== 0 ? configuration.submission.max_dtl : 365;
   }, [configuration]);
 
-  if (!configuration || !c12nDef) return null;
-
-  return (
+  return !configuration || !c12nDef ? null : (
     <form.Subscribe
       selector={state =>
         [state.values.state.customize, state.values.state.disabled, state.values.state.loading] as const

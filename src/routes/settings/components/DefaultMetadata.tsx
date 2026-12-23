@@ -11,9 +11,8 @@ export const DefaultMetadataSection = memo(() => {
   const { settings } = useALContext();
 
   const metadata = settings?.default_metadata;
-  if (!metadata || Object.keys(metadata || {}).length === 0) return null;
 
-  return (
+  return !metadata || Object.keys(metadata || {}).length === 0 ? null : (
     <div
       style={{
         display: 'flex',

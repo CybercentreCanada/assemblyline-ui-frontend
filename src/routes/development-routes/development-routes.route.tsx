@@ -4,7 +4,6 @@ import { createAppRoute, useAppLocationParamStore } from 'core/router';
 import { AppPageFullWidth } from 'core/template/branding/AppPageFullWidth';
 import { memo, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Navigate } from 'react-router';
 import type { DevelopmentRoutesTableRowData } from 'routes/development-routes';
 import { DevelopmentRoutesTable, toRouteTableRow } from 'routes/development-routes';
 import { PageHeader } from 'ui/layouts/PageHeader';
@@ -31,9 +30,7 @@ export const DevelopmentRoutesPage = memo(() => {
     [appConfig, notAllowed, routes]
   );
 
-  return notAllowed ? (
-    <Navigate to="/forbidden" replace />
-  ) : (
+  return (
     <AppPageFullWidth>
       <PageHeader primary={t('page.title')} secondary={t('page.registered_routes', { count: rows.length })} />
       <DevelopmentRoutesTable rows={rows} />

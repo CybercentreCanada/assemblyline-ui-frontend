@@ -3,7 +3,7 @@ import VerifiedUserOutlinedIcon from '@mui/icons-material/VerifiedUserOutlined';
 import { Dialog, DialogActions, DialogContent, DialogTitle, Skeleton, useTheme } from '@mui/material';
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
-import { createAppRoute } from 'core/router';
+import { createAppRoute, useAppBlocker } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
 import { AppPageFullSize } from 'core/template/branding/AppPageFullSize';
 import { useAppTheme } from 'core/template/components/app/hooks';
@@ -12,7 +12,6 @@ import { useTranslation } from 'react-i18next';
 import ReactResizeDetector from 'react-resize-detector';
 import { Button } from 'ui/buttons/Button';
 import { PageHeader } from 'ui/layouts/PageHeader';
-import { RouterPrompt } from 'ui/RouterPrompt';
 
 loader.config({ paths: { vs: '/cdn/monaco_0.35.0/vs' } });
 
@@ -30,6 +29,11 @@ export const AdminTagSafelistPage = memo(() => {
 
   const containerEL = useRef<HTMLDivElement>(null);
   const containerDialogEL = useRef<HTMLDivElement>(null);
+
+  useAppBlocker(
+    () => (tagSafelist !== originalTagSafelist ? 'unsaved_changes' : null),
+    [tagSafelist, originalTagSafelist]
+  );
 
   useEffect(() => {
     if (currentUser.is_admin) {
@@ -75,9 +79,7 @@ export const AdminTagSafelistPage = memo(() => {
   };
 
   return (
-    <AppPageFullSize margin={4}>
-      <RouterPrompt when={tagSafelist !== originalTagSafelist} />
-
+    <AppPageFullSize>
       <PageHeader
         primary={t('title')}
         slotProps={{

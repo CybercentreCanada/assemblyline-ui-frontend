@@ -1,64 +1,47 @@
 import KeyOutlinedIcon from '@mui/icons-material/KeyOutlined';
 import PersonIcon from '@mui/icons-material/Person';
-import { Grid, useTheme } from '@mui/material';
-import Typography from '@mui/material/Typography';
+import { Grid, Typography, useTheme } from '@mui/material';
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
-import { createAppRoute } from 'core/router';
+import { createAppRoute, useAppNavigate, useAppSearchSnapshot } from 'core/router';
 import { AppPageContainer } from 'core/template/branding/AppPageContainer';
 import { AppPageFullWidth } from 'core/template/branding/AppPageFullWidth';
-import { createSearchParams, SearchParamsProvider, useSearchParams } from 'features/search-params';
 import type { SearchResult } from 'models/api/search';
 import type { IndexDefinition } from 'models/api/user';
 import type { ApiKey } from 'models/base/user';
 import { memo, useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useLocation, useNavigate } from 'react-router';
-import ApikeysTable from 'routes/search/components/apikeys';
+import { ApikeysTable } from 'routes/search/components/apikeys';
 import { safeFieldValue } from 'shared/utils/utils';
-import SearchHeader from 'ui/SearchBar/SearchHeader';
 import { DEFAULT_SUGGESTION } from 'ui/SearchBar/search-textfield';
+import SearchHeader from 'ui/SearchBar/SearchHeader';
 
-const API_KEYS_PARAMS = createSearchParams(p => ({
-  query: p.string(''),
-  offset: p.number(0).min(0).source('transient').ephemeral(),
-  rows: p.number(25).locked().source('transient').ephemeral(),
-  sort: p.string(null).ephemeral(),
-  filters: p.filters([]),
-  track_total_hits: p.number(10000).nullable().ephemeral(),
-  refresh: p.boolean(false).source('transient').ephemeral()
-}));
-
-export type APIKeysParams = typeof API_KEYS_PARAMS;
-
-const AdminAPIKeysContent = memo(() => {
+export const AdminAPIKeysPage = memo(() => {
   const { t } = useTranslation(['adminAPIkeys']);
-  const location = useLocation();
-  const navigate = useNavigate();
+  const navigate = useAppNavigate<'/admin/apikeys'>();
+  const search = useAppSearchSnapshot<'/admin/apikeys'>();
   const theme = useTheme();
   const { apiCall } = useMyAPI();
   const { user: currentUser } = useALContext();
-  const { search, setSearchParams, setSearchObject } = useSearchParams<APIKeysParams>();
 
   const [apikeySearchResults, setApikeySearchResults] = useState<SearchResult<ApiKey>>(null);
   const [searching, setSearching] = useState<boolean>(false);
   const [suggestions, setSuggestions] = useState<IndexDefinition>(DEFAULT_SUGGESTION);
 
-  const setApikeyID = useCallback(
-    (key_id: string) => {
-      void navigate(`${location.pathname}${location.search || ''}#${key_id}`);
-    },
-    [location.pathname, location.search, navigate]
-  );
-
   const handleToggleFilter = useCallback(
     (filter: string) => {
-      setSearchObject(o => {
-        const filters = o.filters.includes(filter) ? o.filters.filter(f => f !== filter) : [...o.filters, filter];
-        return { ...o, offset: 0, filters };
-      });
+      navigate.here().update(s => ({
+        ...s,
+        search: {
+          ...s,
+          offset: 0,
+          filters: s.search.filters.includes(filter)
+            ? s.search.filters.filter(f => f !== filter)
+            : [...s.search.filters, filter]
+        }
+      }));
     },
-    [setSearchObject]
+    [navigate]
   );
 
   const handleReload = useCallback(
@@ -99,14 +82,14 @@ const AdminAPIKeysContent = memo(() => {
 
   useEffect(() => {
     function reload() {
-      setSearchObject(o => ({ ...o, offset: 0, refresh: !o.refresh }));
+      navigate.here().update(s => ({ ...s, search: { ...s.search, offset: 0, refresh: !s.search.refresh } }));
     }
 
-    window.addEventListener('reloadAPIKeys', reload);
+    window.addEventListener('reloadAdminAPIKeys', reload);
     return () => {
-      window.removeEventListener('reloadAPIKeys', reload);
+      window.removeEventListener('reloadAdminAPIKeys', reload);
     };
-  }, [setSearchObject]);
+  }, [navigate]);
 
   return (
     <AppPageFullWidth>
@@ -129,7 +112,11 @@ const AdminAPIKeysContent = memo(() => {
                 ? t(`filtered${apikeySearchResults?.total === 1 ? '' : 's'}`)
                 : t(`total${apikeySearchResults?.total === 1 ? '' : 's'}`)
             }
-            onChange={v => setSearchParams(v)}
+            onChange={v =>
+              navigate
+                .here()
+                .update(s => ({ ...s, search: { ...s.search, ...AdminAPIKeysRoute.search.full(v).toObject() } }))
+            }
             paramDefaults={search.defaults().toObject()}
             searchInputProps={{ placeholder: t('filter'), options: suggestions }}
             actionProps={[
@@ -151,19 +138,11 @@ const AdminAPIKeysContent = memo(() => {
       </AppPageContainer>
 
       <div style={{ paddingTop: theme.spacing(2), paddingLeft: theme.spacing(0.5), paddingRight: theme.spacing(0.5) }}>
-        <ApikeysTable apikeySearchResults={apikeySearchResults} setApikeyID={setApikeyID} />
+        <ApikeysTable apikeySearchResults={apikeySearchResults} />
       </div>
     </AppPageFullWidth>
   );
 });
-
-AdminAPIKeysContent.displayName = 'AdminAPIKeysContent';
-
-export const AdminAPIKeysPage = memo(() => (
-  <SearchParamsProvider params={API_KEYS_PARAMS}>
-    <AdminAPIKeysContent />
-  </SearchParamsProvider>
-));
 
 AdminAPIKeysPage.displayName = 'AdminAPIKeysPage';
 

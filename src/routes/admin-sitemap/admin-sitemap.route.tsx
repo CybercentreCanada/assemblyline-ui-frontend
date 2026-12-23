@@ -45,9 +45,8 @@ const StyledTableCell = memo(
 export const AdminSiteMapPage = memo(() => {
   const { t } = useTranslation(['adminSiteMap']);
   const theme = useTheme();
-  const { configuration } = useALContext();
+  const { configuration, user: currentUser } = useALContext();
   const { apiCall } = useMyAPI();
-  const { user: currentUser } = useALContext();
 
   const [siteMap, setSiteMap] = useState<SiteMapResponse>(null);
 

@@ -1,46 +1,27 @@
 import AddCircleOutlineOutlinedIcon from '@mui/icons-material/AddCircleOutlineOutlined';
 import CardMembershipOutlinedIcon from '@mui/icons-material/CardMembershipOutlined';
-import CheckIcon from '@mui/icons-material/Check';
 import CodeOutlinedIcon from '@mui/icons-material/CodeOutlined';
 import DnsOutlinedIcon from '@mui/icons-material/DnsOutlined';
 import FingerprintOutlinedIcon from '@mui/icons-material/FingerprintOutlined';
 import NoEncryptionOutlinedIcon from '@mui/icons-material/NoEncryptionOutlined';
-import RemoveCircleOutlineOutlinedIcon from '@mui/icons-material/RemoveCircleOutlineOutlined';
 import SyncOutlinedIcon from '@mui/icons-material/SyncOutlined';
 import SystemUpdateAltIcon from '@mui/icons-material/SystemUpdateAlt';
-import ToggleOffOutlinedIcon from '@mui/icons-material/ToggleOffOutlined';
-import ToggleOnIcon from '@mui/icons-material/ToggleOn';
 import VpnKeyOutlinedIcon from '@mui/icons-material/VpnKeyOutlined';
-import {
-  Card,
-  Collapse,
-  Divider,
-  Grid,
-  IconButton,
-  Skeleton,
-  styled,
-  Tooltip,
-  Typography,
-  useMediaQuery,
-  useTheme
-} from '@mui/material';
+import { Card, Collapse, Divider, Grid, Skeleton, styled, Tooltip, Typography, useTheme } from '@mui/material';
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
-import { createAppRoute } from 'core/router';
+import { createAppRoute, useAppNavigate } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
 import { AppPageFullWidth } from 'core/template/branding/AppPageFullWidth';
 import type { UpdateConfig, UpdateSource } from 'models/base/service';
 import { DEFAULT_SOURCE } from 'models/base/service';
-import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
+import React, { memo, useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DiGitBranch } from 'react-icons/di';
-import { Link } from 'react-router';
-import { SourceDetail } from 'routes/manage-signature-source-detail/manage-signature-source-detail.route';
+import { IconButton } from 'ui/buttons/IconButton';
 import Classification from 'ui/Classification';
-import ConfirmationDialog from 'ui/ConfirmationDialog';
 import { PageHeader } from 'ui/layouts/PageHeader';
 import Moment from 'ui/Moment';
-import { RouterPrompt } from 'ui/RouterPrompt';
 
 const CardCaption = memo(
   styled('div')(() => ({
@@ -53,216 +34,6 @@ const CardCaption = memo(
 );
 
 const isSourceUpdating = (source: UpdateSource) => source.status.state === 'UPDATING';
-const queueSourceUpdate = (source: UpdateSource) => ({
-  ...source,
-  status: { ...source.status, state: 'UPDATING', message: 'Queued for update..' }
-});
-
-type SourceDetailDrawerProps = {
-  service: string;
-  base: UpdateSource;
-  defaults: UpdateSource;
-  generatesSignatures: UpdateConfig['generates_signatures'];
-  onClose?: () => void;
-};
-
-export const SourceDetailDrawer = memo(
-  ({ service, base, defaults, onClose, generatesSignatures }: SourceDetailDrawerProps) => {
-    const { t } = useTranslation(['manageSignatureSources']);
-    const theme = useTheme();
-    const { apiCall } = useMyAPI();
-    const { c12nDef } = useALContext();
-    const { showSuccessMessage } = useMySnackbar();
-
-    const [source, setSource] = useState<UpdateSource>(null);
-    const [modified, setModified] = useState<boolean>(false);
-    const [deleteDialog, setDeleteDialog] = useState<boolean>(false);
-    const [buttonLoading, setButtonLoading] = useState<boolean>(false);
-
-    const isXL = useMediaQuery(theme.breakpoints.only('xl'));
-
-    useEffect(() => {
-      if (base) {
-        setSource({ ...DEFAULT_SOURCE, default_classification: c12nDef.UNRESTRICTED, ...base });
-      } else {
-        setSource({ ...DEFAULT_SOURCE, default_classification: c12nDef.UNRESTRICTED });
-      }
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [base]);
-
-    const saveChanges = () => {
-      apiCall({
-        method: base?.name ? 'POST' : 'PUT',
-        url: base?.name
-          ? `/api/v4/signature/sources/${service}/${encodeURIComponent(source.name)}/`
-          : `/api/v4/signature/sources/${service}/`,
-        body: source,
-        onSuccess: () => {
-          showSuccessMessage(t(base?.name ? 'change.success' : 'add.success'));
-          setModified(false);
-          if (!base || !isXL) onClose();
-          setTimeout(() => window.dispatchEvent(new CustomEvent('reloadUpdateSources')), 1000);
-        },
-        onEnter: () => setButtonLoading(true),
-        onExit: () => setButtonLoading(false)
-      });
-    };
-
-    const deleteSource = () => setDeleteDialog(true);
-
-    const executeDeleteSource = () => {
-      onClose();
-      apiCall({
-        url: `/api/v4/signature/sources/${service}/${encodeURIComponent(source.name)}/`,
-        method: 'DELETE',
-        onSuccess: () => {
-          showSuccessMessage(t('delete.success'));
-          setTimeout(() => window.dispatchEvent(new CustomEvent('reloadUpdateSources')), 1000);
-        },
-        onEnter: () => setButtonLoading(true),
-        onExit: () => setButtonLoading(false)
-      });
-    };
-
-    const triggerSourceUpdate = () => {
-      apiCall({
-        method: 'PUT',
-        url: `/api/v4/signature/sources/update/${service}/?sources=${encodeURIComponent(source.name)}`,
-        onSuccess: () => {
-          showSuccessMessage(`${t('update.response.success')}: ${source.name} (${service})`);
-          setSource(queueSourceUpdate(source));
-          setTimeout(() => window.dispatchEvent(new CustomEvent('reloadUpdateSources')), 500);
-        }
-      });
-    };
-
-    const toggleSource = () => {
-      apiCall({
-        method: 'PUT',
-        url: `/api/v4/signature/sources/enable/${service}/${encodeURIComponent(source.name)}/`,
-        body: { enabled: !source.enabled },
-        onSuccess: () => {
-          setSource({ ...source, enabled: !source.enabled });
-          setTimeout(() => window.dispatchEvent(new CustomEvent('reloadUpdateSources')), 100);
-        }
-      });
-    };
-
-    const saveEnabled = source?.name && source?.uri && modified && !buttonLoading;
-
-    return (
-      source && (
-        <div style={{ paddingTop: theme.spacing(2) }}>
-          <ConfirmationDialog
-            open={deleteDialog}
-            handleClose={() => setDeleteDialog(false)}
-            handleAccept={executeDeleteSource}
-            title={t('delete.title')}
-            cancelText={t('delete.cancelText')}
-            acceptText={t('delete.acceptText')}
-            text={t('delete.text')}
-            waiting={buttonLoading}
-          />
-
-          <PageHeader
-            primary={service}
-            secondary={`${t(base ? 'editing_source' : 'adding_source')}${base ? ` (${base.name})` : ''}`}
-            slotProps={{
-              root: { style: { marginBottom: theme.spacing(2) } }
-            }}
-            actions={
-              <>
-                {base && (
-                  <Tooltip key="enabled" title={t(source.enabled ? 'disable' : 'enable')}>
-                    <IconButton onClick={toggleSource} size="large">
-                      {source.enabled ? <ToggleOnIcon /> : <ToggleOffOutlinedIcon />}
-                    </IconButton>
-                  </Tooltip>
-                )}
-                {base && generatesSignatures && (
-                  <Tooltip key="view" title={t('view_signatures')}>
-                    <IconButton
-                      style={{
-                        color: theme.palette.mode === 'dark' ? '#F' : '#0'
-                      }}
-                      component={Link}
-                      to={`/manage/signatures/?query=${encodeURIComponent(
-                        `type:${service.toLowerCase()} AND source:${source.name}`
-                      )}`}
-                      size="large"
-                    >
-                      <FingerprintOutlinedIcon />
-                    </IconButton>
-                  </Tooltip>
-                )}
-                {base && (
-                  <Tooltip key="update" title={t('update')}>
-                    <IconButton
-                      style={{
-                        color: isSourceUpdating(source)
-                          ? theme.palette.action.disabled
-                          : theme.palette.mode === 'dark'
-                            ? theme.palette.info.light
-                            : theme.palette.info.dark
-                      }}
-                      disabled={isSourceUpdating(source)}
-                      onClick={triggerSourceUpdate}
-                      size="large"
-                    >
-                      <SystemUpdateAltIcon />
-                    </IconButton>
-                  </Tooltip>
-                )}
-                <Tooltip key="save" title={t(base ? 'change.save' : 'add.save')}>
-                  <IconButton
-                    style={{
-                      color: saveEnabled
-                        ? theme.palette.mode === 'dark'
-                          ? theme.palette.success.light
-                          : theme.palette.success.dark
-                        : theme.palette.grey[750]
-                    }}
-                    onClick={saveChanges}
-                    disabled={!saveEnabled}
-                    size="large"
-                  >
-                    <CheckIcon />
-                  </IconButton>
-                </Tooltip>
-                {base && (
-                  <Tooltip key="removve" title={t('delete')}>
-                    <IconButton
-                      style={{
-                        color: theme.palette.mode === 'dark' ? theme.palette.error.light : theme.palette.error.dark
-                      }}
-                      onClick={deleteSource}
-                      size="large"
-                    >
-                      <RemoveCircleOutlineOutlinedIcon />
-                    </IconButton>
-                  </Tooltip>
-                )}
-              </>
-            }
-          />
-
-          <SourceDetail
-            source={source}
-            defaults={defaults}
-            addMode={!base?.name}
-            setSource={setSource}
-            setModified={setModified}
-            showDetails={false}
-          />
-
-          <RouterPrompt when={modified} />
-        </div>
-      )
-    );
-  }
-);
-
-SourceDetailDrawer.displayName = 'SourceDetailDrawer';
 
 type SourceCardProps = {
   service: string;
@@ -370,10 +141,15 @@ export const SourceCard = memo(
                   {generatesSignatures && (
                     <Tooltip title={t('view_signatures')}>
                       <IconButton
-                        component={Link}
-                        to={`/manage/signatures/?query=${encodeURIComponent(
-                          `type:${service.toLowerCase()} AND source:${source.name}`
-                        )}`}
+                        nav={nav =>
+                          nav.to().create({
+                            route: '/manage/signatures',
+                            search: {
+                              query: `type:${service.toLowerCase()} AND source:${source.name}`
+                            }
+                          })
+                        }
+                        navDeps={[service, source.name]}
                         style={{
                           color: theme.palette.mode === 'dark' ? '#FFFFFF' : '#000000'
                         }}
@@ -482,6 +258,7 @@ export const ServiceDetail = memo(
   ({ service, sources, generatesSignatures, updateIntervalSeconds, defaultPattern }: ServiceDetailProps) => {
     const { t } = useTranslation(['manageSignatureSources']);
     const theme = useTheme();
+    const navigate = useAppNavigate<'/manage/sources'>();
     const { c12nDef } = useALContext();
     const { apiCall } = useMyAPI();
     const { showSuccessMessage } = useMySnackbar();
@@ -499,89 +276,120 @@ export const ServiceDetail = memo(
       });
     };
 
-    return useMemo(
-      () => (
-        <div style={{ paddingTop: theme.spacing(2) }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <div>
-              <Typography
-                variant="h6"
-                onClick={() => {
-                  setOpen(!open);
+    return (
+      <div style={{ paddingTop: theme.spacing(2) }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div>
+            <Typography
+              variant="h6"
+              onClick={() => {
+                setOpen(!open);
+              }}
+              sx={{
+                cursor: 'pointer',
+                '&:hover, &:focus': {
+                  color: theme.palette.text.secondary
+                }
+              }}
+            >
+              {service}
+            </Typography>
+          </div>
+          <div style={{ paddingRight: '8px' }}>
+            <Tooltip title={t('add_source')}>
+              <IconButton
+                style={{
+                  color: theme.palette.mode === 'dark' ? theme.palette.success.light : theme.palette.success.dark,
+                  margin: '-4px 0'
                 }}
-                sx={{
-                  cursor: 'pointer',
-                  '&:hover, &:focus': {
-                    color: theme.palette.text.secondary
-                  }
-                }}
+                onClick={() =>
+                  navigate.to().create({
+                    route: '/manage/source/:id',
+                    path: { id: service },
+                    search: {
+                      base: {
+                        ...DEFAULT_SOURCE,
+                        update_interval: updateIntervalSeconds,
+                        default_classification: c12nDef.UNRESTRICTED,
+                        pattern: defaultPattern
+                      },
+                      defaults: {
+                        update_interval: updateIntervalSeconds,
+                        default_classification: c12nDef.UNRESTRICTED,
+                        pattern: defaultPattern
+                      },
+                      generatesSignatures
+                    }
+                  })
+                }
+                size="large"
               >
-                {service}
-              </Typography>
-            </div>
-            <div style={{ paddingRight: '8px' }}>
-              <Tooltip title={t('add_source')}>
+                <AddCircleOutlineOutlinedIcon />
+              </IconButton>
+            </Tooltip>
+            {generatesSignatures && (
+              <Tooltip title={t('view_signatures')}>
                 <IconButton
+                  nav={nav =>
+                    nav.to().create({ route: '/manage/signatures', search: { query: `type:${service.toLowerCase()}` } })
+                  }
+                  navDeps={[service]}
                   style={{
-                    color: theme.palette.mode === 'dark' ? theme.palette.success.light : theme.palette.success.dark,
-                    margin: '-4px 0'
+                    color: theme.palette.mode === 'dark' ? '#FFFFFF' : '#000000'
                   }}
                   size="large"
                 >
-                  <AddCircleOutlineOutlinedIcon />
+                  <FingerprintOutlinedIcon />
                 </IconButton>
               </Tooltip>
-              {generatesSignatures && (
-                <Tooltip title={t('view_signatures')}>
-                  <IconButton
-                    component={Link}
-                    to={`/manage/signatures/?query=${encodeURIComponent(`type:${service.toLowerCase()}`)}`}
-                    style={{
-                      color: theme.palette.mode === 'dark' ? '#FFFFFF' : '#000000'
-                    }}
-                    size="large"
-                  >
-                    <FingerprintOutlinedIcon />
-                  </IconButton>
-                </Tooltip>
-              )}
-              {sources.length !== 0 && (
-                <Tooltip title={t('update_all')}>
-                  <IconButton
-                    style={{
-                      color: sources.some(isSourceUpdating)
-                        ? theme.palette.action.disabled
-                        : theme.palette.mode === 'dark'
-                          ? theme.palette.info.light
-                          : theme.palette.info.dark
-                    }}
-                    disabled={sources.some(isSourceUpdating)}
-                    onClick={triggerSourceUpdateAll}
-                    size="large"
-                  >
-                    <SystemUpdateAltIcon />
-                  </IconButton>
-                </Tooltip>
-              )}
-            </div>
+            )}
+            {sources.length !== 0 && (
+              <Tooltip title={t('update_all')}>
+                <IconButton
+                  style={{
+                    color: sources.some(isSourceUpdating)
+                      ? theme.palette.action.disabled
+                      : theme.palette.mode === 'dark'
+                        ? theme.palette.info.light
+                        : theme.palette.info.dark
+                  }}
+                  disabled={sources.some(isSourceUpdating)}
+                  onClick={triggerSourceUpdateAll}
+                  size="large"
+                >
+                  <SystemUpdateAltIcon />
+                </IconButton>
+              </Tooltip>
+            )}
           </div>
-          <Divider />
-          <Collapse in={open} timeout="auto">
-            <div>
-              {sources.length !== 0 ? (
-                sources.map((source, id) => (
-                  <SourceCard key={id} source={source} service={service} generatesSignatures={generatesSignatures} />
-                ))
-              ) : (
-                <Typography variant="subtitle1" color="textSecondary" style={{ marginTop: theme.spacing(1) }}>
-                  {t('no_sources')}
-                </Typography>
-              )}
-            </div>
-          </Collapse>
         </div>
-      ),
-      [generatesSignatures, open, service, sources, t, theme, triggerSourceUpdateAll, updateIntervalSeconds]
+        <Divider />
+        <Collapse in={open} timeout="auto">
+          <div>
+            {sources.length !== 0 ? (
+              sources.map((source, id) => (
+                <SourceCard
+                  key={id}
+                  source={source}
+                  service={service}
+                  onClick={() =>
+                    navigate.to().create({
+                      route: '/manage/source/:id',
+                      path: { id: service },
+                      search: { base: source, defaults: source, generatesSignatures }
+                    })
+                  }
+                  generatesSignatures={generatesSignatures}
+                />
+              ))
+            ) : (
+              <Typography variant="subtitle1" color="textSecondary" style={{ marginTop: theme.spacing(1) }}>
+                {t('no_sources')}
+              </Typography>
+            )}
+          </div>
+        </Collapse>
+      </div>
     );
   }
 );

@@ -28,7 +28,14 @@ import {
 } from '@mui/material';
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
-import { createAppRoute } from 'core/router';
+import {
+  AppLink,
+  AppNavigate,
+  createAppRoute,
+  useAppNavigate,
+  useAppPathParams,
+  useAppSearchParams
+} from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
 import { AppPageFullSize } from 'core/template/branding/AppPageFullSize';
 import useAssistant from 'layout/assistant/assistant.hooks';
@@ -36,7 +43,6 @@ import type { File } from 'models/base/file';
 import type { Submission } from 'models/base/submission';
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { ASCIISection } from 'routes/file-viewer/components/ascii';
 import CodeSection from 'routes/file-viewer/components/code_summary';
 import { HexSection } from 'routes/file-viewer/components/hex';
@@ -65,27 +71,21 @@ const FILE_VIEWER_SEARCH_TYPES = ['cursor', 'hex', 'text'] as const satisfies re
 
 export const DEFAULT_TAB: Tab = 'ascii';
 
-type ParamProps = {
-  id: string;
-  tab: Tab;
-};
-
 export const FileViewerContent = memo(() => {
   const { t } = useTranslation(['fileViewer']);
   const theme = useTheme();
-  const location = useLocation();
-  const navigate = useNavigate();
+  const navigate = useAppNavigate<'/file/viewer/:id/:tab'>();
   const selection = useSelection();
 
   const { addInsight, removeInsight } = useAssistant();
   const { apiCall } = useMyAPI();
   const { configuration, user: currentUser } = useALContext();
-  const { id: sha256, tab: paramTab } = useParams<ParamProps>();
+  const { id: sha256, tab: paramTab } = useAppPathParams<'/file/viewer/:id/:tab'>();
   const { closeSnackbar, showSuccessMessage } = useMySnackbar();
 
   const [type, setType] = useState<string>('unknown');
   const [codeAllowed, setCodeAllowed] = useState<boolean>(false);
-  const [imageAllowed, setImageAllowed] = useState<boolean>(null);
+  const [imageAllowed, setImageAllowed] = useState<boolean>(false);
   const [wordwrap, setWordwrap] = useState<'on' | 'off'>('off');
   const [dataTruncated, setDataTruncated] = useState<boolean>(false);
   const [submitAnchor, setSubmitAnchor] = useState<HTMLElement | null>(null);
@@ -113,8 +113,9 @@ export const FileViewerContent = memo(() => {
         url: `/api/v4/submit/${submitType}/${sha256}/`,
         onSuccess: api_data => {
           showSuccessMessage(t('submit.success'));
+          setSubmitAnchor(null);
           setTimeout(() => {
-            void navigate(`/submission/detail/${api_data.api_response.sid}`);
+            navigate.to().create({ route: '/submission/detail/:id', path: { id: api_data.api_response.sid } });
           }, 500);
         }
       });
@@ -139,8 +140,9 @@ export const FileViewerContent = memo(() => {
         },
         onSuccess: api_data => {
           showSuccessMessage(t('submit.success'));
+          setSubmitAnchor(null);
           setTimeout(() => {
-            void navigate(`/submission/detail/${api_data.api_response.sid}`);
+            navigate.to().create({ route: '/submission/detail/:id', path: { id: api_data.api_response.sid } });
           }, 500);
         }
       });
@@ -293,16 +295,16 @@ export const FileViewerContent = memo(() => {
                     </ListItem>
 
                     <ListItemButton
-                      component={Link}
+                      component={AppLink}
                       dense
                       onClick={() => setSubmitAnchor(null)}
                       {...(isSelection
                         ? {
-                            to: '/submit',
-                            state: { raw: selection?.getSelection() }
+                            nav: nav =>
+                              nav.to().create({ route: '/submit', search: { raw: selection?.getSelection() } })
                           }
                         : {
-                            to: `/submit?hash=${sha256}`
+                            nav: nav => nav.to().create({ route: '/submit', search: { hash: sha256 } })
                           })}
                     >
                       <ListItemIcon style={{ minWidth: theme.spacing(4.5) }}>
@@ -349,7 +351,11 @@ export const FileViewerContent = memo(() => {
             )}
             {currentUser.roles.includes('submission_view') && (
               <Tooltip title={t('detail')}>
-                <IconButton component={Link} to={`/file/detail/${sha256}`} size="large">
+                <IconButton
+                  nav={nav => nav.to().create({ route: '/file/detail/:id', path: { id: sha256 } })}
+                  navDeps={[sha256]}
+                  size="large"
+                >
                   <DescriptionOutlinedIcon />
                 </IconButton>
               </Tooltip>
@@ -357,8 +363,14 @@ export const FileViewerContent = memo(() => {
             {currentUser.roles.includes('submission_view') && (
               <Tooltip title={t('related')}>
                 <IconButton
-                  component={Link}
-                  to={`/search/submission?query=files.sha256:${sha256} OR results:${sha256}* OR errors:${sha256}*`}
+                  nav={nav =>
+                    nav.to().create({
+                      route: '/search/:index',
+                      path: { index: 'submission' },
+                      search: { query: `files.sha256:${sha256} OR results:${sha256}* OR errors:${sha256}*` }
+                    })
+                  }
+                  navDeps={[sha256]}
                   size="large"
                 >
                   <ViewCarouselOutlinedIcon />
@@ -392,8 +404,10 @@ export const FileViewerContent = memo(() => {
             value={paramTab}
             defaultTab={DEFAULT_TAB}
             paper
-            onChange={(_event, value) => {
-              void navigate(`/file/viewer/${sha256}/${value}/${location.search}${location.hash}`, { replace: true });
+            onChange={(_event, value: Tab) => {
+              navigate
+                .here({ replace: true })
+                .update({ route: '/file/viewer/:id/:tab', path: { id: sha256, tab: value } });
               selection?.setSelection?.(null);
             }}
             tabs={{
@@ -497,8 +511,24 @@ export const FileViewerRoute = createAppRoute({
   forbidden: (_location, config) => !config.user.roles.includes('file_detail')
 });
 
+const FileViewerRootPage = memo(() => {
+  const { id = null } = useAppPathParams<'/file/viewer/:id'>();
+  const search = useAppSearchParams<'/file/viewer/:id'>();
+
+  return (
+    <AppNavigate
+      nav={nav =>
+        nav
+          .to({ replace: true })
+          .update({ route: '/file/viewer/:id/:tab', path: { id, tab: null }, search: search as never })
+      }
+      navDeps={[id, search]}
+    />
+  );
+});
+
 export const FileViewerRootRoute = createAppRoute({
-  component: FileViewerPage,
+  component: FileViewerRootPage,
 
   path: '/file/viewer/:id',
   params: s => ({

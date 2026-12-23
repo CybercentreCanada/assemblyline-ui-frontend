@@ -4,37 +4,24 @@ import DoneOutlinedIcon from '@mui/icons-material/DoneOutlined';
 import FilterAltOutlinedIcon from '@mui/icons-material/FilterAltOutlined';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import ListOutlinedIcon from '@mui/icons-material/ListOutlined';
-import {
-  AlertTitle,
-  Divider,
-  Grid,
-  Pagination,
-  Paper,
-  Skeleton,
-  styled,
-  Tooltip,
-  Typography,
-  useTheme
-} from '@mui/material';
+import { AlertTitle, Divider, Grid, Paper, Skeleton, styled, Tooltip, Typography, useTheme } from '@mui/material';
 import TableContainer from '@mui/material/TableContainer';
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
-import { createAppRoute } from 'core/router';
-import { AppPageFullSize } from 'core/template/branding/AppPageFullSize';
+import { createAppRoute, useAppNavigate, useAppPathParams, useAppSearchSnapshot } from 'core/router';
 import type { SearchResult } from 'models/api/search';
 import type { IndexDefinition } from 'models/api/user';
 import type { FileIndexed } from 'models/base/file';
 import type { Retrohunt, RetrohuntProgress } from 'models/base/retrohunt';
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useLocation, useNavigate, useParams } from 'react-router';
+import { ForbiddenPage } from 'routes/forbidden/forbidden.page';
+import { NotFoundPage } from 'routes/not-found/not-found.route';
 import RetrohuntErrors from 'routes/retrohunt-detail/components/errors';
 import { RetrohuntRepeat } from 'routes/retrohunt-detail/components/repeat';
 import { safeFieldValue } from 'shared/utils/utils';
 import { io } from 'socket.io-client';
-import { ChipList } from 'ui/ChipList';
 import Classification from 'ui/Classification';
-import type { CustomChipProps } from 'ui/CustomChip';
 import CustomChip from 'ui/CustomChip';
 import {
   DivTable,
@@ -47,13 +34,12 @@ import {
 } from 'ui/DivTable';
 import InformativeAlert from 'ui/InformativeAlert';
 import { PageHeader } from 'ui/layouts/PageHeader';
+import { PageLayout } from 'ui/layouts/PageLayout';
 import LineGraph from 'ui/LineGraph';
 import Moment from 'ui/Moment';
 import MonacoEditor from 'ui/MonacoEditor';
-import SearchBar from 'ui/SearchBar/search-bar';
 import { DEFAULT_SUGGESTION } from 'ui/SearchBar/search-textfield';
-import SearchCount from 'ui/SearchBar/SearchCount';
-import SimpleSearchQuery from 'ui/SearchBar/simple-search-query';
+import SearchHeader from 'ui/SearchBar/SearchHeader';
 import SteppedProgress from 'ui/SteppedProgress';
 import { TabContainer } from 'ui/TabContainer';
 
@@ -67,282 +53,191 @@ const SkeletonCustomChip = memo(
   }))
 );
 
-type Params = {
-  key: string;
-};
-
-export type RetrohuntDetailPageProps = {
-  search_key?: string;
-  isDrawer?: boolean;
-};
-
-const PAGE_SIZE = 10;
-
-const MAX_TRACKED_RECORDS = 10_000;
-
 const SOCKETIO_NAMESPACE = '/retrohunt';
 
-const DEFAULT_PARAMS = {
-  query: '*',
-  offset: 0,
-  rows: PAGE_SIZE,
-  sort: 'seen.last+desc'
-};
+export const RetrohuntDetailPage = memo(() => {
+  const { t } = useTranslation(['retrohunt']);
+  const theme = useTheme();
+  const navigate = useAppNavigate<'/retrohunt/detail/:id'>();
+  const { apiCall } = useMyAPI();
+  const { indexes } = useALContext();
+  const { c12nDef, configuration, user: currentUser } = useALContext();
+  const paramKey = useAppPathParams<'/retrohunt/detail/:id'>()?.id;
+  const search = useAppSearchSnapshot<'/retrohunt/detail/:id'>();
 
-const DEFAULT_QUERY: string = Object.keys(DEFAULT_PARAMS)
-  .map(k => `${k}=${DEFAULT_PARAMS[k]}`)
-  .join('&');
+  const [retrohunt, setRetrohunt] = useState<Retrohunt>(null);
+  const [hitResults, setHitResults] = useState<SearchResult<FileIndexed>>(null);
+  const [typeDataSet, setTypeDataSet] = useState<Record<string, number>>(null);
+  const [isReloading, setIsReloading] = useState<boolean>(true);
+  const [isInitialized, setIsInitialized] = useState<boolean>(false);
 
-export const RetrohuntDetailPage = memo(
-  ({ search_key: propKey = null, isDrawer = false }: RetrohuntDetailPageProps) => {
-    const { t } = useTranslation(['retrohunt']);
-    const theme = useTheme();
-    const location = useLocation();
-    const navigate = useNavigate();
-    const { apiCall } = useMyAPI();
-    const { indexes } = useALContext();
-    const { c12nDef, configuration, user: currentUser } = useALContext();
-    const { key: paramKey } = useParams<Params>();
+  const DEFAULT_RETROHUNT = useMemo<Partial<Retrohunt>>(
+    () => ({
+      classification: c12nDef.UNRESTRICTED,
+      completed_time: null,
+      created_time: null,
+      creator: null,
+      description: '',
+      end_group: null,
+      errors: [],
+      expiry_ts: null,
+      finished: null,
+      indices: null,
+      key: null,
+      progress: 0,
+      raw_query: null,
+      search_classification: currentUser.classification,
+      start_group: null,
+      started_time: null,
+      step: 'Starting',
+      total_errors: 0,
+      total_hits: 0,
+      total_indices: 0,
+      truncated: null,
+      warnings: [],
+      yara_signature: ''
+    }),
+    [c12nDef.UNRESTRICTED, currentUser.classification]
+  );
 
-    const [retrohunt, setRetrohunt] = useState<Retrohunt>(null);
-    const [hitResults, setHitResults] = useState<SearchResult<FileIndexed>>(null);
-    const [typeDataSet, setTypeDataSet] = useState<Record<string, number>>(null);
-    const [isReloading, setIsReloading] = useState<boolean>(true);
-    const [isInitialized, setIsInitialized] = useState<boolean>(false);
-    const [query, setQuery] = useState<SimpleSearchQuery>(null);
+  const suggestions = useMemo<IndexDefinition>(() => ({ ...indexes.file, ...DEFAULT_SUGGESTION }), [indexes.file]);
 
-    const filterValue = useRef<string>('');
-
-    const DEFAULT_RETROHUNT = useMemo<Partial<Retrohunt>>(
-      () => ({
-        classification: c12nDef.UNRESTRICTED,
-        completed_time: null,
-        created_time: null,
-        creator: null,
-        description: '',
-        end_group: null,
-        errors: [],
-        expiry_ts: null,
-        finished: null,
-        indices: null,
-        key: null,
-        progress: 0,
-        raw_query: null,
-        search_classification: currentUser.classification,
-        start_group: null,
-        started_time: null,
-        step: 'Starting',
-        total_errors: 0,
-        total_hits: 0,
-        total_indices: 0,
-        truncated: null,
-        warnings: [],
-        yara_signature: ''
-      }),
-      [c12nDef.UNRESTRICTED, currentUser.classification]
-    );
-
-    const searchKey = useMemo<string>(
-      () => (isDrawer ? propKey.split('?')[0] : paramKey),
-      [isDrawer, paramKey, propKey]
-    );
-
-    const suggestions = useMemo<IndexDefinition>(() => ({ ...indexes.file, ...DEFAULT_SUGGESTION }), [indexes.file]);
-
-    const hitPageCount = useMemo<number>(
-      () =>
-        hitResults && 'total' in hitResults
-          ? Math.ceil(Math.min(hitResults.total, MAX_TRACKED_RECORDS) / PAGE_SIZE)
-          : 0,
-      [hitResults]
-    );
-
-    const handleNavigate = useCallback(
-      (searchQuery: SimpleSearchQuery) => {
-        const search = new SimpleSearchQuery(searchQuery.toString(), DEFAULT_QUERY);
-        if (isDrawer) {
-          const delta = search.getDeltaString();
-          const searchParam = delta && delta !== '' ? `?${delta}` : '';
-          void navigate(`${location.pathname}${location.search}#${searchKey}${searchParam}`);
-        } else void navigate(`${location.pathname}?${search.getDeltaString()}${location.hash}`);
-      },
-      [isDrawer, location.hash, location.pathname, location.search, navigate, searchKey]
-    );
-
-    const handleQueryChange = useCallback(
-      (key: string, value: string | number) => {
-        query.set(key, value);
-        handleNavigate(query);
-      },
-      [handleNavigate, query]
-    );
-
-    const handleQueryRemove = useCallback(
-      (key: string | string[]) => {
-        if (typeof key === 'string') query.delete(key);
-        else key.forEach(k => query.delete(k));
-        handleNavigate(query);
-      },
-      [handleNavigate, query]
-    );
-
-    const reloadData = useCallback(
-      () => {
-        if (currentUser.roles.includes('retrohunt_view') && configuration?.retrohunt?.enabled) {
-          apiCall({
-            url: `/api/v4/retrohunt/${searchKey}/`,
-            onSuccess: api_data => setRetrohunt({ ...DEFAULT_RETROHUNT, ...api_data.api_response }),
-            onEnter: () => setIsReloading(true),
-            onExit: () => setIsReloading(false)
-          });
-        }
-      },
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-      [currentUser.roles, configuration?.retrohunt?.enabled, searchKey, DEFAULT_RETROHUNT]
-    );
-
-    const reloadHits = useCallback(
-      (curQuery: SimpleSearchQuery) => {
-        if (currentUser.roles.includes('retrohunt_view') && configuration?.retrohunt?.enabled) {
-          apiCall({
-            method: 'POST',
-            url: `/api/v4/retrohunt/hits/${searchKey}/`,
-            body: {
-              ...curQuery.getParams(),
-              filters: curQuery.getAll('filters', [])
-            },
-            onSuccess: api_data => {
-              const { items, total, rows, offset } = api_data.api_response;
-              if (items.length === 0 && offset !== 0 && offset >= total) {
-                curQuery.set('offset', Math.floor(total / rows) * rows);
-                reloadHits(curQuery);
-              } else {
-                setHitResults(api_data.api_response);
-              }
-            },
-            onEnter: () => setIsReloading(true),
-            onExit: () => {
-              setIsReloading(false);
-            }
-          });
-          apiCall({
-            method: 'POST',
-            url: `/api/v4/retrohunt/types/${searchKey}/`,
-            body: {
-              query: curQuery.get('query', DEFAULT_PARAMS?.query),
-              filters: curQuery.getAll('filters', [])
-            },
-            onSuccess: api_data => {
-              let dataset: Record<string, number> = api_data.api_response;
-              dataset = Object.fromEntries(
-                Object.keys(dataset)
-                  .sort((a, b) => dataset[b] - dataset[a])
-                  .map(k => [k, dataset[k]])
-              );
-              setTypeDataSet(dataset);
-            }
-          });
-        }
-      },
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-      [currentUser.roles, configuration?.retrohunt?.enabled, searchKey]
-    );
-
-    const handleHitRowClick = useCallback(
-      (file: FileIndexed, queryString: string) => {
-        void navigate({
-          pathname: `/retrohunt/${searchKey}${queryString ? `?${queryString}` : ''}`,
-          hash: file.sha256
+  const reloadData = useCallback(
+    () => {
+      if (currentUser.roles.includes('retrohunt_view') && configuration?.retrohunt?.enabled) {
+        apiCall({
+          url: `/api/v4/retrohunt/${paramKey}/`,
+          onSuccess: api_data => setRetrohunt({ ...DEFAULT_RETROHUNT, ...api_data.api_response }),
+          onEnter: () => setIsReloading(true),
+          onExit: () => setIsReloading(false)
         });
-      },
-      [navigate, searchKey]
-    );
-
-    const handleRepeat = useCallback(
-      (value: Retrohunt) => {
-        setRetrohunt(r => ({ ...DEFAULT_RETROHUNT, ...value }));
-      },
-      [DEFAULT_RETROHUNT]
-    );
-
-    useEffect(() => {
-      const timeoutId = setTimeout(() => {
-        setIsInitialized(true);
-      }, theme.transitions.duration.complex);
-
-      return () => clearTimeout(timeoutId);
-    }, [theme.transitions.duration.complex]);
-
-    useEffect(() => {
-      if (isDrawer) {
-        const url = new URL(`${window.location.origin}/${location.hash.slice(1)}`);
-        setQuery(new SimpleSearchQuery(url.search, DEFAULT_QUERY));
       }
-    }, [isDrawer, location.hash]);
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [currentUser.roles, configuration?.retrohunt?.enabled, paramKey, DEFAULT_RETROHUNT]
+  );
 
-    useEffect(() => {
-      if (!isDrawer) setQuery(new SimpleSearchQuery(location.search, DEFAULT_QUERY));
-    }, [isDrawer, location.search]);
+  const reloadHits = useCallback(
+    (curQuery: typeof search) => {
+      if (currentUser.roles.includes('retrohunt_view') && configuration?.retrohunt?.enabled) {
+        apiCall({
+          method: 'POST',
+          url: `/api/v4/retrohunt/hits/${paramKey}/`,
+          body: curQuery.toObject(),
+          onSuccess: api_data => {
+            const { items, total, rows, offset } = api_data.api_response;
+            if (items.length === 0 && offset !== 0 && offset >= total) {
+              navigate.here().update(s => ({
+                ...s,
+                search: { ...s.search, offset: Math.floor(total / rows) * rows }
+              }));
+            } else {
+              setHitResults(api_data.api_response);
+            }
+          },
+          onEnter: () => setIsReloading(true),
+          onExit: () => setIsReloading(false)
+        });
+        apiCall({
+          method: 'POST',
+          url: `/api/v4/retrohunt/types/${paramKey}/`,
+          body: {
+            query: curQuery.get('query') ?? '',
+            filters: curQuery.get('filters') ?? []
+          },
+          onSuccess: api_data => {
+            let dataset: Record<string, number> = api_data.api_response;
+            dataset = Object.fromEntries(
+              Object.keys(dataset)
+                .sort((a, b) => dataset[b] - dataset[a])
+                .map(k => [k, dataset[k]])
+            );
+            setTypeDataSet(dataset);
+          }
+        });
+      }
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [currentUser.roles, configuration?.retrohunt?.enabled, paramKey]
+  );
 
-    useEffect(() => {
-      reloadData();
-    }, [searchKey, reloadData]);
+  const handleRepeat = useCallback(
+    (value: Retrohunt) => {
+      setRetrohunt(r => ({ ...DEFAULT_RETROHUNT, ...value }));
+    },
+    [DEFAULT_RETROHUNT]
+  );
 
-    useEffect(() => {
-      if (query && retrohunt?.finished) reloadHits(query);
-    }, [query, reloadHits, retrohunt?.finished]);
+  useEffect(() => {
+    const timeoutId = setTimeout(() => {
+      setIsInitialized(true);
+    }, theme.transitions.duration.complex);
 
-    useEffect(() => {
-      const socket = io(SOCKETIO_NAMESPACE);
+    return () => clearTimeout(timeoutId);
+  }, [theme.transitions.duration.complex]);
 
-      if (!searchKey || !retrohunt || retrohunt?.finished) return;
+  useEffect(() => {
+    reloadData();
+  }, [paramKey, reloadData]);
 
-      socket.on('connect', () => {
-        // eslint-disable-next-line no-console
-        console.debug(`Socket-IO :: /retrohunt/detail (connect)`);
+  useEffect(() => {
+    if (search && retrohunt?.finished) reloadHits(search);
+  }, [search, reloadHits, retrohunt?.finished]);
 
-        socket.emit('listen', { key: searchKey });
-        // eslint-disable-next-line no-console
-        console.debug(`Socket-IO :: /retrohunt/detail (listen) :: ${searchKey}`);
-      });
+  useEffect(() => {
+    const socket = io(SOCKETIO_NAMESPACE);
 
-      socket.on('disconnect', () => {
-        // eslint-disable-next-line no-console
-        console.debug(`Socket-IO :: /retrohunt/detail (disconnect)`);
-      });
+    if (!paramKey || !retrohunt || retrohunt?.finished) return;
 
-      socket.on('status', (data: RetrohuntProgress) => {
-        const progress = data.type === 'Filtering' || data.type === 'Yara' ? data.progress : 0;
-        // eslint-disable-next-line no-console
-        console.debug(
-          `Socket-IO :: /retrohunt/detail (status) :: ${data.type} - ${Math.floor(100 * progress)}% - ${data.key}`
-        );
+    socket.on('connect', () => {
+      // eslint-disable-next-line no-console
+      console.debug(`Socket-IO :: /retrohunt/detail (connect)`);
 
-        setRetrohunt(prev =>
-          prev.key !== data.key
-            ? prev
-            : {
-                ...prev,
-                ...(data.type === 'Finished' && {
-                  ...data.search,
-                  total_errors: data.search.errors.length,
-                  total_warnings: data.search.warnings.length
-                }),
-                finished: data.type === 'Finished',
-                step: data.type,
-                progress: data.type === 'Filtering' || data.type === 'Yara' ? data.progress : 0
-              }
-        );
-      });
+      socket.emit('listen', { key: paramKey });
+      // eslint-disable-next-line no-console
+      console.debug(`Socket-IO :: /retrohunt/detail (listen) :: ${paramKey}`);
+    });
 
-      return () => {
-        socket.disconnect();
-      };
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [retrohunt?.finished, searchKey]);
+    socket.on('disconnect', () => {
+      // eslint-disable-next-line no-console
+      console.debug(`Socket-IO :: /retrohunt/detail (disconnect)`);
+    });
 
+    socket.on('status', (data: RetrohuntProgress) => {
+      const progress = data.type === 'Filtering' || data.type === 'Yara' ? data.progress : 0;
+      // eslint-disable-next-line no-console
+      console.debug(
+        `Socket-IO :: /retrohunt/detail (status) :: ${data.type} - ${Math.floor(100 * progress)}% - ${data.key}`
+      );
+
+      setRetrohunt(prev =>
+        prev.key !== data.key
+          ? prev
+          : {
+              ...prev,
+              ...(data.type === 'Finished' && {
+                ...data.search,
+                total_errors: data.search.errors.length,
+                total_warnings: data.search.warnings.length
+              }),
+              finished: data.type === 'Finished',
+              step: data.type,
+              progress: data.type === 'Filtering' || data.type === 'Yara' ? data.progress : 0
+            }
+      );
+    });
+
+    return () => {
+      socket.disconnect();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [retrohunt?.finished, paramKey]);
+
+  if (!configuration?.retrohunt?.enabled) return <NotFoundPage />;
+  else if (!currentUser.roles.includes('retrohunt_view')) return <ForbiddenPage />;
+  else
     return (
-      <AppPageFullSize>
+      <PageLayout>
         <Grid container flexDirection="column" flexWrap="nowrap" flex={1} rowGap={2} marginBottom={theme.spacing(4)}>
           {c12nDef.enforce && (
             <Grid paddingBottom={1}>
@@ -384,8 +279,7 @@ export const RetrohuntDetailPage = memo(
           )}
 
           <TabContainer
-            paper={!isDrawer}
-            style={{ marginTop: theme.spacing(1), marginBottom: theme.spacing(1) }}
+            paper
             tabs={{
               details: {
                 label: t('details'),
@@ -562,90 +456,24 @@ export const RetrohuntDetailPage = memo(
                       <>
                         <Grid>
                           {isInitialized && (
-                            <SearchBar
-                              initValue={query ? query.get('query', '') : ''}
-                              placeholder={t('hits.filter')}
-                              searching={isReloading}
-                              suggestions={suggestions}
-                              onValueChange={value => {
-                                filterValue.current = value;
-                              }}
-                              onClear={() => handleQueryRemove(['query', 'rows', 'offset'])}
-                              onSearch={() => {
-                                if (filterValue.current !== '') {
-                                  handleQueryChange('query', filterValue.current);
-                                  handleQueryChange('offset', 0);
-                                } else handleQueryRemove(['query', 'rows', 'offset']);
-                              }}
-                            >
-                              <div
-                                style={{
-                                  fontStyle: 'italic',
-                                  paddingTop: theme.spacing(0.5),
-                                  display: 'flex',
-                                  justifyContent: 'flex-end',
-                                  flexWrap: 'wrap'
-                                }}
-                              >
-                                {hitResults && hitResults.total !== 0 && (
-                                  <Typography variant="subtitle1" color="secondary" style={{ flexGrow: 1 }}>
-                                    {isReloading ? (
-                                      <span>{t('searching')}</span>
-                                    ) : (
-                                      <span>
-                                        <SearchCount
-                                          currentMax={MAX_TRACKED_RECORDS}
-                                          defaultMax={MAX_TRACKED_RECORDS}
-                                          disabled
-                                          loading={isReloading}
-                                          total={hitResults?.total}
-                                          suffix={
-                                            query.get('query') || query.get('filters')
-                                              ? t(`hits.filtered${hitResults.total === 1 ? '' : 's'}`)
-                                              : t(`hits.total${hitResults.total === 1 ? '' : 's'}`)
-                                          }
-                                        />
-                                      </span>
-                                    )}
-                                  </Typography>
-                                )}
-                                {hitPageCount > 1 && (
-                                  <Pagination
-                                    page={Math.ceil(1 + query.get('offset') / PAGE_SIZE)}
-                                    onChange={(e, value) => handleQueryChange('offset', (value - 1) * PAGE_SIZE)}
-                                    count={hitPageCount}
-                                    shape="rounded"
-                                    size="small"
-                                  />
-                                )}
-                              </div>
-                              {query && (
-                                <div>
-                                  <ChipList
-                                    items={query.getAll('filters', []).map(
-                                      f =>
-                                        ({
-                                          color: f.indexOf('NOT ') === 0 ? 'error' : null,
-                                          label: `${f}`,
-                                          variant: 'outlined',
-                                          onClick: () => {
-                                            query.replace(
-                                              'filters',
-                                              f,
-                                              f.indexOf('NOT ') === 0 ? f.substring(5, f.length - 1) : `NOT (${f})`
-                                            );
-                                            handleNavigate(query);
-                                          },
-                                          onDelete: () => {
-                                            query.remove('filters', f);
-                                            handleNavigate(query);
-                                          }
-                                        }) as CustomChipProps
-                                    )}
-                                  />
-                                </div>
-                              )}
-                            </SearchBar>
+                            <SearchHeader
+                              params={search.toParams()}
+                              loading={isReloading}
+                              results={hitResults}
+                              resultLabel={
+                                search.get('query')
+                                  ? t(`filtered${hitResults?.total === 1 ? '' : 's'}`)
+                                  : t(`total${hitResults?.total === 1 ? '' : 's'}`)
+                              }
+                              onChange={v =>
+                                navigate.here().update(s => ({
+                                  ...s,
+                                  search: { ...s.search, ...RetrohuntDetailRoute.search.full(v).toObject() }
+                                }))
+                              }
+                              paramDefaults={search.defaults().toObject()}
+                              searchInputProps={{ placeholder: t('filter'), options: suggestions }}
+                            />
                           )}
                         </Grid>
 
@@ -658,8 +486,16 @@ export const RetrohuntDetailPage = memo(
                             onClick={(evt, element) => {
                               if (!isReloading && element.length > 0) {
                                 const ind = element[0].index;
-                                query.add('filters', `type:${safeFieldValue(Object.keys(typeDataSet)[ind])}`);
-                                handleNavigate(query);
+                                navigate.here().update(s => ({
+                                  ...s,
+                                  search: {
+                                    ...s.search,
+                                    filters: [
+                                      ...s.search.filters,
+                                      `type:${safeFieldValue(Object.keys(typeDataSet)[ind])}`
+                                    ]
+                                  }
+                                }));
                               }
                             }}
                           />
@@ -676,62 +512,19 @@ export const RetrohuntDetailPage = memo(
                               </InformativeAlert>
                             </div>
                           ) : (
-                            <TableContainer
-                              id="hits-table"
-                              component={Paper}
-                              sx={{ border: isDrawer && `1px solid ${theme.palette.divider}` }}
-                            >
+                            <TableContainer id="hits-table" component={Paper}>
                               <DivTable stickyHeader>
                                 <DivTableHead>
                                   <DivTableRow>
-                                    <SortableHeaderCell
-                                      query={query}
-                                      children={t('details.lasttimeseen')}
-                                      sortName="sort"
-                                      sortField="seen.last"
-                                      onSort={(e, { name, field }) => handleQueryChange(name, field)}
-                                      sx={{ zIndex: 'auto' }}
-                                    />
-                                    <SortableHeaderCell
-                                      query={query}
-                                      children={t('details.count')}
-                                      sortName="sort"
-                                      sortField="seen.count"
-                                      onSort={(e, { name, field }) => handleQueryChange(name, field)}
-                                      sx={{ zIndex: 'auto' }}
-                                    />
-                                    <SortableHeaderCell
-                                      query={query}
-                                      children={t('details.sha256')}
-                                      sortName="sort"
-                                      sortField="sha256"
-                                      onSort={(e, { name, field }) => handleQueryChange(name, field)}
-                                      sx={{ zIndex: 'auto' }}
-                                    />
-                                    <SortableHeaderCell
-                                      query={query}
-                                      children={t('details.filetype')}
-                                      sortName="sort"
-                                      sortField="type"
-                                      onSort={(e, { name, field }) => handleQueryChange(name, field)}
-                                      sx={{ zIndex: 'auto' }}
-                                    />
-                                    <SortableHeaderCell
-                                      query={query}
-                                      children={t('details.size')}
-                                      sortName="sort"
-                                      sortField="size"
-                                      onSort={(e, { name, field }) => handleQueryChange(name, field)}
-                                      sx={{ zIndex: 'auto' }}
-                                    />
+                                    <SortableHeaderCell children={t('details.lasttimeseen')} sortField="seen.last" />
+                                    <SortableHeaderCell children={t('details.count')} sortField="seen.count" />
+                                    <SortableHeaderCell children={t('details.sha256')} sortField="sha256" />
+                                    <SortableHeaderCell children={t('details.filetype')} sortField="type" />
+                                    <SortableHeaderCell children={t('details.size')} sortField="size" />
                                     {c12nDef.enforce && (
                                       <SortableHeaderCell
-                                        query={query}
                                         children={t('details.classification')}
-                                        sortName="sort"
                                         sortField="classification"
-                                        onSort={(e, { name, field }) => handleQueryChange(name, field)}
-                                        sx={{ zIndex: 'auto' }}
                                       />
                                     )}
                                     <DivTableCell sx={{ zIndex: 'auto' }} />
@@ -741,19 +534,11 @@ export const RetrohuntDetailPage = memo(
                                   {hitResults.items.map((file, i) => (
                                     <LinkRow
                                       key={`${file.sha256}-${i}`}
-                                      component={Link}
-                                      to={`/file/detail/${file.sha256}`}
+                                      nav={nav =>
+                                        nav.to().create({ route: '/file/detail/:id', path: { id: file.sha256 } })
+                                      }
                                       hover
                                       style={{ textDecoration: 'none' }}
-                                      onClick={event => {
-                                        event.preventDefault();
-                                        handleHitRowClick(file, query?.toString());
-                                      }}
-                                      selected={
-                                        isDrawer
-                                          ? location.pathname.endsWith(`/${file?.sha256}`)
-                                          : location.hash.startsWith(`#${file?.sha256}`)
-                                      }
                                     >
                                       <DivTableCell>
                                         <Tooltip title={file.seen.last}>
@@ -822,15 +607,14 @@ export const RetrohuntDetailPage = memo(
                   (retrohunt.total_warnings > 0 || retrohunt.total_errors > 0) &&
                   currentUser.is_admin
                 ),
-                inner: <RetrohuntErrors retrohunt={retrohunt} isDrawer={isDrawer} />
+                inner: <RetrohuntErrors retrohunt={retrohunt} isDrawer={false} />
               }
             }}
           />
         </Grid>
-      </AppPageFullSize>
+      </PageLayout>
     );
-  }
-);
+});
 
 RetrohuntDetailPage.displayName = 'RetrohuntDetailPage';
 

@@ -3,7 +3,7 @@ import PlaylistPlayOutlinedIcon from '@mui/icons-material/PlaylistPlayOutlined';
 import { Dialog, DialogActions, DialogContent, DialogTitle, Skeleton, useTheme } from '@mui/material';
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
-import { createAppRoute } from 'core/router';
+import { createAppRoute, useAppBlocker } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
 import { AppPageFullSize } from 'core/template/branding/AppPageFullSize';
 import { useAppTheme } from 'core/template/components/app/hooks';
@@ -12,7 +12,6 @@ import { useTranslation } from 'react-i18next';
 import ReactResizeDetector from 'react-resize-detector';
 import { Button } from 'ui/buttons/Button';
 import { PageHeader } from 'ui/layouts/PageHeader';
-import { RouterPrompt } from 'ui/RouterPrompt';
 
 loader.config({ paths: { vs: '/cdn/monaco_0.35.0/vs' } });
 
@@ -38,7 +37,6 @@ export const AdminActionsPage = memo(() => {
     } else {
       loader.config({ 'vs/nls': { availableLanguages: { '*': '' } } });
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const reload = defValue => {
@@ -72,10 +70,10 @@ export const AdminActionsPage = memo(() => {
     editor.focus();
   };
 
-  return (
-    <AppPageFullSize margin={4}>
-      <RouterPrompt when={actions !== originalActions} />
+  useAppBlocker(() => (actions !== originalActions ? 'unsaved_changes' : null), [actions, originalActions]);
 
+  return (
+    <AppPageFullSize>
       <PageHeader
         primary={t('title')}
         slotProps={{

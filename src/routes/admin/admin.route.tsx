@@ -1,10 +1,9 @@
 import BusinessOutlinedIcon from '@mui/icons-material/BusinessOutlined';
 import useALContext from 'core/config/useALContext';
-import { createAppRoute } from 'core/router';
+import { AppNavigate, createAppRoute } from 'core/router';
 import { AppPageCenter } from 'core/template/branding/AppPageCenter';
 import { useAppConfigs } from 'core/template/components/app/hooks';
 import { memo } from 'react';
-import { Navigate } from 'react-router';
 import LinkGrid from 'ui/linkgrid';
 
 export const AdminPage = memo(() => {
@@ -26,7 +25,7 @@ export const AdminPage = memo(() => {
       <LinkGrid items={layout.topnav.adminMenu.length !== 0 ? layout.topnav.adminMenu : items} />
     </AppPageCenter>
   ) : (
-    <Navigate to="/forbidden" replace />
+    <AppNavigate nav={nav => nav.here<'/forbidden'>({ replace: true }).update({ route: '/forbidden' })} />
   );
 });
 

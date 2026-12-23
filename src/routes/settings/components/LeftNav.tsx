@@ -22,7 +22,8 @@ export const LeftNav = React.memo(() => {
       return {
         primary: displayName,
         active: false,
-        to: `/settings/${name}`
+        name: name,
+        nav: nav => nav.here({ replace: true }).update({ route: '/settings/:tab', path: { tab: name } })
       };
     });
   }, [settings, configuration, t]);
@@ -34,10 +35,10 @@ export const LeftNav = React.memo(() => {
           {
             primary: t('interface'),
             active: !tab || tab === 'interface',
-            to: `/settings/interface`
+            nav: nav => nav.here({ replace: true }).update({ route: '/settings/:tab', path: { tab: 'interface' } })
           },
           { primary: t('profiles'), subheader: true, readOnly: true },
-          ...profileOptions.map(opt => ({ ...opt, active: opt.to.endsWith(tab) }))
+          ...profileOptions.map(opt => ({ ...opt, active: opt.name.endsWith(tab) }))
         ];
 
         return (

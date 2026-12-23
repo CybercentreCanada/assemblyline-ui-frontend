@@ -243,7 +243,6 @@ export const toRouteTableRow = (route: AppRoute, config: AppConfigStore): Develo
   const mockLocation = createMockRouteLocation(route) as never;
 
   return {
-    route,
     path: route.path,
     ancestor: route.ancestor ?? '—',
     shortNameEN: formatRouteName(route.shortname?.(mockLocation, config), 'en'),

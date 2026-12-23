@@ -11,7 +11,7 @@ import ViewCarouselOutlinedIcon from '@mui/icons-material/ViewCarouselOutlined';
 import { List, ListItemButton, ListItemIcon, ListItemText, Popover, useTheme } from '@mui/material';
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
-import { createAppRoute } from 'core/router';
+import { AppLink, createAppRoute, useAppNavigate, useAppPathParams, useAppSearchSnapshot } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
 import { AppPageCenter } from 'core/template/branding/AppPageCenter';
 import useAssistant from 'layout/assistant/assistant.hooks';
@@ -20,7 +20,6 @@ import type { Error } from 'models/base/error';
 import type { Submission } from 'models/base/submission';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import AttackSection from 'routes/file-detail/components/attacks';
 import ChildrenSection from 'routes/file-detail/components/childrens';
 import Detection from 'routes/file-detail/components/detection';
@@ -33,7 +32,6 @@ import ParentSection from 'routes/file-detail/components/parents';
 import ResultSection from 'routes/file-detail/components/results';
 import TagSection from 'routes/file-detail/components/tags';
 import URIIdentificationSection from 'routes/file-detail/components/uriIdent';
-import { DEFAULT_TAB, TAB_OPTIONS } from 'routes/file-viewer/file-viewer.route';
 import AISummarySection from 'routes/submission-detail/components/ai_summary';
 import { FileDownloader } from 'ui/buttons/FileDownloader';
 import { IconButton } from 'ui/buttons/IconButton';
@@ -42,280 +40,252 @@ import InputDialog from 'ui/InputDialog';
 import { PageHeader } from 'ui/layouts/PageHeader';
 import { emptyResult } from 'ui/ResultCard';
 
-export type FileDetailPageProps = {
-  sha256: string;
-  sid?: string;
-  metadata?: Record<string, string>;
-  liveResultKeys?: string[];
-  liveErrors?: Error[];
-  force?: boolean;
-  filetype_override?: string;
-};
+export const FileDetailPage = memo(() => {
+  const { t } = useTranslation(['fileDetail']);
+  const theme = useTheme();
+  const { id: sha256 } = useAppPathParams<'/file/detail/:id'>();
+  const search = useAppSearchSnapshot<'/file/detail/:id'>();
+  const navigate = useAppNavigate();
+  const { apiCall } = useMyAPI();
+  const { user: currentUser, configuration, settings } = useALContext();
+  const { showSuccessMessage } = useMySnackbar();
+  const { addInsight, removeInsight } = useAssistant();
 
-export const FileDetailContent = memo(
-  ({
-    sha256,
-    sid = null,
-    metadata = null,
-    liveResultKeys = null,
-    liveErrors = null,
-    force = false,
-    filetype_override = null
-  }: FileDetailPageProps) => {
-    const { t } = useTranslation(['fileDetail']);
-    const theme = useTheme();
-    const location = useLocation();
-    const navigate = useNavigate();
-    const { apiCall } = useMyAPI();
-    const { c12nDef, configuration, settings, user: currentUser } = useALContext();
-    const { showSuccessMessage } = useMySnackbar();
-    const { addInsight, removeInsight } = useAssistant();
+  const [file, setFile] = useState<File | null>(null);
+  const [safelistDialog, setSafelistDialog] = useState<boolean>(false);
+  const [safelistReason, setSafelistReason] = useState<string>('');
+  const [badlistDialog, setBadlistDialog] = useState<boolean>(false);
+  const [badlistReason, setBadlistReason] = useState<string>('');
+  const [waitingDialog, setWaitingDialog] = useState<boolean>(false);
+  const [resubmitAnchor, setResubmitAnchor] = useState(null);
+  const [promotedSections, setPromotedSections] = useState([]);
 
-    const [file, setFile] = useState<File | null>(null);
-    const [safelistDialog, setSafelistDialog] = useState<boolean>(false);
-    const [safelistReason, setSafelistReason] = useState<string>('');
-    const [badlistDialog, setBadlistDialog] = useState<boolean>(false);
-    const [badlistReason, setBadlistReason] = useState<string>('');
-    const [waitingDialog, setWaitingDialog] = useState<boolean>(false);
-    const [resubmitAnchor, setResubmitAnchor] = useState(null);
-    const [promotedSections, setPromotedSections] = useState([]);
-    const [insideDrawer, setInsideDrawer] = useState<boolean>(null);
-    const [loaded, setLoaded] = useState<boolean>(false);
-    const [heuristics, setHeuristics] = useState<string[]>([]);
+  const fileName = useMemo(() => (file ? search.get('name') || sha256 : null), [file, search?.toString(), sha256]);
 
-    const ref = useRef(null);
+  const filetypeOverride = useMemo(
+    () => search?.get('filetypeOverride'),
+    [search?.get('filetypeOverride')?.toString()]
+  );
+  const force = useMemo(() => search?.get('force'), [search?.get('force')?.toString()]);
 
-    const sp2 = useMemo(() => theme.spacing(2), [theme]);
-    const sp4 = useMemo(() => theme.spacing(4), [theme]);
+  const liveErrors = useMemo(() => search?.get('liveErrors'), [search?.get('liveErrors')?.toString()]);
 
-    const popoverOpen = Boolean(resubmitAnchor);
+  const liveResultKeys = useMemo(() => search?.get('liveResultKeys'), [search?.get('liveResultKeys')?.toString()]);
 
-    const submissionProfiles: Record<string, string> = useMemo<Record<string, string>>(() => {
-      let profileMap = {};
-      Object.entries(configuration.submission.profiles).map(([name, config]) => {
-        profileMap = { ...profileMap, [name]: config.display_name };
+  const metadata = useMemo(() => search?.get('metadata'), [search?.get('metadata')?.toString()]);
+
+  const sid = useMemo(() => search?.get('sid'), [search?.get('sid')?.toString()]);
+
+  const ref = useRef(null);
+
+  const sp2 = useMemo(() => theme.spacing(2), [theme]);
+
+  const popoverOpen = Boolean(resubmitAnchor);
+
+  const submissionProfiles: Record<string, string> = useMemo<Record<string, string>>(() => {
+    let profileMap = {};
+    Object.entries(configuration.submission.profiles).map(([name, config]) => {
+      profileMap = { ...profileMap, [name]: config.display_name };
+    });
+    return profileMap;
+  }, [configuration]);
+
+  const patchFileDetails = (data: File) => {
+    const newData = { ...data };
+    newData.results.sort((a, b) => (a.response.service_name > b.response.service_name ? 1 : -1));
+    newData.emptys = data.results.filter(result => emptyResult(result));
+    newData.results = data.results.filter(result => !emptyResult(result));
+    newData.errors = liveErrors ? [...data.errors, ...liveErrors] : data.errors;
+    return newData;
+  };
+
+  const resubmit = useCallback(
+    (resubmit_type: string, isProfile: boolean) => {
+      apiCall<Submission>({
+        method: isProfile ? 'PUT' : 'GET',
+        url: `/api/v4/submit/${resubmit_type}/${sha256}/${sid ? `?copy_sid=${sid}` : ''}`,
+        onSuccess: api_data => {
+          showSuccessMessage(t('resubmit.success'));
+          setTimeout(() => {
+            navigate.to().create({ route: '/submission/detail/:id', path: { id: api_data.api_response.sid } });
+          }, 500);
+        }
       });
-      return profileMap;
-    }, [configuration]);
+      setResubmitAnchor(null);
+    },
+    [sha256]
+  );
 
-    const params = useMemo(() => new URLSearchParams(location.search), [location.search]);
-    const fileName = useMemo(() => (file ? params.get('name') || sha256 : null), [file, params, sha256]);
+  const prepareSafelist = useCallback(() => {
+    setSafelistReason('');
+    setSafelistDialog(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sha256]);
 
-    const fileViewerPath = useMemo<string>(() => {
-      const tab = TAB_OPTIONS.find(option => location.pathname.indexOf(option) >= 0);
-      if (!location.pathname.startsWith('/file/viewer') || !tab)
-        return `/file/viewer/${file?.file_info?.sha256}/${DEFAULT_TAB}/${location.search}${location.hash}`;
-      else return `/file/viewer/${file?.file_info?.sha256}/${tab}/${location.search}${location.hash}`;
-    }, [file?.file_info?.sha256, location.hash, location.pathname, location.search]);
-
-    const patchFileDetails = (data: File) => {
-      const newData = { ...data };
-      newData.results.sort((a, b) => (a.response.service_name > b.response.service_name ? 1 : -1));
-      newData.emptys = data.results.filter(result => emptyResult(result));
-      newData.results = data.results.filter(result => !emptyResult(result));
-      newData.errors = liveErrors ? [...data.errors, ...liveErrors] : data.errors;
-
-      // Compile a simplified list of heuristics for later reference
-      const heurs = [];
-      Object.values(newData?.heuristics || {}).map(hs => {
-        hs.map(h => {
-          heurs.push(h[0]);
-        });
-      });
-      setHeuristics(heurs);
-      return newData;
+  const addToSafelist = useCallback(() => {
+    const data = {
+      hashes: {
+        md5: file.file_info.md5,
+        sha1: file.file_info.sha1,
+        sha256: file.file_info.sha256
+      },
+      file: {
+        name: [],
+        size: file.file_info.size,
+        type: file.file_info.type
+      },
+      sources: [
+        {
+          classification: file.file_info.classification,
+          name: currentUser.username,
+          reason: [safelistReason],
+          type: 'user'
+        }
+      ],
+      type: 'file'
     };
 
-    const resubmit = useCallback(
-      (resubmit_type: string, isProfile: boolean) => {
-        apiCall<Submission>({
-          method: isProfile ? 'PUT' : 'GET',
-          url: `/api/v4/submit/${resubmit_type}/${sha256}/${sid ? `?copy_sid=${sid}` : ''}`,
-          onSuccess: api_data => {
-            showSuccessMessage(t('resubmit.success'));
-            setTimeout(() => {
-              void navigate(`/submission/detail/${api_data.api_response.sid}`);
-            }, 500);
-          }
-        });
-        setResubmitAnchor(null);
+    if (fileName !== sha256) {
+      data.file.name.push(fileName);
+    }
+
+    apiCall({
+      url: `/api/v4/safelist/`,
+      method: 'PUT',
+      body: data,
+      onSuccess: _ => {
+        setSafelistDialog(false);
+        showSuccessMessage(t('safelist.success'));
       },
-      [sha256]
-    );
+      onEnter: () => setWaitingDialog(true),
+      onExit: () => setWaitingDialog(false)
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sha256, safelistReason, file]);
 
-    const prepareSafelist = useCallback(() => {
-      setSafelistReason('');
-      setSafelistDialog(true);
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [sha256]);
+  const prepareBadlist = useCallback(() => {
+    setBadlistReason('');
+    setBadlistDialog(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sha256]);
 
-    const addToSafelist = useCallback(() => {
-      const data = {
-        hashes: {
-          md5: file.file_info.md5,
-          sha1: file.file_info.sha1,
-          sha256: file.file_info.sha256
-        },
-        file: {
-          name: [],
-          size: file.file_info.size,
-          type: file.file_info.type
-        },
-        sources: [
-          {
-            classification: file.file_info.classification,
-            name: currentUser.username,
-            reason: [safelistReason],
-            type: 'user'
-          }
-        ],
-        type: 'file'
-      };
+  const addToBadlist = useCallback(() => {
+    const data = {
+      attribution: {
+        actor: (file.tags['attribution.actor'] || []).map(item => item[0]),
+        campaign: (file.tags['attribution.campaign'] || []).map(item => item[0]),
+        category: (file.tags['attribution.category'] || []).map(item => item[0]),
+        exploit: (file.tags['attribution.exploit'] || []).map(item => item[0]),
+        implant: (file.tags['attribution.implant'] || []).map(item => item[0]),
+        family: (file.tags['attribution.family'] || []).map(item => item[0]),
+        network: (file.tags['attribution.network'] || []).map(item => item[0])
+      },
+      hashes: {
+        md5: file.file_info.md5,
+        sha1: file.file_info.sha1,
+        sha256: file.file_info.sha256,
+        ssdeep: file.file_info.ssdeep,
+        tlsh: file.file_info.tlsh
+      },
+      file: {
+        name: [],
+        size: file.file_info.size,
+        type: file.file_info.type
+      },
+      sources: [
+        {
+          classification: file.file_info.classification,
+          name: currentUser.username,
+          reason: [badlistReason],
+          type: 'user'
+        }
+      ],
+      type: 'file'
+    };
 
-      if (fileName !== sha256) {
-        data.file.name.push(fileName);
-      }
+    if (fileName !== sha256) {
+      data.file.name.push(fileName);
+    }
 
-      apiCall({
-        url: `/api/v4/safelist/`,
-        method: 'PUT',
-        body: data,
-        onSuccess: _ => {
-          setSafelistDialog(false);
-          showSuccessMessage(t('safelist.success'));
-        },
-        onEnter: () => setWaitingDialog(true),
-        onExit: () => setWaitingDialog(false)
+    apiCall({
+      url: `/api/v4/badlist/`,
+      method: 'PUT',
+      body: data,
+      onSuccess: _ => {
+        setBadlistDialog(false);
+        showSuccessMessage(t('badlist.success'));
+      },
+      onEnter: () => setWaitingDialog(true),
+      onExit: () => setWaitingDialog(false)
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sha256, badlistReason, file]);
+
+  useEffect(() => {
+    let active = true;
+
+    setFile(null);
+
+    if (sid && sha256) {
+      apiCall<File>({
+        method: liveResultKeys ? 'POST' : 'GET',
+        url: `/api/v4/submission/${sid}/file/${sha256}/`,
+        body: liveResultKeys ? { extra_result_keys: liveResultKeys } : null,
+        onSuccess: api_data => {
+          if (!active) return;
+          setFile(patchFileDetails(api_data.api_response));
+        }
       });
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [sha256, safelistReason, file]);
-
-    const prepareBadlist = useCallback(() => {
-      setBadlistReason('');
-      setBadlistDialog(true);
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [sha256]);
-
-    const addToBadlist = useCallback(() => {
-      const data = {
-        attribution: {
-          actor: (file.tags['attribution.actor'] || []).map(item => item[0]),
-          campaign: (file.tags['attribution.campaign'] || []).map(item => item[0]),
-          category: (file.tags['attribution.category'] || []).map(item => item[0]),
-          exploit: (file.tags['attribution.exploit'] || []).map(item => item[0]),
-          implant: (file.tags['attribution.implant'] || []).map(item => item[0]),
-          family: (file.tags['attribution.family'] || []).map(item => item[0]),
-          network: (file.tags['attribution.network'] || []).map(item => item[0])
-        },
-        hashes: {
-          md5: file.file_info.md5,
-          sha1: file.file_info.sha1,
-          sha256: file.file_info.sha256,
-          ssdeep: file.file_info.ssdeep,
-          tlsh: file.file_info.tlsh
-        },
-        file: {
-          name: [],
-          size: file.file_info.size,
-          type: file.file_info.type
-        },
-        sources: [
-          {
-            classification: file.file_info.classification,
-            name: currentUser.username,
-            reason: [badlistReason],
-            type: 'user'
-          }
-        ],
-        type: 'file'
-      };
-
-      if (fileName !== sha256) {
-        data.file.name.push(fileName);
-      }
-
-      apiCall({
-        url: `/api/v4/badlist/`,
-        method: 'PUT',
-        body: data,
-        onSuccess: _ => {
-          setBadlistDialog(false);
-          showSuccessMessage(t('badlist.success'));
-        },
-        onEnter: () => setWaitingDialog(true),
-        onExit: () => setWaitingDialog(false)
+    } else if (sha256) {
+      apiCall<File>({
+        url: `/api/v4/file/result/${sha256}/`,
+        onSuccess: api_data => {
+          if (!active) return;
+          setFile(patchFileDetails(api_data.api_response));
+        }
       });
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [sha256, badlistReason, file]);
+    }
 
-    useEffect(() => {
-      let active = true;
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line
+  }, [sha256, sid]);
 
-      setFile(null);
+  useEffect(() => {
+    if (file === null) {
+      setPromotedSections(null);
+    } else {
+      setPromotedSections(
+        file.results
+          .map(serviceResult => serviceResult.result.sections.filter(section => section.promote_to !== null))
+          .flat()
+      );
+    }
+  }, [file]);
 
-      if (sid && sha256) {
-        apiCall<File>({
-          method: liveResultKeys ? 'POST' : 'GET',
-          url: `/api/v4/submission/${sid}/file/${sha256}/`,
-          body: liveResultKeys ? { extra_result_keys: liveResultKeys } : null,
-          onSuccess: api_data => {
-            if (!active) return;
-            setFile(patchFileDetails(api_data.api_response));
-          }
-        });
-      } else if (sha256) {
-        apiCall<File>({
-          url: `/api/v4/file/result/${sha256}/`,
-          onSuccess: api_data => {
-            if (!active) return;
-            setFile(patchFileDetails(api_data.api_response));
-          }
-        });
-      }
+  useEffect(() => {
+    addInsight({ type: 'file', value: sha256 });
 
-      return () => {
-        active = false;
-      };
-      // eslint-disable-next-line
-    }, [sha256, sid]);
+    return () => {
+      removeInsight({ type: 'file', value: sha256 });
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sha256]);
 
-    useEffect(() => {
-      if (file === null) {
-        setPromotedSections(null);
-      } else {
-        setPromotedSections(
-          file.results
-            .map(serviceResult => serviceResult.result.sections.filter(section => section.promote_to !== null))
-            .flat()
-        );
-      }
-    }, [file]);
+  useEffect(() => {
+    if (file && file.file_info.type.indexOf('code/') === 0) {
+      addInsight({ type: 'code', value: sha256 });
+    }
 
-    useEffect(() => {
-      addInsight({ type: 'file', value: sha256 });
+    return () => {
+      removeInsight({ type: 'code', value: sha256 });
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [file]);
 
-      return () => {
-        removeInsight({ type: 'file', value: sha256 });
-      };
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [sha256]);
-
-    useEffect(() => {
-      if (file && file.file_info.type.indexOf('code/') === 0) {
-        addInsight({ type: 'code', value: sha256 });
-      }
-
-      return () => {
-        removeInsight({ type: 'code', value: sha256 });
-      };
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [file]);
-
-    useEffect(() => {
-      setInsideDrawer(document.getElementById('drawerContent')?.contains(ref.current) || false);
-    }, [file]);
-
-    return (
+  return (
+    <AppPageCenter>
       <div id="fileDetailTop" ref={ref} style={{ textAlign: 'left' }}>
         <InputDialog
           open={safelistDialog}
@@ -371,14 +341,21 @@ export const FileDetailContent = memo(
           actions={
             <>
               <IconButton
-                component={Link}
                 loading={!file}
                 size="large"
-                to={
+                nav={
                   !file
                     ? null
-                    : `/search/submission?query=files.sha256:${file.file_info.sha256} OR results:${file.file_info.sha256}* OR errors:${file.file_info.sha256}*`
+                    : nav =>
+                        nav.to().create({
+                          route: '/search/:index',
+                          path: { index: 'submission' },
+                          search: {
+                            query: `files.sha256:${file.file_info.sha256} OR results:${file.file_info.sha256}* OR errors:${file.file_info.sha256}*`
+                          }
+                        })
                 }
+                navDeps={[file?.file_info?.sha256]}
                 tooltip={t('related')}
               >
                 <ViewCarouselOutlinedIcon />
@@ -394,10 +371,18 @@ export const FileDetailContent = memo(
                 tooltip={t('download')}
               />
               <IconButton
-                component={Link}
                 loading={!file}
                 size="large"
-                to={fileViewerPath}
+                nav={nav =>
+                  nav.to().create(prev => ({
+                    route: '/file/viewer/:id/:tab',
+                    path: {
+                      id: file?.file_info?.sha256,
+                      tab: prev.route === '/file/viewer/:id/:tab' ? prev.path.tab : null
+                    }
+                  }))
+                }
+                navDeps={[file?.file_info?.sha256]}
                 tooltip={t('file_viewer')}
                 preventRender={
                   !currentUser.roles.includes('file_detail') ||
@@ -436,15 +421,19 @@ export const FileDetailContent = memo(
                 >
                   <List disablePadding>
                     <ListItemButton
-                      component={Link}
-                      to={`/submit?hash=${file.file_info.sha256}`}
-                      state={{
-                        c12n: file.file_info.classification,
-                        metadata: metadata,
-                        params: {
-                          filetype_override: filetype_override
-                        }
-                      }}
+                      component={AppLink}
+                      nav={nav =>
+                        nav.to().create({
+                          route: '/submit',
+                          search: {
+                            classification: file.file_info.classification,
+                            filetypeOverride: filetypeOverride,
+                            hash: file.file_info.sha256,
+                            metadata: metadata
+                          }
+                        })
+                      }
+                      navDeps={[file.file_info.sha256, file.file_info.classification, metadata]}
                       dense
                       onClick={() => setResubmitAnchor(null)}
                     >
@@ -500,7 +489,7 @@ export const FileDetailContent = memo(
             <IdentificationSection
               fileinfo={file ? file.file_info : null}
               promotedSections={promotedSections}
-              filetype_override={filetype_override}
+              filetypeOverride={filetypeOverride}
             />
           )}
           <FrequencySection seen={file ? file.file_info?.seen : null} />
@@ -523,22 +512,6 @@ export const FileDetailContent = memo(
           <ErrorSection errors={file ? file.errors : null} />
         </div>
       </div>
-    );
-  }
-);
-
-FileDetailContent.displayName = 'FileDetailContent';
-
-type ParamProps = {
-  id: string;
-};
-
-export const FileDetailPage = memo(() => {
-  const { id } = useParams<ParamProps>();
-
-  return (
-    <AppPageCenter>
-      <FileDetailContent sha256={id} />
     </AppPageCenter>
   );
 });
@@ -555,9 +528,9 @@ export const FileDetailRoute = createAppRoute({
   search: s => ({
     filetypeOverride: s.string(null).source('transient'),
     force: s.boolean(false).source('transient'),
-    liveErrors: s.object(null).source('transient'),
-    liveResultKeys: s.object(null).source('transient'),
-    metadata: s.object(null).source('transient'),
+    liveErrors: s.object(null as Error[]).source('transient'),
+    liveResultKeys: s.object(null as string[]).source('transient'),
+    metadata: s.object(null as Record<string, string>).source('transient'),
     name: s.string(null),
     sid: s.string(null).source('transient')
   }),
