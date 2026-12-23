@@ -205,8 +205,6 @@ export function useAppNavigate<const Origin extends AppRoute['path']>() {
         const context = { operation: 'closePanel', originPageKey: prevPageKey, targetPanelKey: destinationPanelKey };
         const nextPage = resolveNotFoundPage(nextPageInput, nextPageParam, context);
 
-        if (!shouldUpdatePage(routerState, prevPageKey, nextPage)) return store;
-
         store = getNavigationStoreFromRouter(store, routerState);
         store = setPageScrollPositions(store);
         store = removePanel(store, destinationPanelKey);
