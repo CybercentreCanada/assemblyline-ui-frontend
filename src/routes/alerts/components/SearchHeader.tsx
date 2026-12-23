@@ -47,6 +47,8 @@ type Props = {
   pageSize?: number;
   paramKeys?: Partial<Record<keyof SearchParam, string>>;
   total?: number;
+  trackedHits?: number | null;
+  onTrackFullHits?: () => void;
   isSticky?: boolean;
   results?: {
     items: unknown[];
@@ -87,6 +89,8 @@ const WrappedSearchHeader = ({
     filters: filtersKey = 'filters'
   },
   total = null,
+  trackedHits = null,
+  onTrackFullHits = null,
   isSticky = true,
   disableTotalResults = false,
   disablePagination = false,
@@ -328,7 +332,7 @@ const WrappedSearchHeader = ({
             ) : (
               total > 0 && (
                 <Typography variant="subtitle1" color="primary" style={{ flexGrow: 1 }}>
-                  <SearchResultCount count={total} />
+                  <SearchResultCount count={total} trackedHits={trackedHits} onTrackFullHits={onTrackFullHits} />
                   {renderTotalResults()}
                 </Typography>
               )

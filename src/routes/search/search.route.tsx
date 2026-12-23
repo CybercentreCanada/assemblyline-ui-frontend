@@ -122,7 +122,7 @@ export const SearchPage = () => {
           ? null
           : { ...search.defaults().pick(['offset', 'rows']).toObject(), sort: SEARCH_SORTING_MAP.submission })
       }))
-      .pick(['query', 'offset', 'rows', 'sort', 'use_archive'])
+      .pick(['query', 'offset', 'rows', 'sort', 'use_archive', 'filters', 'track_total_hits'])
       .toObject(),
     onFailure: api_data => {
       if (index || id || !api_data.api_error_message.includes('Rewrite first')) {
@@ -142,7 +142,7 @@ export const SearchPage = () => {
           ? null
           : { ...search.defaults().pick(['offset', 'rows']).toObject(), sort: SEARCH_SORTING_MAP.file })
       }))
-      .pick(['query', 'offset', 'rows', 'sort', 'use_archive'])
+      .pick(['query', 'offset', 'rows', 'sort', 'use_archive', 'filters', 'track_total_hits'])
       .toObject(),
     onFailure: api_data => {
       if (index || id || !api_data.api_error_message.includes('Rewrite first')) {
@@ -162,7 +162,7 @@ export const SearchPage = () => {
           ? null
           : { ...search.defaults().pick(['offset', 'rows']).toObject(), sort: SEARCH_SORTING_MAP.result })
       }))
-      .pick(['query', 'offset', 'rows', 'sort', 'use_archive'])
+      .pick(['query', 'offset', 'rows', 'sort', 'use_archive', 'filters', 'track_total_hits'])
       .toObject(),
     onFailure: api_data => {
       if (index || id || !api_data.api_error_message.includes('Rewrite first')) {
@@ -182,7 +182,7 @@ export const SearchPage = () => {
           ? null
           : { ...search.defaults().pick(['offset', 'rows']).toObject(), sort: SEARCH_SORTING_MAP.signature })
       }))
-      .pick(['query', 'offset', 'rows', 'sort', 'use_archive'])
+      .pick(['query', 'offset', 'rows', 'sort', 'use_archive', 'filters', 'track_total_hits'])
       .toObject(),
     onFailure: api_data => {
       if (index || id || !api_data.api_error_message.includes('Rewrite first')) {
@@ -202,7 +202,7 @@ export const SearchPage = () => {
           ? null
           : { ...search.defaults().pick(['offset', 'rows']).toObject(), sort: SEARCH_SORTING_MAP.alert })
       }))
-      .pick(['query', 'offset', 'rows', 'sort', 'use_archive'])
+      .pick(['query', 'offset', 'rows', 'sort', 'use_archive', 'filters', 'track_total_hits'])
       .toObject(),
     onFailure: api_data => {
       if (index || id || !api_data.api_error_message.includes('Rewrite first')) {
@@ -226,7 +226,7 @@ export const SearchPage = () => {
           ? null
           : { ...search.defaults().pick(['offset', 'rows']).toObject(), sort: SEARCH_SORTING_MAP.retrohunt })
       }))
-      .pick(['query', 'offset', 'rows', 'sort', 'use_archive'])
+      .pick(['query', 'offset', 'rows', 'sort', 'use_archive', 'filters', 'track_total_hits'])
       .toObject(),
     onFailure: api_data => {
       if (index || id || !api_data.api_error_message.includes('Rewrite first')) {
@@ -245,6 +245,12 @@ export const SearchPage = () => {
       retrohunt: retrohuntResults.data
     }),
     [alertResults, fileResults, resultResults, retrohuntResults, signatureResults, submissionResults]
+  );
+
+  const handleTrackFullHits = useCallback(
+    () =>
+      navigate.here<'/search/:index'>().update(s => ({ ...s, search: { ...s.search, track_total_hits: 10000000 } })),
+    [navigate]
   );
 
   const TabSpacer = useCallback(() => <div style={{ flexGrow: 1 }} />, []);
@@ -357,7 +363,9 @@ export const SearchPage = () => {
                 {currentUser.roles.includes('submission_view') ? (
                   <Tab
                     label={`${t('submission')} (${
-                      !submissionResults.isFetching ? searchResultsDisplay(submissionResults.data.total) : '...'
+                      !submissionResults.isFetching && submissionResults.data
+                        ? searchResultsDisplay(submissionResults.data.total)
+                        : '...'
                     })`}
                     value="submission"
                   />
@@ -366,7 +374,9 @@ export const SearchPage = () => {
                 )}
                 {currentUser.roles.includes('submission_view') ? (
                   <Tab
-                    label={`${t('file')} (${!fileResults.isFetching ? searchResultsDisplay(fileResults.data.total) : '...'})`}
+                    label={`${t('file')} (${
+                      !fileResults.isFetching && fileResults.data ? searchResultsDisplay(fileResults.data.total) : '...'
+                    })`}
                     value="file"
                   />
                 ) : (
@@ -374,7 +384,11 @@ export const SearchPage = () => {
                 )}
                 {currentUser.roles.includes('submission_view') ? (
                   <Tab
-                    label={`${t('result')} (${!resultResults.isFetching ? searchResultsDisplay(resultResults.data.total) : '...'})`}
+                    label={`${t('result')} (${
+                      !resultResults.isFetching && resultResults.data
+                        ? searchResultsDisplay(resultResults.data.total)
+                        : '...'
+                    })`}
                     value="result"
                   />
                 ) : (
@@ -383,7 +397,9 @@ export const SearchPage = () => {
                 {currentUser.roles.includes('signature_view') ? (
                   <Tab
                     label={`${t('signature')} (${
-                      !signatureResults.isFetching ? searchResultsDisplay(signatureResults.data.total) : '...'
+                      !signatureResults.isFetching && signatureResults.data
+                        ? searchResultsDisplay(signatureResults.data.total)
+                        : '...'
                     })`}
                     value="signature"
                   />
@@ -392,7 +408,11 @@ export const SearchPage = () => {
                 )}
                 {currentUser.roles.includes('alert_view') ? (
                   <Tab
-                    label={`${t('alert')} (${!alertResults.isFetching ? searchResultsDisplay(alertResults.data.total) : '...'})`}
+                    label={`${t('alert')} (${
+                      !alertResults.isFetching && alertResults.data
+                        ? searchResultsDisplay(alertResults.data.total)
+                        : '...'
+                    })`}
                     value="alert"
                   />
                 ) : (
@@ -401,7 +421,9 @@ export const SearchPage = () => {
                 {currentUser.roles.includes(SEARCH_PERMISSION_MAP.retrohunt) && configuration.retrohunt.enabled ? (
                   <Tab
                     label={`${t('retrohunt')} (${
-                      !retrohuntResults.isFetching ? searchResultsDisplay(retrohuntResults.data.total) : '...'
+                      !retrohuntResults.isFetching && retrohuntResults.data
+                        ? searchResultsDisplay(retrohuntResults.data.total)
+                        : '...'
                     })`}
                     value="retrohunt"
                   />
@@ -446,7 +468,11 @@ export const SearchPage = () => {
                   fontStyle: 'italic'
                 }}
               >
-                <SearchResultCount count={resMap[tab].total} />
+                <SearchResultCount
+                  count={resMap[tab].total}
+                  trackedHits={search.get('track_total_hits')}
+                  onTrackFullHits={handleTrackFullHits}
+                />
                 {t(resMap[tab].total === 1 ? 'matching_result' : 'matching_results')}
               </div>
             )}
@@ -458,9 +484,10 @@ export const SearchPage = () => {
                 shape="rounded"
                 size="small"
                 onChange={(_e, page) =>
-                  navigate
-                    .here<'/search/:index'>()
-                    .update(s => ({ ...s, search: { ...s.search, offset: (page - 1) * search.get('rows') } }))
+                  navigate.here<'/search/:index'>().update(s => ({
+                    ...s,
+                    search: { ...s.search, index: tab, offset: (page - 1) * search.get('rows') }
+                  }))
                 }
               />
             )}
@@ -499,11 +526,13 @@ export const SearchRoute = createAppRoute({
     index: s.enum(SEARCH_INDICES, 'submission')
   }),
   search: s => ({
+    filters: s.filters(['NOT(to_be_deleted:true)']),
     index: s.enum(null, SEARCH_INDICES).nullable(),
     query: s.string(''),
     offset: s.number(0).min(0).source('transient').ephemeral(),
     rows: s.number(25).locked().source('transient').ephemeral(),
     sort: s.string(null).ephemeral(),
+    track_total_hits: s.number(null).source('transient').nullable().ephemeral(),
     use_archive: s.boolean(false)
   }),
 
@@ -553,11 +582,13 @@ export const SearchRootRoute = createAppRoute({
 
   path: '/search',
   search: s => ({
+    filters: s.filters(['NOT(to_be_deleted:true)']),
     index: s.enum(null, SEARCH_INDICES).nullable(),
     query: s.string(''),
     offset: s.number(0).min(0).source('transient').ephemeral(),
     rows: s.number(25).locked().source('transient').ephemeral(),
     sort: s.string(null).ephemeral(),
+    track_total_hits: s.number(null).source('transient').nullable().ephemeral(),
     use_archive: s.boolean(false)
   }),
 

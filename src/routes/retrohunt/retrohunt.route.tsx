@@ -80,8 +80,11 @@ export const RetrohuntPage = memo(() => {
           onSuccess: api_data => {
             const { items, total, rows, offset } = api_data.api_response;
             if (items.length === 0 && offset !== 0 && offset >= total) {
-              curSearch.set(s => ({ ...s, offset: Math.floor(total / rows) * rows }));
-              handleReload(curSearch);
+              const nextOffset = total === 0 ? 0 : Math.floor((total - 1) / rows) * rows;
+              navigate.here<'/retrohunt'>().update(s => ({
+                ...s,
+                search: { ...s.search, offset: nextOffset }
+              }));
             } else {
               setRetrohuntResults(api_data.api_response);
             }
@@ -92,7 +95,7 @@ export const RetrohuntPage = memo(() => {
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [configuration?.retrohunt?.enabled, currentUser.roles]
+    [configuration?.retrohunt?.enabled, currentUser.roles, navigate]
   );
 
   useEffect(() => {

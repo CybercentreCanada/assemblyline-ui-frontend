@@ -145,8 +145,11 @@ export const AlertDetailPage = memo(() => {
   useEffect(() => {
     const update = ({ detail }: CustomEvent<Partial<AlertItem>[]>) => {
       setFetchedAlert(a => {
-        const item = detail.find(i => a.alert_id === i.alert_id);
-        return item ? { ...a, ...item } : a;
+        const currentAlert = a || alert;
+        if (!currentAlert) return a;
+
+        const item = detail?.find(i => currentAlert.alert_id === i.alert_id);
+        return item ? { ...currentAlert, ...item } : a;
       });
     };
 
@@ -154,7 +157,7 @@ export const AlertDetailPage = memo(() => {
     return () => {
       window.removeEventListener('alertUpdate', update);
     };
-  }, []);
+  }, [alert]);
 
   const Wrapper = useCallback<React.FC<{ children: React.ReactNode; alert: AlertItem; drawer: boolean }>>(
     ({ children, alert: alertProp, drawer }) =>

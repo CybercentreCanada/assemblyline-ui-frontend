@@ -157,7 +157,7 @@ export const ArchiveDetailPage = memo(() => {
         selectionFollowsFocus
         stickyTop={63}
         onChange={(_event, value: Tab) =>
-          navigate.here({ replace: true }).update({ route: '/archive/:id/:tab', path: { id: sha256, tab: value } })
+          navigate.here({ replace: true }).update(s => ({ ...s, path: { ...s.path, id: sha256, tab: value } }))
         }
         tabs={{
           details: {

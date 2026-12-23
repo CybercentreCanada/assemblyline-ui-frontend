@@ -38,12 +38,12 @@ export type LocationState = {
 };
 
 export const LOCATION_PARAMS: LocationParam[] = [
-  { key: 'a', type: 'number', path: ['cursor', 'index'] },
-  { key: 'b', type: 'number', path: ['select', 'startIndex'] },
-  { key: 'c', type: 'number', path: ['select', 'endIndex'] },
-  { key: 'd', type: 'string', path: ['search', 'mode', 'type'] },
-  { key: 'e', type: 'string', path: ['search', 'inputValue'] },
-  { key: 'f', type: 'number', path: ['search', 'selectedResult'] }
+  { key: 'cursor', type: 'number', path: ['cursor', 'index'] },
+  { key: 'startIndex', type: 'number', path: ['select', 'startIndex'] },
+  { key: 'endIndex', type: 'number', path: ['select', 'endIndex'] },
+  { key: 'mode', type: 'string', path: ['search', 'mode', 'type'] },
+  { key: 'query', type: 'string', path: ['search', 'inputValue'] },
+  { key: 'selectedResult', type: 'number', path: ['search', 'selectedResult'] }
 ];
 
 export const LOCATION_STATE: LocationState = {

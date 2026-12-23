@@ -1,29 +1,30 @@
 import { Box, Tooltip } from '@mui/material';
-import { useAppNavigate } from 'core/router';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
 type SearchResultCountProps = {
   count: number;
   max?: number;
+  onTrackFullHits?: () => void;
+  trackedHits?: number | null;
 };
 
-const SearchResultCount: React.FC<SearchResultCountProps> = ({ count, max = 10000 }) => {
+const SearchResultCount: React.FC<SearchResultCountProps> = ({
+  count,
+  max = 10000,
+  onTrackFullHits,
+  trackedHits = null
+}) => {
   const { t } = useTranslation();
-  const params = new URLSearchParams(window.location.search);
-  const trackedHits = params.get('track_total_hits');
-  const navigate = useAppNavigate<'/search/:index'>();
 
-  const trackFullHits = () => {
-    navigate.here().update(s => ({ ...s, search: { ...s.search, track_total_hits: true } }));
-  };
+  const formattedNumber = (x: number) => x.toString().replace(/\B(?<!\.\d*)(?=(\d{3})+(?!\d))/g, ' ');
+  const canTrackFullHits =
+    !!onTrackFullHits && (trackedHits === null ? count === max : trackedHits < 10000000 && count === trackedHits);
 
-  const formattedNumber = x => x.toString().replace(/\B(?<!\.\d*)(?=(\d{3})+(?!\d))/g, ' ');
-
-  if (count === parseInt(trackedHits) || (trackedHits === null && count === max)) {
+  if (canTrackFullHits) {
     return (
       <Tooltip title={t('full_count')}>
-        <Box component="span" style={{ cursor: 'pointer', wordSpacing: '-2px' }} onClick={trackFullHits}>
+        <Box component="span" style={{ cursor: 'pointer', wordSpacing: '-2px' }} onClick={onTrackFullHits}>
           {count ? formattedNumber(count) : 0}+&nbsp;&nbsp;
         </Box>
       </Tooltip>

@@ -33,7 +33,7 @@ export const AdminAPIKeysPage = memo(() => {
       navigate.here().update(s => ({
         ...s,
         search: {
-          ...s,
+          ...s.search,
           offset: 0,
           filters: s.search.filters.includes(filter)
             ? s.search.filters.filter(f => f !== filter)

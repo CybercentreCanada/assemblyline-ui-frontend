@@ -405,9 +405,7 @@ export const FileViewerContent = memo(() => {
             defaultTab={DEFAULT_TAB}
             paper
             onChange={(_event, value: Tab) => {
-              navigate
-                .here({ replace: true })
-                .update({ route: '/file/viewer/:id/:tab', path: { id: sha256, tab: value } });
+              navigate.here({ replace: true }).update(s => ({ ...s, path: { ...s.path, id: sha256, tab: value } }));
               selection?.setSelection?.(null);
             }}
             tabs={{
@@ -519,7 +517,7 @@ const FileViewerRootPage = memo(() => {
     <AppNavigate
       nav={nav =>
         nav
-          .to({ replace: true })
+          .here({ replace: true })
           .update({ route: '/file/viewer/:id/:tab', path: { id, tab: null }, search: search as never })
       }
       navDeps={[id, search]}

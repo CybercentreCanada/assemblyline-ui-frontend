@@ -79,7 +79,6 @@ export const ManageBadlistDetailPage = memo(() => {
       showSuccessMessage(t('delete.success'));
       invalidateALQuery({ url: '/api/v4/search/badlist/' }, 1000);
       navigate.here().closePanel({ route: '/manage/badlists' });
-      close();
     }
   }));
 

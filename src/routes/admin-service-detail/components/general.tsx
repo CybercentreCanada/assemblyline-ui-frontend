@@ -286,13 +286,13 @@ const ServiceGeneral = ({
               reset={showReset(service, defaults, 'min_instances')}
               min={0}
               {...(typeof service.licence_count === 'number' &&
-                service.licence_count >= 0 && { max: service.licence_count })}
+                service.licence_count > 0 && { max: service.licence_count })}
               endAdornment="↓"
               validators={v => v.inRange().isInteger()}
               coercers={c => c.inRange().floor()}
               validate={val =>
                 typeof service.licence_count === 'number' &&
-                service.licence_count >= 0 &&
+                service.licence_count > 0 &&
                 typeof val === 'number' &&
                 val > service.licence_count
                   ? { status: 'error', message: t('general.instances.error') }

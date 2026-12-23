@@ -14,7 +14,7 @@ import {
 } from '@mui/material';
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
-import { createAppRoute, useAppNavigate, useAppPathParams } from 'core/router';
+import { createAppRoute, useAppBlocker, useAppNavigate, useAppPathParams } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
 import { AppPageCenter } from 'core/template/branding/AppPageCenter';
 import type { ApiKey } from 'models/base/user';
@@ -42,9 +42,12 @@ export const AdminAPIKeyDetailPage = memo(() => {
   const [prevApiKey, setPrevApiKey] = useState<ApiKey>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [deleteDialog, setDeleteDialog] = useState<boolean>(false);
+  const [deleteInProgress, setDeleteInProgress] = useState<boolean>(false);
   const [waitingDialog, setWaitingDialog] = useState<boolean>(false);
 
   const modified = useMemo<boolean>(() => JSON.stringify(apiKey) !== JSON.stringify(prevApiKey), [apiKey, prevApiKey]);
+
+  useAppBlocker(() => (modified && !deleteInProgress ? 'unsaved_changes' : null), [deleteInProgress, modified]);
 
   const handleReload = useCallback(() => {
     apiCall<ApiKey>({
@@ -60,6 +63,7 @@ export const AdminAPIKeyDetailPage = memo(() => {
   }, [id]);
 
   const handleDelete = useCallback(() => {
+    setDeleteInProgress(true);
     apiCall({
       url: `/api/v4/apikey/${id}/`,
       method: 'DELETE',
@@ -75,6 +79,7 @@ export const AdminAPIKeyDetailPage = memo(() => {
       onExit: () => {
         setLoading(false);
         setWaitingDialog(false);
+        setDeleteInProgress(false);
       }
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -94,7 +99,7 @@ export const AdminAPIKeyDetailPage = memo(() => {
         },
         onSuccess: () => {
           setPrevApiKey({ ...value });
-          setTimeout(() => window.dispatchEvent(new CustomEvent('reloadAPIKeys')), 1000);
+          setTimeout(() => window.dispatchEvent(new CustomEvent('reloadAdminAPIKeys')), 1000);
         },
         onEnter: () => {
           setLoading(true);
@@ -120,10 +125,7 @@ export const AdminAPIKeyDetailPage = memo(() => {
     <AppPageCenter>
       <ConfirmationDialog
         open={deleteDialog}
-        handleClose={() => {
-          setDeleteDialog(false);
-          navigate.here().closePanel({ route: '/admin/apikeys' });
-        }}
+        handleClose={() => setDeleteDialog(false)}
         handleAccept={() => handleDelete()}
         title={t('delete.title')}
         cancelText={t('delete.cancelText')}

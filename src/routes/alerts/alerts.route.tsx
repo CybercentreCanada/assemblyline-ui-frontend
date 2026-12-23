@@ -148,6 +148,11 @@ export const AlertsPage = memo(() => {
     navigate.to().create({ route: '/manage/workflow/create', search: { query } });
   }, [currentUser.roles, navigate, search?.toString()]);
 
+  const handleTrackFullHits = useCallback(
+    () => navigate.here<'/alerts'>().update(s => ({ ...s, search: { ...s.search, track_total_hits: 10000000 } })),
+    [navigate]
+  );
+
   useEffect(() => {
     handleFetch(search);
   }, [handleFetch, search?.toString()]);
@@ -185,10 +190,13 @@ export const AlertsPage = memo(() => {
     const refresh = ({ detail = null }: CustomEvent<InferSearchParamValueMapFromEngine<typeof AlertsRoute.search>>) => {
       navigate.here<'/alerts'>().update(s => ({
         ...s,
-        ...detail,
-        offset: 0,
-        refresh: !s.search.refresh,
-        fq: [...(detail?.fq || []), ...s.search.fq]
+        search: {
+          ...s.search,
+          ...detail,
+          offset: 0,
+          refresh: !s.search.refresh,
+          fq: [...(detail?.fq || []), ...s.search.fq]
+        }
       }));
     };
 
@@ -229,6 +237,8 @@ export const AlertsPage = memo(() => {
           suggestions={suggestions}
           pageSize={PAGE_SIZE}
           total={total}
+          trackedHits={search.get('track_total_hits')}
+          onTrackFullHits={handleTrackFullHits}
           placeholder={t('search.placeholder')}
           defaultValue={{ rows: 25 }}
           paramKeys={{ query: 'q' }}

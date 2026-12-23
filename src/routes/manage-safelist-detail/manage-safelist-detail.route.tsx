@@ -88,7 +88,6 @@ export const ManageSafelistDetailPage = memo(() => {
         showSuccessMessage(t('delete.success'));
         setTimeout(() => navigate.here().closePanel({ route: '/manage/safelists' }), 1000);
         setTimeout(() => window.dispatchEvent(new CustomEvent('reloadSafelist')), 1000);
-        close();
       },
       onEnter: () => setWaitingDialog(true),
       onExit: () => setWaitingDialog(false)

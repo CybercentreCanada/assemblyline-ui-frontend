@@ -15,6 +15,7 @@ import {
 } from '@mui/material';
 import Autocomplete from '@mui/material/Autocomplete';
 import useMyAPI from 'core/api/hooks/useMyAPI';
+import { invalidateALQuery } from 'core/api/utils/invalidateAppQuery';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute, useAppBlocker, useAppNavigate } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
@@ -174,9 +175,9 @@ export const ManageBadlistAddPage = memo(() => {
       onSuccess: resp => {
         setModified(false);
         showSuccessMessage(t('add.success'));
+        invalidateALQuery({ url: '/api/v4/search/badlist/' }, 1000);
         setTimeout(() => {
           navigate.here().create({ route: '/manage/badlist/detail/:id', path: { id: resp.api_response.hash } });
-          window.dispatchEvent(new CustomEvent('reloadBadlist'));
         }, 1000);
       },
       onEnter: () => setWaiting(true),

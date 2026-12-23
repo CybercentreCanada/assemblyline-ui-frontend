@@ -202,7 +202,8 @@ export const HelpInputAdornment = React.memo(({ variant = 'icon' }: InputButtonA
         color="secondary"
         disabled={disabled}
         tabIndex={-1}
-        {...(helpLink && { nav: nav => nav.to().create(helpLink), navDeps: [helpLink] })}
+        {...(helpLink && !isExternal && { nav: nav => nav.to().create(helpLink), navDeps: [helpLink] })}
+        {...(helpLink && isExternal && { href: helpLink })}
         tooltip={
           <>
             <span style={{ color: theme.palette.text.secondary }}>{t('adornment.help.tooltip')}</span>
@@ -233,7 +234,8 @@ export const HelpInputAdornment = React.memo(({ variant = 'icon' }: InputButtonA
         disableElevation
         size="small"
         tabIndex={-1}
-        {...(helpLink && { nav: nav => nav.to().create(helpLink), navDeps: [helpLink] })}
+        {...(helpLink && !isExternal && { nav: nav => nav.to().create(helpLink), navDeps: [helpLink] })}
+        {...(helpLink && isExternal && { href: helpLink })}
         tooltip={
           <>
             <span style={{ color: theme.palette.text.secondary }}>{t('adornment.help.tooltip')}</span>

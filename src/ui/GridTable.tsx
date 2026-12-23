@@ -11,6 +11,7 @@ import type { InferAppNavigationPropsFromPath } from 'core/router';
 import { AppLink, useAppNavigate, useAppSearchSnapshot } from 'core/router';
 import type { FC } from 'react';
 import React, { forwardRef, memo } from 'react';
+import type SimpleSearchQuery from 'ui/SearchBar/simple-search-query';
 
 interface StyledPaperProps extends PaperProps {
   component?: any;
@@ -189,6 +190,7 @@ export const GridTableCell: FC<GridTableCellProps> = memo(
 
 interface SortableGridHeaderCellProps extends GridTableCellProps {
   allowSort?: boolean;
+  query?: SimpleSearchQuery;
   sortField: string;
   sortName?: string;
   inverted?: boolean;
@@ -199,6 +201,7 @@ export const SortableGridHeaderCell: FC<SortableGridHeaderCellProps> = memo(
   ({
     allowSort = true,
     children,
+    query = null,
     sortField,
     sortName: sortNameProp = 'sort',
     inverted = false,
@@ -209,21 +212,21 @@ export const SortableGridHeaderCell: FC<SortableGridHeaderCellProps> = memo(
     const navigate = useAppNavigate();
 
     const sortName = sortNameProp as 'sort';
-    const curSort = search.get(sortName as 'sort');
-    const active = curSort && curSort.indexOf(sortField) !== -1;
+    const routeSort = search.get(sortName) as unknown;
+    const curSort = query ? query.get(sortName) : typeof routeSort === 'string' ? routeSort : null;
+    const active = !!curSort?.includes(sortField);
     const ascending = inverted ? 'asc' : 'desc';
     const descending = inverted ? 'desc' : 'asc';
-    const dir = active && curSort.indexOf(ascending) !== -1 ? ascending : descending;
+    const dir = active && curSort?.includes(ascending) ? ascending : descending;
 
     const triggerSort = (event: React.MouseEvent<HTMLSpanElement, MouseEvent>) => {
-      const nextSearch =
-        curSort && curSort.indexOf(sortField) !== -1 && curSort.indexOf(ascending) === -1
-          ? search.set(s => ({ ...s, [sortName]: `${sortField} ${ascending}` }))
-          : search.set(s => ({ ...s, [sortName]: `${sortField} ${ascending}` }));
+      const nextSortValue =
+        active && !curSort?.includes(ascending) ? `${sortField} ${ascending}` : `${sortField} ${descending}`;
 
       if (onSort) {
-        onSort(event, { name: sortName, field: nextSearch.get(sortName) });
+        onSort(event, { name: sortName, field: nextSortValue });
       } else {
+        const nextSearch = search.set(s => ({ ...s, [sortName]: nextSortValue }));
         navigate
           .here<'/search'>()
           .update(s => ({ ...s, search: { ...s.search, [sortName]: nextSearch.get(sortName) } }));

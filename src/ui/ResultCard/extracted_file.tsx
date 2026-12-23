@@ -85,9 +85,13 @@ export const ExtractedFile: React.FC<ExtractedFileProps> = React.memo(({ file, d
           ) : (
             <AppLink
               nav={nav =>
-                nav.to().create({ route: '/file/detail/:id', path: { id: file.sha256 }, search: { name: file.name } })
+                nav.to().create({
+                  route: '/file/detail/:id',
+                  path: { id: file.sha256 },
+                  search: { name: file.name, sid }
+                })
               }
-              navDeps={[file.sha256, file.name]}
+              navDeps={[file.sha256, file.name, sid]}
             >
               {file.name}
             </AppLink>

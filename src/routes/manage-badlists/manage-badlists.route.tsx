@@ -47,6 +47,7 @@ export const ManageBadlistsPage = memo(() => {
         ...s,
         search: {
           ...s.search,
+          offset: 0,
           filters: s.search.filters.includes(filter)
             ? s.search.filters.filter(f => f !== filter)
             : [...s.search.filters, filter]

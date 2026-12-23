@@ -299,12 +299,14 @@ const WrappedArchivedTagSection: React.FC<Props> = ({
                           <SortableGridHeaderCell
                             allowSort
                             children={t('type')}
+                            query={query}
                             sortField="tag_type"
                             onSort={handleSort}
                           />
                           <SortableGridHeaderCell
                             allowSort
                             children={t('verdict')}
+                            query={query}
                             sortField="h_type"
                             inverted
                             onSort={handleSort}
@@ -312,6 +314,7 @@ const WrappedArchivedTagSection: React.FC<Props> = ({
                           <SortableGridHeaderCell
                             allowSort
                             children={t('value')}
+                            query={query}
                             sortField="value"
                             onSort={handleSort}
                           />
@@ -319,6 +322,7 @@ const WrappedArchivedTagSection: React.FC<Props> = ({
                             <SortableGridHeaderCell
                               allowSort
                               children={t('classification')}
+                              query={query}
                               sortField="classification"
                               onSort={handleSort}
                             />

@@ -74,6 +74,11 @@ export const ArchivesPage = memo(() => {
 
   const suggestions = useMemo<IndexDefinition>(() => ({ ...indexes.file, ...DEFAULT_SUGGESTION }), [indexes.file]);
 
+  const handleTrackFullHits = useCallback(
+    () => navigate.here<'/archives'>().update(s => ({ ...s, search: { ...s.search, track_total_hits: 10000000 } })),
+    [navigate]
+  );
+
   const hasFilter = useCallback((filter: string) => search.get('filters')?.includes(filter), [search?.toString()]);
 
   const handleToggleFilter = useCallback(
@@ -303,7 +308,11 @@ export const ArchivesPage = memo(() => {
                         <span>{t('searching')}</span>
                       ) : (
                         <span>
-                          <SearchResultCount count={fileResults.total} />
+                          <SearchResultCount
+                            count={fileResults.total}
+                            trackedHits={search.get('track_total_hits')}
+                            onTrackFullHits={handleTrackFullHits}
+                          />
                           {search.get('query')
                             ? t(`filtered${fileResults.total === 1 ? '' : 's'}`)
                             : t(`total${fileResults.total === 1 ? '' : 's'}`)}

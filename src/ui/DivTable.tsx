@@ -67,6 +67,7 @@ type SortableHeaderCellProps = TableCellProps & {
 export const SortableHeaderCell: React.FC<SortableHeaderCellProps> = ({
   allowSort = true,
   children,
+  query = null,
   sortField,
   sortName = 'sort',
   inverted = false,
@@ -74,7 +75,7 @@ export const SortableHeaderCell: React.FC<SortableHeaderCellProps> = ({
   ...other
 }) => {
   const search = useAppSearchSnapshot<'/submissions'>();
-  const curSort = (search?.get?.(sortName as any) || '') as string;
+  const curSort = query ? query.get(sortName) || '' : search?.get?.(sortName as any) || '';
   const navigate = useAppNavigate<'/submissions'>();
   const active = curSort && curSort.indexOf(sortField) !== -1;
   const ascending = inverted ? 'desc' : 'asc';
