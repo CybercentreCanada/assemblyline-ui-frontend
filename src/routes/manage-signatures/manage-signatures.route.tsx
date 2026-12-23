@@ -5,8 +5,8 @@ import { useMediaQuery, useTheme } from '@mui/material';
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
-import PageContainer from 'core/template/branding/AppPageContainer';
-import PageFullWidth from 'core/template/components/pages/PageFullWidth';
+import { AppPageContainer } from 'core/template/branding/AppPageContainer';
+import { AppPageFullWidth } from 'core/template/branding/AppPageFullWidth';
 import { createSearchParams, SearchParamsProvider, useSearchParams } from 'features/search-params';
 import type { SearchResult } from 'models/api/search';
 import type { IndexDefinition } from 'models/api/user';
@@ -14,7 +14,6 @@ import type { Signature } from 'models/base/signature';
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router';
-import { ForbiddenPage } from 'routes/forbidden/forbidden.page';
 import SignaturesTable from 'routes/search/components/signatures';
 import { FileDownloader } from 'ui/buttons/FileDownloader';
 import { PageHeader } from 'ui/layouts/PageHeader';
@@ -113,8 +112,8 @@ export const ManageSignaturesContent = memo(() => {
     };
   }, [setSearchObject]);
 
-  return currentUser.roles.includes('signature_view') ? (
-    <PageFullWidth margin={4}>
+  return (
+    <AppPageFullWidth>
       <PageHeader
         primary={t('title')}
         slotProps={{
@@ -129,7 +128,7 @@ export const ManageSignaturesContent = memo(() => {
         }
       />
 
-      <PageContainer isSticky>
+      <AppPageContainer isSticky>
         <div style={{ paddingTop: theme.spacing(1) }}>
           <SearchHeader
             params={search.toParams()}
@@ -169,14 +168,12 @@ export const ManageSignaturesContent = memo(() => {
             ]}
           />
         </div>
-      </PageContainer>
+      </AppPageContainer>
 
       <div style={{ paddingTop: theme.spacing(2), paddingLeft: theme.spacing(0.5), paddingRight: theme.spacing(0.5) }}>
         <SignaturesTable signatureResults={signatureResults} setSignatureID={setSignatureID} />
       </div>
-    </PageFullWidth>
-  ) : (
-    <ForbiddenPage />
+    </AppPageFullWidth>
   );
 });
 

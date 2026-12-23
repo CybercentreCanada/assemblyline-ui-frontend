@@ -13,13 +13,12 @@ import { updateALQuery } from 'core/api/utils/updateAppQuery';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
-import PageCenter from 'core/template/components/pages/PageCenter';
+import { AppPageCenter } from 'core/template/branding/AppPageCenter';
 import type { Badlist } from 'models/base/badlist';
 import { ATTRIBUTION_TYPES, DEFAULT_TEMP_ATTRIBUTION } from 'models/base/badlist';
 import { memo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router';
-import { ForbiddenPage } from 'routes/forbidden/forbidden.page';
 import { bytesToSize, safeFieldValue, safeFieldValueURI } from 'shared/utils/utils';
 import { IconButton } from 'ui/buttons/IconButton';
 import Classification from 'ui/Classification';
@@ -165,8 +164,8 @@ export const ManageBadlistDetailPage = memo(
       }
     }));
 
-    return currentUser.roles.includes('badlist_view') ? (
-      <PageCenter margin={!id ? 2 : 4} width="100%">
+    return (
+      <AppPageCenter>
         <ConfirmationDialog
           open={deleteDialog}
           handleClose={() => setDeleteDialog(false)}
@@ -630,9 +629,7 @@ export const ManageBadlistDetailPage = memo(
             )}
           </Grid>
         </div>
-      </PageCenter>
-    ) : (
-      <ForbiddenPage />
+      </AppPageCenter>
     );
   }
 );

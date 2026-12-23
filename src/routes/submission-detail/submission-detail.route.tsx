@@ -40,7 +40,7 @@ import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
-import PageCenter from 'core/template/components/pages/PageCenter';
+import { AppPageCenter } from 'core/template/branding/AppPageCenter';
 import useAssistant from 'layout/assistant/assistant.hooks';
 import useHighlighter from 'layout/highlighter/highlighter.hooks';
 import type { HighlighMapProps } from 'layout/highlighter/highlighter.providers';
@@ -59,7 +59,6 @@ import { memo, useCallback, useEffect, useMemo, useReducer, useRef, useState } f
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router';
 import Detection from 'routes/file-detail/components/detection';
-import { ForbiddenPage } from 'routes/forbidden/forbidden.page';
 import AISummarySection from 'routes/submission-detail/components/ai_summary';
 import AttackSection from 'routes/submission-detail/components/attack';
 import ErrorSection from 'routes/submission-detail/components/errors';
@@ -950,8 +949,8 @@ export const SubmissionDetailPage = memo(() => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
-  return currentUser.roles.includes('submission_view') ? (
-    <PageCenter margin={4} width="100%">
+  return (
+    <AppPageCenter>
       <ConfirmationDialog
         open={deleteDialog}
         handleClose={() => setDeleteDialog(false)}
@@ -1468,9 +1467,7 @@ export const SubmissionDetailPage = memo(() => {
           filetype_override={submission?.params?.filetype_override}
         />
       </div>
-    </PageCenter>
-  ) : (
-    <ForbiddenPage />
+    </AppPageCenter>
   );
 });
 

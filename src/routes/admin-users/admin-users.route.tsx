@@ -5,15 +5,14 @@ import { useTheme } from '@mui/material';
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
-import PageContainer from 'core/template/branding/AppPageContainer';
-import PageFullWidth from 'core/template/components/pages/PageFullWidth';
+import { AppPageContainer } from 'core/template/branding/AppPageContainer';
+import { AppPageFullWidth } from 'core/template/branding/AppPageFullWidth';
 import { createSearchParams, SearchParamsProvider, useSearchParams } from 'features/search-params';
 import type { SearchResult } from 'models/api/search';
 import type { IndexDefinition } from 'models/api/user';
 import type { UserIndexed } from 'models/base/user';
 import { memo, useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Navigate } from 'react-router';
 import { AddUserPage } from 'routes/admin-users/components/users_add';
 import UsersTable from 'routes/search/components/users';
 import { PageHeader } from 'ui/layouts/PageHeader';
@@ -98,10 +97,8 @@ export const AdminUsersContent = memo(() => {
     };
   }, [setSearchObject]);
 
-  return !currentUser.is_admin ? (
-    <Navigate to="/forbidden" replace />
-  ) : (
-    <PageFullWidth margin={4}>
+  return (
+    <AppPageFullWidth>
       <PageHeader
         primary={t('title')}
         slotProps={{
@@ -111,7 +108,7 @@ export const AdminUsersContent = memo(() => {
         actions={<AddUserPage />}
       />
 
-      <PageContainer isSticky>
+      <AppPageContainer isSticky>
         <div style={{ paddingTop: theme.spacing(1) }}>
           <SearchHeader
             params={search.toParams()}
@@ -151,12 +148,12 @@ export const AdminUsersContent = memo(() => {
             ]}
           />
         </div>
-      </PageContainer>
+      </AppPageContainer>
 
       <div style={{ paddingTop: theme.spacing(2), paddingLeft: theme.spacing(0.5), paddingRight: theme.spacing(0.5) }}>
         <UsersTable userResults={userResults} />
       </div>
-    </PageFullWidth>
+    </AppPageFullWidth>
   );
 });
 

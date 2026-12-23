@@ -1,8 +1,8 @@
 import BuildOutlinedIcon from '@mui/icons-material/BuildOutlined';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
+import { AppPageCenter } from 'core/template/branding/AppPageCenter';
 import { useAppConfigs } from 'core/template/components/app/hooks';
-import PageCenter from 'core/template/components/pages/PageCenter';
 import { memo } from 'react';
 import { ForbiddenPage } from 'routes/forbidden/forbidden.page';
 import LinkGrid from 'ui/linkgrid';
@@ -23,9 +23,9 @@ export const ManagePage = memo(() => {
   }
 
   return items.length !== 0 ? (
-    <PageCenter margin={4} width="100%">
+    <AppPageCenter>
       <LinkGrid items={items} />
-    </PageCenter>
+    </AppPageCenter>
   ) : (
     <ForbiddenPage />
   );

@@ -9,7 +9,7 @@ import TableCell from '@mui/material/TableCell';
 import TableContainer from '@mui/material/TableContainer';
 import TableSortLabel from '@mui/material/TableSortLabel';
 import { alpha, useTheme } from '@mui/material/styles';
-import PageContainer from 'core/template/branding/AppPageContainer';
+import { AppPageContainer } from 'core/template/branding/AppPageContainer';
 import Throttler from 'deprecated/components/utils/throttler';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -195,7 +195,7 @@ const EnhancedTableToolbar = (props: EnhancedTableToolbarProps) => {
   const theme = useTheme();
 
   return (
-    <PageContainer isSticky>
+    <AppPageContainer isSticky>
       <Grid container size="grow">
         <Grid size={{ xs: 12, md: 6 }}>
           <Box
@@ -266,7 +266,7 @@ const EnhancedTableToolbar = (props: EnhancedTableToolbarProps) => {
           />
         </Grid>
       </Grid>
-    </PageContainer>
+    </AppPageContainer>
   );
 };
 

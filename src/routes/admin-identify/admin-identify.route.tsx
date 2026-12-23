@@ -4,10 +4,9 @@ import { Alert, Box, Grid, Paper, styled, Tab, Tabs, Typography, useTheme } from
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
-import PageFullSize from 'core/template/branding/AppPageCenter';
+import { AppPageFullSize } from 'core/template/branding/AppPageFullSize';
 import { memo, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Navigate } from 'react-router';
 import LibMagic from 'routes/admin-identify/components/libmagic';
 import Mimes from 'routes/admin-identify/components/mimes';
 import Patterns from 'routes/admin-identify/components/patterns';
@@ -102,8 +101,8 @@ export const AdminIdentifyPage = memo(() => {
     });
   };
 
-  return currentUser.is_admin ? (
-    <PageFullSize margin={4}>
+  return (
+    <AppPageFullSize margin={4}>
       <RouterPrompt
         when={
           magicFile !== originalMagicFile ||
@@ -184,9 +183,7 @@ export const AdminIdentifyPage = memo(() => {
           </TabContent>
         )}
       </div>
-    </PageFullSize>
-  ) : (
-    <Navigate to="/forbidden" replace />
+    </AppPageFullSize>
   );
 });
 

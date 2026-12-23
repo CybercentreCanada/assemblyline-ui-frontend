@@ -4,8 +4,8 @@ import Typography from '@mui/material/Typography';
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
-import PageContainer from 'core/template/branding/AppPageContainer';
-import PageFullWidth from 'core/template/components/pages/PageFullWidth';
+import { AppPageContainer } from 'core/template/branding/AppPageContainer';
+import { AppPageFullWidth } from 'core/template/branding/AppPageFullWidth';
 import { createSearchParams, SearchParamsProvider, useSearchParams } from 'features/search-params';
 import type { SearchResult } from 'models/api/search';
 import type { IndexDefinition } from 'models/api/user';
@@ -13,7 +13,6 @@ import type { Heuristic } from 'models/base/heuristic';
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router';
-import { ForbiddenPage } from 'routes/forbidden/forbidden.page';
 import HeuristicsTable from 'routes/search/components/heuristics';
 import SearchHeader from 'ui/SearchBar/SearchHeader';
 import { DEFAULT_SUGGESTION } from 'ui/SearchBar/search-textfield';
@@ -75,13 +74,13 @@ export const ManageHeuristicsContent = memo(() => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [handleReload, search.toString()]);
 
-  return currentUser.roles.includes('heuristic_view') ? (
-    <PageFullWidth margin={4}>
+  return (
+    <AppPageFullWidth>
       <div style={{ paddingBottom: theme.spacing(2) }}>
         <Typography variant="h4">{t('title')}</Typography>
       </div>
 
-      <PageContainer isSticky>
+      <AppPageContainer isSticky>
         <div style={{ paddingTop: theme.spacing(1) }}>
           <SearchHeader
             params={search.toParams()}
@@ -97,14 +96,12 @@ export const ManageHeuristicsContent = memo(() => {
             searchInputProps={{ placeholder: t('filter'), options: suggestions }}
           />
         </div>
-      </PageContainer>
+      </AppPageContainer>
 
       <div style={{ paddingTop: theme.spacing(2), paddingLeft: theme.spacing(0.5), paddingRight: theme.spacing(0.5) }}>
         <HeuristicsTable heuristicResults={heuristicResults} setHeuristicID={setHeuristicID} />
       </div>
-    </PageFullWidth>
-  ) : (
-    <ForbiddenPage />
+    </AppPageFullWidth>
   );
 });
 

@@ -16,12 +16,11 @@ import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
-import PageCenter from 'core/template/components/pages/PageCenter';
+import { AppPageCenter } from 'core/template/branding/AppPageCenter';
 import { type ApiKey } from 'models/base/user';
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router';
-import { ForbiddenPage } from 'routes/forbidden/forbidden.page';
 import { useAPIKeyUtilities } from 'routes/user/components/api_keys';
 import { IconButton } from 'ui/buttons/IconButton';
 import ConfirmationDialog from 'ui/ConfirmationDialog';
@@ -129,8 +128,8 @@ export const AdminAPIKeyDetailPage = memo(({ key_id = null, onClose = () => null
     }
   }, [key_id, id, handleReload]);
 
-  return currentUser.is_admin ? (
-    <PageCenter margin={!id ? 2 : 4} width="100%">
+  return (
+    <AppPageCenter>
       <RouterPrompt when={modified} />
 
       <ConfirmationDialog
@@ -354,9 +353,7 @@ export const AdminAPIKeyDetailPage = memo(({ key_id = null, onClose = () => null
           </Button>
         </div>
       ) : null}
-    </PageCenter>
-  ) : (
-    <ForbiddenPage />
+    </AppPageCenter>
   );
 });
 

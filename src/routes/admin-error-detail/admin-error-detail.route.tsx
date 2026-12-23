@@ -9,14 +9,14 @@ import { Card, Grid, IconButton, styled, Tooltip, Typography, useMediaQuery, use
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
-import PageCenter from 'core/template/components/pages/PageCenter';
+import { AppPageCenter } from 'core/template/branding/AppPageCenter';
 import useClipboard from 'layout/clipboard/clipboard.hooks';
 import type { Error as ErrorModel } from 'models/base/error';
 import type { ReactElement } from 'react';
 import { memo, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BsClipboard } from 'react-icons/bs';
-import { Link, Navigate, useLocation, useParams } from 'react-router';
+import { Link, useLocation, useParams } from 'react-router';
 import { DEFAULT_TAB, TAB_OPTIONS } from 'routes/file-viewer/file-viewer.route';
 import { FileDownloader } from 'ui/buttons/FileDownloader';
 import Moment from 'ui/Moment';
@@ -94,8 +94,8 @@ export const AdminErrorDetailPage = memo(({ error_key = null }: AdminErrorDetail
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [error_key, key]);
 
-  return currentUser.is_admin ? (
-    <PageCenter margin={!key && !type && !name && !source ? 2 : 4} width="100%">
+  return (
+    <AppPageCenter>
       {error && (
         <div
           style={{
@@ -206,9 +206,7 @@ export const AdminErrorDetailPage = memo(({ error_key = null }: AdminErrorDetail
           </Grid>
         </div>
       )}
-    </PageCenter>
-  ) : (
-    <Navigate to="/forbidden" replace />
+    </AppPageCenter>
   );
 });
 

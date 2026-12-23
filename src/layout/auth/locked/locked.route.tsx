@@ -3,7 +3,7 @@ import { useTheme } from '@mui/material';
 import Typography from '@mui/material/Typography';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
-import PageCenter from 'core/template/components/pages/PageCenter';
+import { AppPageCenter } from 'core/template/branding/AppPageCenter';
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ForbiddenPage } from 'routes/forbidden/forbidden.page';
@@ -20,7 +20,7 @@ export const LockedPage = memo(() => {
   return (
     <>
       {configuration.ui.tos ? (
-        <PageCenter width="65%" margin={4}>
+        <AppPageCenter>
           <div style={{ paddingTop: theme.spacing(10), fontSize: 200 }}>
             <HourglassEmptyOutlinedIcon color="secondary" fontSize="inherit" />
           </div>
@@ -36,7 +36,7 @@ export const LockedPage = memo(() => {
               <Typography variant="h6">{t('contact_admin')}</Typography>
             </div>
           )}
-        </PageCenter>
+        </AppPageCenter>
       ) : (
         <ForbiddenPage disabled />
       )}

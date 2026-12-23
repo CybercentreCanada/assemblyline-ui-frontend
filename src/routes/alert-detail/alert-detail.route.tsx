@@ -18,7 +18,7 @@ import Alert from '@mui/material/Alert';
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
-import PageFullWidth from 'core/template/components/pages/PageFullWidth';
+import { AppPageFullWidth } from 'core/template/branding/AppPageFullWidth';
 import ListCarousel from 'deprecated/components/lists/carousel/ListCarousel';
 import ListNavigator from 'deprecated/components/lists/navigator/ListNavigator';
 import useAssistant from 'layout/assistant/assistant.hooks';
@@ -180,11 +180,11 @@ export const AlertDetailContent = memo(
                 display: 'flex',
                 float: 'right',
                 height: theme.spacing(8),
-                marginTop: theme.spacing(-8),
-                marginRight: theme.spacing(-1),
+                marginTop: theme.spacing(-12),
+                marginRight: theme.spacing(1),
                 position: 'sticky',
                 top: theme.spacing(1),
-                zIndex: 10
+                zIndex: theme.zIndex.appBar + 1
               }}
             >
               <AlertActions alert={alertProp} inDrawer={drawer} />
@@ -200,7 +200,7 @@ export const AlertDetailContent = memo(
 
     return currentUser.roles.includes('alert_view') ? (
       <Wrapper alert={alert} drawer={inDrawer}>
-        <PageFullWidth margin={inDrawer ? 1 : 4}>
+        <AppPageFullWidth>
           {c12nDef.enforce && (
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: theme.spacing(2) }}>
               <div style={{ flex: 1 }}>
@@ -1021,7 +1021,7 @@ export const AlertDetailContent = memo(
               </>
             )}
           </div>
-        </PageFullWidth>
+        </AppPageFullWidth>
       </Wrapper>
     ) : (
       <ForbiddenPage />

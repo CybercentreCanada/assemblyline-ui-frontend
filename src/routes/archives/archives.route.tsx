@@ -8,8 +8,8 @@ import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
-import PageContainer from 'core/template/branding/AppPageContainer';
-import PageFullWidth from 'core/template/components/pages/PageFullWidth';
+import { AppPageContainer } from 'core/template/branding/AppPageContainer';
+import { AppPageFullWidth } from 'core/template/branding/AppPageFullWidth';
 import type { FacetResult, HistogramResult, SearchResult } from 'models/api/search';
 import type { IndexDefinition } from 'models/api/user';
 import type { FileIndexed } from 'models/base/file';
@@ -243,7 +243,7 @@ export const ArchivesPage = memo(() => {
   else if (!currentUser.roles.includes('archive_view')) return <Navigate to="/forbidden" replace />;
   else
     return (
-      <PageFullWidth margin={4}>
+      <AppPageFullWidth>
         <Grid container spacing={2} style={{ paddingBottom: theme.spacing(2) }}>
           <Grid size={{ xs: 12, md: 8, xl: 10 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: theme.spacing(1) }}>
@@ -277,7 +277,7 @@ export const ArchivesPage = memo(() => {
           </Grid>
         </Grid>
 
-        <PageContainer isSticky>
+        <AppPageContainer isSticky>
           <div style={{ paddingTop: theme.spacing(1) }}>
             <SearchBar
               initValue={query && query.get('query') !== '*' ? query.get('query', '') : ''}
@@ -384,7 +384,7 @@ export const ArchivesPage = memo(() => {
               )}
             </SearchBar>
           </div>
-        </PageContainer>
+        </AppPageContainer>
 
         {fileResults !== null && fileResults.total !== 0 && (
           <Grid container spacing={2}>
@@ -451,7 +451,7 @@ export const ArchivesPage = memo(() => {
         >
           <ArchivesTable fileResults={fileResults} setFileID={handleFileChange} onLabelClick={handleLabelClick} />
         </div>
-      </PageFullWidth>
+      </AppPageFullWidth>
     );
 });
 

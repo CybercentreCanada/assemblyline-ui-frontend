@@ -17,12 +17,11 @@ import {
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
-import PageFullWidth from 'core/template/components/pages/PageFullWidth';
+import { AppPageFullWidth } from 'core/template/branding/AppPageFullWidth';
 import type { SiteMapResponse } from 'models/api';
 import type { Role } from 'models/base/user';
 import { memo, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Navigate } from 'react-router';
 import type { PossibleColor } from 'shared/utils/colors';
 import CustomChip from 'ui/CustomChip';
 import { PageHeader } from 'ui/layouts/PageHeader';
@@ -103,8 +102,8 @@ export const AdminSiteMapPage = memo(() => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentUser.is_admin]);
 
-  return currentUser.is_admin ? (
-    <PageFullWidth margin={4}>
+  return (
+    <AppPageFullWidth>
       <PageHeader
         primary={t('title')}
         secondary={() => `${siteMap.length} ${t('caption')}`}
@@ -169,9 +168,7 @@ export const AdminSiteMapPage = memo(() => {
       ) : (
         <Skeleton variant="rectangular" height="10rem" style={{ borderRadius: '4px' }} />
       )}
-    </PageFullWidth>
-  ) : (
-    <Navigate to="/forbidden" replace />
+    </AppPageFullWidth>
   );
 });
 

@@ -11,13 +11,12 @@ import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
-import PageCenter from 'core/template/components/pages/PageCenter';
+import { AppPageCenter } from 'core/template/branding/AppPageCenter';
 import useAssistant from 'layout/assistant/assistant.hooks';
 import type { SubmissionReport } from 'models/api/submission_report';
 import { memo, useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router';
-import { ForbiddenPage } from 'routes/forbidden/forbidden.page';
 import AISummarySection from 'routes/submission-detail/components/ai_summary';
 import Attack from 'routes/submission-report/components/attack';
 import AttributionBanner from 'routes/submission-report/components/attribution_banner';
@@ -185,8 +184,8 @@ export const SubmissionReportPage = memo(() => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [settings]);
 
-  return currentUser.roles.includes('submission_view') ? (
-    <PageCenter margin={4} width="100%">
+  return (
+    <AppPageCenter>
       <Box
         sx={{
           '@media print': {
@@ -320,9 +319,7 @@ export const SubmissionReportPage = memo(() => {
         <Tags report={report} />
         <FileTreeSection report={report} />
       </Box>
-    </PageCenter>
-  ) : (
-    <ForbiddenPage />
+    </AppPageCenter>
   );
 });
 

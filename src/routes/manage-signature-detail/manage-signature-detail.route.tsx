@@ -22,8 +22,8 @@ import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
+import { AppPageCenter } from 'core/template/branding/AppPageCenter';
 import { useAppTheme } from 'core/template/components/app/hooks';
-import PageCenter from 'core/template/components/pages/PageCenter';
 import type { Signature } from 'models/base/signature';
 import type { Statistic } from 'models/base/statistic';
 import { DEFAULT_STATS } from 'models/base/statistic';
@@ -31,7 +31,6 @@ import React, { memo, useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TbUserX } from 'react-icons/tb';
 import { useNavigate, useParams } from 'react-router';
-import { ForbiddenPage } from 'routes/forbidden/forbidden.page';
 import ResultsTable from 'routes/search/components/results';
 import { suricataConfig, suricataDef } from 'shared/utils/suricata';
 import { safeFieldValue, safeFieldValueURI } from 'shared/utils/utils';
@@ -390,8 +389,8 @@ export const ManageSignatureDetailPage = memo(
       setDeleteDialog(true);
     };
 
-    return currentUser.roles.includes('signature_view') ? (
-      <PageCenter margin={!id && !type && !name && !source ? 2 : 4} width="100%">
+    return (
+      <AppPageCenter>
         <ConfirmationDialog
           open={deleteDialog}
           handleClose={() => setDeleteDialog(false)}
@@ -402,7 +401,6 @@ export const ManageSignatureDetailPage = memo(
           text={t('delete.text')}
           waiting={buttonLoading}
         />
-
         <Dialog
           open={open}
           onClose={closeDialog}
@@ -435,13 +433,11 @@ export const ManageSignatureDetailPage = memo(
             </Button>
           </DialogActions>
         </Dialog>
-
         {c12nDef.enforce && (
           <div style={{ paddingBottom: theme.spacing(3) }}>
             <Classification size="tiny" c12n={signature ? signature.classification : null} />
           </div>
         )}
-
         <div style={{ textAlign: 'left' }}>
           <PageHeader
             primary={t('title')}
@@ -644,9 +640,7 @@ export const ManageSignatureDetailPage = memo(
             }}
           />
         </div>
-      </PageCenter>
-    ) : (
-      <ForbiddenPage />
+      </AppPageCenter>
     );
   }
 );

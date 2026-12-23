@@ -14,8 +14,8 @@ import {
 } from '@mui/material';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
+import { AppPageCenter } from 'core/template/branding/AppPageCenter';
 import { useAppBar, useAppLayout } from 'core/template/components/app/hooks';
-import PageCenter from 'core/template/components/pages/PageCenter';
 import type { ContentWithTOCItemDef } from 'deprecated/components/toc/Toc';
 import ContentWithTOC from 'deprecated/components/toc/Toc';
 import { memo, useMemo } from 'react';
@@ -135,7 +135,7 @@ export const HelpSearchPage = memo(() => {
   const { indexes } = useALContext();
 
   return (
-    <PageCenter margin={4} width="100%" textAlign="left">
+    <AppPageCenter style={{ textAlign: 'left' }}>
       <ContentWithTOC translation="helpSearch" items={Toc}>
         <PageHeader primary={t('title')} secondary={t('subtitle')} />
 
@@ -511,7 +511,7 @@ export const HelpSearchPage = memo(() => {
           </Padded>
         </Paragraph>
       </ContentWithTOC>
-    </PageCenter>
+    </AppPageCenter>
   );
 });
 

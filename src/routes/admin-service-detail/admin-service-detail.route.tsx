@@ -8,13 +8,13 @@ import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
-import PageCenter from 'core/template/components/pages/PageCenter';
+import { AppPageCenter } from 'core/template/branding/AppPageCenter';
 import type { JSONFeedItem } from 'layout/notifications/notifications.hooks';
 import { useNotificationFeed } from 'layout/notifications/notifications.hooks';
 import type { ServiceConstants, Service as ServiceData } from 'models/base/service';
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Navigate, useNavigate, useParams } from 'react-router';
+import { useNavigate, useParams } from 'react-router';
 import ServiceContainer from 'routes/admin-service-detail/components/container';
 import ServiceGeneral from 'routes/admin-service-detail/components/general';
 import ServiceParams from 'routes/admin-service-detail/components/parameters';
@@ -189,10 +189,8 @@ export const AdminServiceDetailPage = memo(
       });
     }, [configuration?.ui?.services_feed, fetchJSONNotifications, setServiceFeeds]);
 
-    return !currentUser.is_admin ? (
-      <Navigate to="/forbidden" replace />
-    ) : (
-      <PageCenter margin={!svc ? 2 : 4} width="100%" textAlign="left">
+    return (
+      <AppPageCenter>
         <ConfirmationDialog
           open={deleteDialog}
           handleClose={() => setDeleteDialog(false)}
@@ -351,7 +349,7 @@ export const AdminServiceDetailPage = memo(
             </Button>
           </div>
         ) : null}
-      </PageCenter>
+      </AppPageCenter>
     );
   }
 );

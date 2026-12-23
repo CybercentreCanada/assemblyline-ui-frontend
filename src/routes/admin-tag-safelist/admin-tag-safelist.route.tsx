@@ -5,12 +5,11 @@ import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
-import PageFullSize from 'core/template/branding/AppPageCenter';
+import { AppPageFullSize } from 'core/template/branding/AppPageFullSize';
 import { useAppTheme } from 'core/template/components/app/hooks';
 import { memo, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import ReactResizeDetector from 'react-resize-detector';
-import { Navigate } from 'react-router';
 import { Button } from 'ui/buttons/Button';
 import { PageHeader } from 'ui/layouts/PageHeader';
 import { RouterPrompt } from 'ui/RouterPrompt';
@@ -75,8 +74,8 @@ export const AdminTagSafelistPage = memo(() => {
     editor.focus();
   };
 
-  return currentUser.is_admin ? (
-    <PageFullSize margin={4}>
+  return (
+    <AppPageFullSize margin={4}>
       <RouterPrompt when={tagSafelist !== originalTagSafelist} />
 
       <PageHeader
@@ -182,9 +181,7 @@ export const AdminTagSafelistPage = memo(() => {
           </ReactResizeDetector>
         </div>
       </div>
-    </PageFullSize>
-  ) : (
-    <Navigate to="/forbidden" replace />
+    </AppPageFullSize>
   );
 });
 
