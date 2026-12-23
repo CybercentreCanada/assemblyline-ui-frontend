@@ -1,13 +1,35 @@
 import { List, ListItemButton, ListItemText, ListSubheader, useTheme } from '@mui/material';
-import { useAppInterfaceStore, useAppSetInterfaceStore } from 'core/interface';
-import type { AppDebugStoreName, AppDebugStoreSnapshot } from 'layout/debug';
+import { useAppConfigStoreApi, useAppConfigStoreSubscriberCount } from 'core/config';
+import {
+  getAppInterfaceStateFromApi,
+  useAppInterfaceStore,
+  useAppInterfaceStoreApi,
+  useAppInterfaceStoreSubscriberCount,
+  useAppSetInterfaceStore
+} from 'core/interface';
+import {
+  getAppPreferenceStateFromApi,
+  useAppPreferenceStoreApi,
+  useAppPreferenceStoreSubscriberCount
+} from 'core/preference';
+import {
+  useAppLocationParamStoreApi,
+  useAppLocationParamStoreSubscriberCount,
+  useAppNavigationStoreApi,
+  useAppNavigationStoreSubscriberCount,
+  useAppRouterStoreApi,
+  useAppRouterStoreSubscriberCount
+} from 'core/router';
+import type { AppDebugStoreEntry, AppDebugStoreName, AppDebugStoreSnapshot } from 'layout/debug';
 import {
   APP_DEBUG_STORE_NAMES,
+  DEFAULT_APP_DEBUG_STORE_SNAPSHOT,
   formatAppDebugTimestamp,
-  useAppDebugStoreHistory,
-  useAppDebugStoreListenerCounts
+  getDefaultAppDebugStoreHistory,
+  getSnapshotValue,
+  NOOP_UNSUBSCRIBE
 } from 'layout/debug';
-import { memo, useCallback, useMemo } from 'react';
+import { memo, useCallback, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MonacoEditor } from 'ui/MonacoEditor';
 
@@ -41,11 +63,11 @@ const AppDebugStoreList = memo(({ counts, listeners, selected, onSelect }: AppDe
           <ListItemText
             primary={name}
             secondary={
-              <>
+              <span aria-live="polite" aria-atomic="true">
                 {t('stores.snapshots', { count: counts[name] ?? 0 })}
                 <br />
                 {t('stores.listeners', { count: listeners[name] ?? 0 })}
-              </>
+              </span>
             }
             sx={{ marginTop: '2px', marginBottom: '2px' }}
           />
@@ -62,7 +84,7 @@ AppDebugStoreList.displayName = 'AppDebugStoreList';
 //*****************************************************************************************
 
 type AppDebugHistoryListProps = {
-  snapshots: AppDebugStoreSnapshot[];
+  snapshots: readonly AppDebugStoreSnapshot[];
   selectedId: number;
   onSelect: (id: number) => void;
 };
@@ -100,14 +122,124 @@ AppDebugHistoryList.displayName = 'AppDebugHistoryList';
 
 export const AppDebugStores = memo(() => {
   const theme = useTheme();
-  const history = useAppDebugStoreHistory();
-  const listeners = useAppDebugStoreListenerCounts();
+  const configApi = useAppConfigStoreApi();
+  const interfaceApi = useAppInterfaceStoreApi();
+  const preferenceApi = useAppPreferenceStoreApi();
+  const routerApi = useAppRouterStoreApi();
+  const navigationApi = useAppNavigationStoreApi();
+  const locationApi = useAppLocationParamStoreApi();
 
+  const configListeners = useAppConfigStoreSubscriberCount();
+  const interfaceListeners = useAppInterfaceStoreSubscriberCount();
+  const preferenceListeners = useAppPreferenceStoreSubscriberCount();
+  const routerListeners = useAppRouterStoreSubscriberCount();
+  const navigationListeners = useAppNavigationStoreSubscriberCount();
+  const locationListeners = useAppLocationParamStoreSubscriberCount();
+
+  const history = useAppInterfaceStore(s => s.debug.history);
   const store = useAppInterfaceStore(s => s.debug.store);
   const snapshotId = useAppInterfaceStore(s => s.debug.snapshotId);
   const setInterfaceStore = useAppSetInterfaceStore();
 
   const snapshots = history[store] ?? EMPTY_SNAPSHOTS;
+
+  const entries = useMemo<AppDebugStoreEntry[]>(
+    () => [
+      {
+        name: 'Config',
+        getState: () => configApi?.getState(),
+        subscribe: listener => configApi?.subscribe(listener) ?? NOOP_UNSUBSCRIBE
+      },
+      {
+        name: 'Interface',
+        getState: () => interfaceApi?.getState(),
+        subscribe: listener => interfaceApi?.subscribe(listener) ?? NOOP_UNSUBSCRIBE
+      },
+      {
+        name: 'Preference',
+        getState: () => preferenceApi?.getState(),
+        subscribe: listener => preferenceApi?.subscribe(listener) ?? NOOP_UNSUBSCRIBE
+      },
+      {
+        name: 'Router',
+        getState: () => routerApi?.getState(),
+        subscribe: listener => routerApi?.subscribe(listener) ?? NOOP_UNSUBSCRIBE
+      },
+      {
+        name: 'Navigation',
+        getState: () => navigationApi?.getState(),
+        subscribe: listener => navigationApi?.subscribe(listener) ?? NOOP_UNSUBSCRIBE
+      },
+      {
+        name: 'Location',
+        getState: () => locationApi?.getState(),
+        subscribe: listener => locationApi?.subscribe(listener) ?? NOOP_UNSUBSCRIBE
+      }
+    ],
+    [configApi, interfaceApi, locationApi, navigationApi, preferenceApi, routerApi]
+  );
+
+  useEffect(() => {
+    const append = (name: AppDebugStoreName, value: string) => {
+      const { debug } = getAppInterfaceStateFromApi(interfaceApi);
+
+      if (debug.mode !== 'store') return;
+
+      const snapshots = debug.history[name] ?? [];
+
+      // Bail out before writing, otherwise recording the interface store would notify itself forever.
+      if (snapshots[snapshots.length - 1]?.value === value) return;
+
+      const maxSnapshots = getAppPreferenceStateFromApi(preferenceApi).debug.maxSnapshots;
+
+      setInterfaceStore(s => {
+        const currentSnapshots = s.debug.history[name] ?? [];
+
+        return {
+          debug: {
+            ...s.debug,
+            history: {
+              ...s.debug.history,
+              [name]: [
+                ...currentSnapshots,
+                { ...DEFAULT_APP_DEBUG_STORE_SNAPSHOT, id: s.debug.nextSnapshotId, timestamp: Date.now(), value }
+              ].slice(-maxSnapshots)
+            },
+            nextSnapshotId: s.debug.nextSnapshotId + 1
+          }
+        };
+      });
+    };
+
+    const unsubscribes = entries.map(entry => {
+      append(entry.name, getSnapshotValue(entry.name, entry.getState()));
+      return entry.subscribe(() => append(entry.name, getSnapshotValue(entry.name, entry.getState())));
+    });
+
+    return () => {
+      unsubscribes.forEach(unsubscribe => unsubscribe());
+      setInterfaceStore(s => ({
+        debug: {
+          ...s.debug,
+          history: getDefaultAppDebugStoreHistory(),
+          nextSnapshotId: 0,
+          snapshotId: null
+        }
+      }));
+    };
+  }, [entries, interfaceApi, preferenceApi, setInterfaceStore]);
+
+  const listeners = useMemo(
+    () => ({
+      Config: configListeners,
+      Interface: interfaceListeners,
+      Preference: preferenceListeners,
+      Router: routerListeners,
+      Navigation: navigationListeners,
+      Location: locationListeners
+    }),
+    [configListeners, interfaceListeners, locationListeners, navigationListeners, preferenceListeners, routerListeners]
+  );
 
   const counts = useMemo(
     () =>

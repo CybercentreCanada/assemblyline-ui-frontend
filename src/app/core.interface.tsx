@@ -1,5 +1,5 @@
-import type { AppDebugStoreHistory, AppDebugStoreName } from 'layout/debug';
-import { getDefaultAppDebugStoreHistory } from 'layout/debug/debug.models';
+import type { AppDebugStoreHistory, AppDebugStoreName } from 'layout/debug/debug.models';
+import { DEFAULT_APP_DEBUG_STORE_HISTORY, DEFAULT_APP_DEBUG_STORE_NAME } from 'layout/debug/debug.models';
 
 declare global {
   /** Transient UI state managed by the interface store — nothing is persisted. */
@@ -27,11 +27,11 @@ declare global {
 
 export const DEFAULT_APP_INTERFACE_STORE: AppInterfaceStore = {
   debug: {
-    history: getDefaultAppDebugStoreHistory(),
+    history: DEFAULT_APP_DEBUG_STORE_HISTORY,
     mode: null,
     nextSnapshotId: 0,
     snapshotId: null,
-    store: 'Config'
+    store: DEFAULT_APP_DEBUG_STORE_NAME
   },
   template: {
     appBarHeight: -1

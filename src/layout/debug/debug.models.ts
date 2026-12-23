@@ -1,7 +1,11 @@
 /** Application zustand stores that can be inspected from the debug panel. */
 export const APP_DEBUG_STORE_NAMES = ['Config', 'Interface', 'Preference', 'Router', 'Navigation', 'Location'] as const;
 
+/** Name of an application store included in debug snapshots. */
 export type AppDebugStoreName = (typeof APP_DEBUG_STORE_NAMES)[number];
+
+/** Default store name used when no debug store is selected. */
+export const DEFAULT_APP_DEBUG_STORE_NAME: AppDebugStoreName = 'Config';
 
 /** A single point-in-time serialization of a store. */
 export type AppDebugStoreSnapshot = {
@@ -13,13 +17,39 @@ export type AppDebugStoreSnapshot = {
   value: string;
 };
 
-/** Snapshot history keyed by store name, oldest first. */
-export type AppDebugStoreHistory = Record<AppDebugStoreName, AppDebugStoreSnapshot[]>;
+/** Default snapshot used when initializing snapshot data. */
+export const DEFAULT_APP_DEBUG_STORE_SNAPSHOT: AppDebugStoreSnapshot = {
+  id: 0,
+  timestamp: 0,
+  value: ''
+};
 
-/**
- * @name getDefaultAppDebugStoreHistory
- * @description Builds an empty snapshot history containing an entry for every observed store.
- * @returns Snapshot history with an empty list per store
- */
-export const getDefaultAppDebugStoreHistory = (): AppDebugStoreHistory =>
-  APP_DEBUG_STORE_NAMES.reduce((history, name) => ({ ...history, [name]: [] }), {} as AppDebugStoreHistory);
+/** Snapshot history keyed by store name, oldest first. */
+export type AppDebugStoreHistory = Readonly<Record<AppDebugStoreName, readonly AppDebugStoreSnapshot[]>>;
+
+/** Immutable empty history template; use the history factory for mutable state. */
+export const DEFAULT_APP_DEBUG_STORE_HISTORY: AppDebugStoreHistory = Object.freeze({
+  Config: Object.freeze([]),
+  Interface: Object.freeze([]),
+  Preference: Object.freeze([]),
+  Router: Object.freeze([]),
+  Navigation: Object.freeze([]),
+  Location: Object.freeze([])
+});
+
+/** Describes the state and subscription API for one application store. */
+export type AppDebugStoreEntry = {
+  /** Name used to identify this store in debug snapshots. */
+  name: AppDebugStoreName;
+  /** Reads the store's current state. */
+  getState: () => unknown;
+  /** Subscribes to store updates and returns an unsubscribe callback. */
+  subscribe: (listener: () => void) => () => void;
+};
+
+/** Default entry for a store with no connected API. */
+export const DEFAULT_APP_DEBUG_STORE_ENTRY: AppDebugStoreEntry = {
+  name: DEFAULT_APP_DEBUG_STORE_NAME,
+  getState: () => undefined,
+  subscribe: () => () => undefined
+};

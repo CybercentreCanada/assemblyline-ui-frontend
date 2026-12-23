@@ -1,3 +1,24 @@
+import type { AppDebugStoreHistory, AppDebugStoreName } from 'layout/debug/debug.models';
+import { APP_DEBUG_STORE_NAMES, DEFAULT_APP_DEBUG_STORE_HISTORY } from 'layout/debug/debug.models';
+
+/**
+ * @name NOOP_UNSUBSCRIBE
+ * @description Provides an unsubscribe callback when a store API is unavailable.
+ * @returns Nothing
+ */
+export const NOOP_UNSUBSCRIBE = (): void => undefined;
+
+/**
+ * @name getDefaultAppDebugStoreHistory
+ * @description Builds an empty snapshot history containing a fresh list for every observed store.
+ * @returns Snapshot history with an empty list per store
+ */
+export const getDefaultAppDebugStoreHistory = (): AppDebugStoreHistory =>
+  APP_DEBUG_STORE_NAMES.reduce(
+    (history, name) => ({ ...history, [name]: [...DEFAULT_APP_DEBUG_STORE_HISTORY[name]] }),
+    {} as AppDebugStoreHistory
+  );
+
 /**
  * @name serializeAppDebugState
  * @description Serializes a zustand store state to indented JSON, tolerating circular references,
@@ -41,6 +62,24 @@ export const serializeAppDebugState = (state: unknown): string => {
   } catch {
     return '[Unserializable]';
   }
+};
+
+/**
+ * @name getSnapshotValue
+ * @description Serializes a store state, excluding the debug panel's own state from interface snapshots.
+ * @param name - Name of the store being serialized
+ * @param state - Store state to serialize
+ * @returns Serialized store state
+ */
+export const getSnapshotValue = (name: AppDebugStoreName, state: unknown): string => {
+  let snapshotState = state;
+  if (name === 'Interface' && state && typeof state === 'object') {
+    const interfaceState = { ...(state as Record<string, unknown>) };
+    delete interfaceState.debug;
+    snapshotState = interfaceState;
+  }
+
+  return serializeAppDebugState(snapshotState);
 };
 
 /**
