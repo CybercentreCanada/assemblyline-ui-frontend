@@ -32,15 +32,24 @@ The router store is the source of truth for whether the drawer is open. Closing 
 
 The module does not initialize providers or own a separate drawer context. Mount it beneath the host application's:
 
-- `AppRouterStoreProvider`, `AppNavigationStoreProvider`, `AppLocationParamStoreProvider`, and `AppPageKeyStoreProvider`
+- `AppRouterProvider` (or another React Router provider), `AppRouterStoreProvider`, `AppNavigationStoreProvider`, `AppLocationParamStoreProvider`, and `AppPageKeyStoreProvider`
+- `AppNavigationProvider` to synchronize router and navigation state, and `AppLocationParamProvider` initialized with the host application's route registry
 - `AppInterfaceStoreProvider` and `AppPreferenceStoreProvider`
 - MUI `ThemeProvider` and the application's i18n provider
 
-The navigation providers must be initialized with the host application's route and navigation configuration.
+The store providers must be initialized with the host application's router, navigation, location, page-key, interface, and preference state. `AppDrawerLayout` consumes these providers; it does not create them.
 
 ## 5. Usage
 
-Mount `AppDrawerLayout` beneath the required application providers and pass the primary content as children. Supply secondary-panel content through the optional `content` prop. On XL screens, the move-to-left action promotes the secondary page to the primary panel.
+Mount `AppDrawerLayout` beneath the required application providers. Its children are the primary page; pass secondary-panel content through the optional `content` prop:
+
+```tsx
+<AppDrawerLayout content={<SecondaryPage />}>
+  <PrimaryPage />
+</AppDrawerLayout>
+```
+
+On XL screens, the move-to-left action promotes the secondary page to the primary panel. Closing a panel always removes it, even when its route matches `/submit`; `/submit` is opened only if no usable panel remains.
 
 ## 6. Codebase (Internals)
 
