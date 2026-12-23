@@ -50,7 +50,7 @@ export const Button = memo(function <Origin extends AppRoute['path']>({
       />
     </MuiButton>
   ) : preventRender ? null : (
-    <Tooltip title={tooltip} placement="bottom" noDiv {...tooltipProps}>
+    <Tooltip title={tooltip} placement="bottom" {...tooltipProps} noDiv={!disabled && !progress}>
       <MuiButton
         id={id ?? getTextContent(children)}
         disabled={progress || disabled}

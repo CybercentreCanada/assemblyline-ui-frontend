@@ -177,8 +177,9 @@ const WrappedFileTree: React.FC<FileTreeProps> = ({
                       nav.to().create({
                         route: '/file/detail/:id',
                         path: { id: item.sha256 },
-                        search: { name: item.name[0] }
-                      })
+                        search: { name: item.name[0], sid }
+                      }),
+                    navDeps: [item.sha256, item.name[0], sid]
                   })}
               sx={{
                 cursor: 'pointer',

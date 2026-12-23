@@ -21,10 +21,13 @@ import InformativeAlert from 'ui/InformativeAlert';
 import Moment from 'ui/Moment';
 import SectionContainer from 'ui/SectionContainer';
 
-const DEFAULT_SIMILAR: Record<SimilarType, { label: string; prefix: string; suffix: string }> = {
-  tlsh: { label: 'TLSH', prefix: '/search/file?query=tlsh:', suffix: '&use_archive=true' },
-  ssdeep: { label: 'SSDEEP', prefix: '/search/file?query=ssdeep:', suffix: '~&use_archive=true' },
-  vector: { label: 'Vector', prefix: '/search/result?query=result.sections.tags.vector:', suffix: '&use_archive=true' }
+const DEFAULT_SIMILAR: Record<
+  SimilarType,
+  { field: string; index: 'file' | 'result'; label: string; suffix?: string }
+> = {
+  tlsh: { field: 'tlsh', index: 'file', label: 'TLSH' },
+  ssdeep: { field: 'ssdeep', index: 'file', label: 'SSDEEP', suffix: '~' },
+  vector: { field: 'result.sections.tags.vector', index: 'result', label: 'Vector' }
 };
 
 type SimilarItemProps = {
@@ -75,15 +78,18 @@ const SimilarItem: React.FC<SimilarItemProps> = ({ data, drawer }) => {
           <Tooltip title={t('search.tooltip')} placement="left">
             <IconButton
               size="small"
-              nav={nav =>
-                nav
-                  .to()
-                  .create(
-                    `${DEFAULT_SIMILAR[data.type].prefix}${safeFieldValue(data.value)}${
-                      DEFAULT_SIMILAR[data.type].suffix
-                    }`
-                  )
-              }
+              nav={nav => {
+                const similar = DEFAULT_SIMILAR[data.type];
+                return nav.to().create({
+                  route: '/search/:index',
+                  path: { index: similar.index },
+                  search: {
+                    query: `${similar.field}:${safeFieldValue(data.value)}${similar.suffix ?? ''}`,
+                    use_archive: true
+                  }
+                });
+              }}
+              navDeps={[data.type, data.value]}
               onClick={e => e.stopPropagation()}
               style={{ margin: `0 ${theme.spacing(0.5)}` }}
             >

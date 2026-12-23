@@ -132,8 +132,10 @@ const Errors = ({ sid = null, service = null, errors = [] }: ErrorsProps) => {
             <MaterialLink
               component={AppLink}
               color={theme.palette.mode === 'dark' ? theme.palette.error.light : theme.palette.error.dark}
-              nav={nav => nav.to().create({ route: '/file/detail/:id', path: { id: getHashFromKey(errors[0]) } })}
-              navDeps={[errors[0]]}
+              nav={nav =>
+                nav.to().create({ route: '/file/detail/:id', path: { id: getHashFromKey(errors[0]) }, search: { sid } })
+              }
+              navDeps={[errors[0], sid]}
               sx={{ textAlign: 'left' }}
             >
               {getHashFromKey(errors[0])}
@@ -177,8 +179,12 @@ const Errors = ({ sid = null, service = null, errors = [] }: ErrorsProps) => {
                       <MaterialLink
                         component={AppLink}
                         color={theme.palette.mode === 'dark' ? theme.palette.error.light : theme.palette.error.dark}
-                        nav={nav => nav.to().create({ route: '/file/detail/:id', path: { id: getHashFromKey(error) } })}
-                        navDeps={[error]}
+                        nav={nav =>
+                          nav
+                            .to()
+                            .create({ route: '/file/detail/:id', path: { id: getHashFromKey(error) }, search: { sid } })
+                        }
+                        navDeps={[error, sid]}
                         sx={{ textAlign: 'left' }}
                       >
                         {getHashFromKey(error)}

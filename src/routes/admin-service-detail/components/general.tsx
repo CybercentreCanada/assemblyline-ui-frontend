@@ -321,9 +321,11 @@ const ServiceGeneral = ({
                 if (service?.licence_count !== v) setModified(true);
                 setService(s => ({
                   ...s,
-                  ...(v == null || typeof s.min_instances !== 'number'
-                    ? { licence_count: v }
-                    : { min_instances: Math.min(s.min_instances, v), licence_count: v })
+                  ...(v == null
+                    ? { min_instances: 0, licence_count: 0 }
+                    : typeof s.min_instances !== 'number'
+                      ? { licence_count: v }
+                      : { min_instances: Math.min(s.min_instances, v), licence_count: v })
                 }));
               }}
             />

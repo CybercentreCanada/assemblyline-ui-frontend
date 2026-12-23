@@ -101,7 +101,7 @@ const WrappedAlertSearchResults: React.FC<Props> = ({ loading = false, total = 0
         <SearchCount
           loading={loading}
           total={total}
-          max={search.get('track_total_hits')}
+          max={search.get('track_total_hits') ?? 10000}
           suffix={total > 1 ? t('results') : t('result')}
           onClick={() =>
             navigate.here<'/alerts'>().update(s => ({
@@ -131,7 +131,7 @@ const WrappedAlertSearchResults: React.FC<Props> = ({ loading = false, total = 0
         <SearchCount
           loading={loading}
           total={total}
-          max={search.get('track_total_hits')}
+          max={search.get('track_total_hits') ?? 10000}
           suffix={total > 1 ? t('results') : t('result')}
           onClick={() =>
             navigate.here<'/alerts'>().update(s => ({
