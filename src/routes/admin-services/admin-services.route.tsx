@@ -15,7 +15,6 @@ import {
   TextField,
   Tooltip,
   Typography,
-  useMediaQuery,
   useTheme
 } from '@mui/material';
 import useMyAPI from 'core/api/hooks/useMyAPI';
@@ -30,10 +29,9 @@ import type { ServiceIndexed, ServiceUpdateData, ServiceUpdates } from 'models/b
 import type { ChangeEvent } from 'react';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useLocation, useNavigate } from 'react-router';
 import CommunityServiceTable from 'routes/admin-services/components/CommunityServiceTable';
 import NewServiceTable from 'routes/admin-services/components/NewServiceTable';
-import ServiceTable from 'routes/search/components/service';
+import { ServiceTable } from 'routes/search/components/service';
 import { FileDownloader } from 'ui/buttons/FileDownloader';
 import ConfirmationDialog from 'ui/ConfirmationDialog';
 import { PageHeader } from 'ui/layouts/PageHeader';
@@ -41,13 +39,10 @@ import { PageHeader } from 'ui/layouts/PageHeader';
 export const AdminServicesPage = memo(() => {
   const { t } = useTranslation(['adminServices']);
   const theme = useTheme();
-  const location = useLocation();
-  const navigate = useNavigate();
-  const { configuration } = useALContext();
-  const { fetchJSONNotifications } = useNotificationFeed();
+  const { configuration, user: currentUser } = useALContext();
   const { apiCall } = useMyAPI();
-  const { user: currentUser } = useALContext();
   const { showSuccessMessage, showInfoMessage, showErrorMessage } = useMySnackbar();
+  const { fetchJSONNotifications } = useNotificationFeed();
 
   const [serviceResults, setServiceResults] = useState<ServiceIndexed[]>(null);
   const [updates, setUpdates] = useState<ServiceUpdates>(null);
@@ -65,8 +60,6 @@ export const AdminServicesPage = memo(() => {
 
   const lastInstallingServices = useRef<string[]>([]);
   const installingServicesTimeout = useRef<NodeJS.Timeout>(null);
-
-  const isXL = useMediaQuery(theme.breakpoints.only('xl'));
 
   const serviceNames = useMemo<string[]>(
     () =>
@@ -224,14 +217,6 @@ export const AdminServicesPage = memo(() => {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  const setService = useCallback(
-    (service_name: string) => {
-      void navigate(`${location.pathname}${location.search ? location.search : ''}#${service_name}`);
-    },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [location.pathname, location.search]
-  );
 
   useEffect(() => {
     fetchJSONNotifications({
@@ -469,7 +454,7 @@ export const AdminServicesPage = memo(() => {
         </Grid>
       </Grid>
       <div style={{ paddingTop: theme.spacing(2) }}>
-        <ServiceTable serviceResults={serviceResults} updates={updates} setService={setService} onUpdate={onUpdate} />
+        <ServiceTable serviceResults={serviceResults} updates={updates} onUpdate={onUpdate} />
       </div>
 
       <Grid container alignItems="center" spacing={3} style={{ marginTop: theme.spacing(2) }}>

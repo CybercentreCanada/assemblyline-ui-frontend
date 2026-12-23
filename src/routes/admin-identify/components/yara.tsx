@@ -3,7 +3,7 @@ import { Button, Dialog, DialogActions, DialogContent, DialogTitle, Skeleton, us
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
 import { useAppTheme } from 'core/template/components/app/hooks';
-import React, { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import ReactResizeDetector from 'react-resize-detector';
 import { registerYaraCompletionItemProvider, yaraConfig, yaraDef } from 'shared/utils/yara';
@@ -11,7 +11,14 @@ import { PageHeader } from 'ui/layouts/PageHeader';
 
 loader.config({ paths: { vs: '/cdn/monaco_0.35.0/vs' } });
 
-function WrappedYara({ reload, yaraFile, originalYaraFile, setYaraFile }) {
+export type YaraProps = {
+  reload: (defValue?: boolean, autoOpen?: (open: boolean) => void) => void;
+  yaraFile: string | null;
+  originalYaraFile: string | null;
+  setYaraFile: (value: string | null | undefined) => void;
+};
+
+export const Yara = memo(({ reload, yaraFile, originalYaraFile, setYaraFile }: YaraProps) => {
   const { t, i18n } = useTranslation(['adminIdentify']);
   const theme = useTheme();
   const containerEL = useRef<HTMLDivElement>(null);
@@ -178,7 +185,4 @@ function WrappedYara({ reload, yaraFile, originalYaraFile, setYaraFile }) {
       </div>
     </>
   );
-}
-
-const Yara = React.memo(WrappedYara);
-export default Yara;
+});

@@ -25,9 +25,7 @@ export const ExternalSourcesSection = React.memo(() => {
     return Array.from(sourcesSet).sort((a, b) => a.localeCompare(b));
   }, [configuration]);
 
-  if (fileSources.length === 0) return null;
-
-  return (
+  return fileSources.length === 0 ? null : (
     <form.Subscribe selector={state => [state.values.state.disabled, state.values.state.loading] as const}>
       {([disabled, loading]) => (
         <div style={{ display: 'flex', flexDirection: 'column', rowGap: theme.spacing(1) }}>

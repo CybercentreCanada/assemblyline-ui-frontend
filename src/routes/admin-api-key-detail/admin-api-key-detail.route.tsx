@@ -14,13 +14,12 @@ import {
 } from '@mui/material';
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
-import { createAppRoute } from 'core/router';
+import { createAppRoute, useAppBlocker, useAppNavigate, useAppPathParams } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
 import { AppPageCenter } from 'core/template/branding/AppPageCenter';
-import { type ApiKey } from 'models/base/user';
+import type { ApiKey } from 'models/base/user';
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate, useParams } from 'react-router';
 import { useAPIKeyUtilities } from 'routes/user/components/api_keys';
 import { IconButton } from 'ui/buttons/IconButton';
 import ConfirmationDialog from 'ui/ConfirmationDialog';
@@ -28,38 +27,31 @@ import CustomChip from 'ui/CustomChip';
 import DatePicker from 'ui/DatePicker';
 import { PageHeader } from 'ui/layouts/PageHeader';
 import Moment from 'ui/Moment';
-import { RouterPrompt } from 'ui/RouterPrompt';
 
-type ParamProps = {
-  id: string;
-};
-
-export type AdminAPIKeyDetailPageProps = {
-  key_id?: string;
-  onClose?: () => void;
-};
-
-export const AdminAPIKeyDetailPage = memo(({ key_id = null, onClose = () => null }: AdminAPIKeyDetailPageProps) => {
+export const AdminAPIKeyDetailPage = memo(() => {
   const { t } = useTranslation(['adminAPIkeys']);
-  const navigate = useNavigate();
+  const navigate = useAppNavigate<'/admin/apikeys/:id'>();
   const theme = useTheme();
   const { apiCall } = useMyAPI();
   const { configuration, user: currentUser } = useALContext();
   const { selectACL, toggleRole } = useAPIKeyUtilities();
-  const { id } = useParams<ParamProps>();
+  const { id } = useAppPathParams<'/admin/apikeys/:id'>();
   const { showSuccessMessage } = useMySnackbar();
 
   const [apiKey, setApiKey] = useState<ApiKey>(null);
   const [prevApiKey, setPrevApiKey] = useState<ApiKey>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [deleteDialog, setDeleteDialog] = useState<boolean>(false);
+  const [deleteInProgress, setDeleteInProgress] = useState<boolean>(false);
   const [waitingDialog, setWaitingDialog] = useState<boolean>(false);
 
   const modified = useMemo<boolean>(() => JSON.stringify(apiKey) !== JSON.stringify(prevApiKey), [apiKey, prevApiKey]);
 
+  useAppBlocker(() => (modified && !deleteInProgress ? 'unsaved_changes' : null), [deleteInProgress, modified]);
+
   const handleReload = useCallback(() => {
     apiCall<ApiKey>({
-      url: `/api/v4/apikey/${key_id || id}/`,
+      url: `/api/v4/apikey/${id}/`,
       onSuccess: ({ api_response }) => {
         setApiKey({ ...api_response, roles: api_response.roles.sort() });
         setPrevApiKey({ ...api_response, roles: api_response.roles.sort() });
@@ -68,17 +60,17 @@ export const AdminAPIKeyDetailPage = memo(({ key_id = null, onClose = () => null
       onExit: () => setLoading(false)
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key_id, id]);
+  }, [id]);
 
   const handleDelete = useCallback(() => {
+    setDeleteInProgress(true);
     apiCall({
-      url: `/api/v4/apikey/${key_id || id}/`,
+      url: `/api/v4/apikey/${id}/`,
       method: 'DELETE',
       onSuccess: () => {
         setDeleteDialog(false);
         showSuccessMessage(t('delete.success'));
-        if (id || key_id) setTimeout(() => navigate('/admin/apikeys'), 1000);
-        onClose();
+        navigate.here().closePanel({ route: '/admin/apikeys' });
       },
       onEnter: () => {
         setLoading(true);
@@ -87,10 +79,11 @@ export const AdminAPIKeyDetailPage = memo(({ key_id = null, onClose = () => null
       onExit: () => {
         setLoading(false);
         setWaitingDialog(false);
+        setDeleteInProgress(false);
       }
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key_id, id, showSuccessMessage, t, onClose, navigate]);
+  }, [id, showSuccessMessage, t, navigate]);
 
   const handleSave = useCallback(
     (value: ApiKey) => {
@@ -106,7 +99,7 @@ export const AdminAPIKeyDetailPage = memo(({ key_id = null, onClose = () => null
         },
         onSuccess: () => {
           setPrevApiKey({ ...value });
-          setTimeout(() => window.dispatchEvent(new CustomEvent('reloadAPIKeys')), 1000);
+          setTimeout(() => window.dispatchEvent(new CustomEvent('reloadAdminAPIKeys')), 1000);
         },
         onEnter: () => {
           setLoading(true);
@@ -123,21 +116,16 @@ export const AdminAPIKeyDetailPage = memo(({ key_id = null, onClose = () => null
   );
 
   useEffect(() => {
-    if (key_id || id) {
+    if (id) {
       handleReload();
     }
-  }, [key_id, id, handleReload]);
+  }, [id, handleReload]);
 
   return (
     <AppPageCenter>
-      <RouterPrompt when={modified} />
-
       <ConfirmationDialog
         open={deleteDialog}
-        handleClose={() => {
-          setDeleteDialog(false);
-          onClose();
-        }}
+        handleClose={() => setDeleteDialog(false)}
         handleAccept={() => handleDelete()}
         title={t('delete.title')}
         cancelText={t('delete.cancelText')}
@@ -156,7 +144,7 @@ export const AdminAPIKeyDetailPage = memo(({ key_id = null, onClose = () => null
           <IconButton
             disabled={loading}
             loading={!apiKey}
-            preventRender={!(key_id || id)}
+            preventRender={!id}
             size="large"
             tooltip={t('apikey.remove.tooltip')}
             onClick={() => setDeleteDialog(true)}

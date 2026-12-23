@@ -31,7 +31,7 @@ import type { Signature, Tag } from 'models/base/tagging';
 import React, { useCallback, useEffect, useMemo, useState, useTransition } from 'react';
 import { useTranslation } from 'react-i18next';
 import AutoSizer from 'react-virtualized-auto-sizer';
-import ResultsTable from 'routes/search/components/results';
+import { ResultsTable } from 'routes/search/components/results';
 import { safeFieldValue } from 'shared/utils/utils';
 import ActionMenu from 'ui/ActionMenu';
 import Classification from 'ui/Classification';
@@ -517,11 +517,19 @@ const WrappedRow: React.FC<RowProps> = ({
       )}
       <GridLinkRow
         hover
-        to={
-          tag_type === 'heuristic.signature'
-            ? `/search/result?query=result.sections.${tag_type}.name:${safeFieldValue(value)}`
-            : `/search/result?query=result.sections.tags.${tag_type}:${safeFieldValue(value)}`
+        nav={nav =>
+          nav.to().create({
+            route: '/search/:index',
+            path: { index: 'result' },
+            search: {
+              query:
+                tag_type === 'heuristic.signature'
+                  ? `result.sections.${tag_type}.name:${safeFieldValue(value)}`
+                  : `result.sections.tags.${tag_type}:${safeFieldValue(value)}`
+            }
+          })
         }
+        navDeps={[tag_type, value]}
         onClick={handleRowClick}
         onContextMenu={handleMenuClick}
       >
@@ -607,7 +615,7 @@ const WrappedRow: React.FC<RowProps> = ({
           <Collapse in={open && resultResults?.total > 0} timeout="auto" onEnter={() => setRender(true)}>
             {render && (
               <div style={{ paddingTop: theme.spacing(2), paddingBottom: theme.spacing(2) }}>
-                <ResultsTable resultResults={resultResults} allowSort={false} allowHash />
+                <ResultsTable resultResults={resultResults} allowSort={false} />
               </div>
             )}
           </Collapse>

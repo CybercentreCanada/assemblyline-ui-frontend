@@ -2,13 +2,12 @@ import ListOutlinedIcon from '@mui/icons-material/ListOutlined';
 import { Grid, Skeleton, Typography, useTheme } from '@mui/material';
 import { useAPIQuery } from 'core/api/hooks/useApiQuery';
 import useALContext from 'core/config/useALContext';
-import { createAppRoute } from 'core/router';
+import { createAppRoute, useAppPathParams } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
 import { AppPageCenter } from 'core/template/branding/AppPageCenter';
 import { PRIORITIES, STATUSES, type Workflow } from 'models/base/workflow';
-import { memo, useMemo } from 'react';
+import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useParams } from 'react-router';
 import {
   DeleteWorkflowAction,
   DuplicateWorkflowAction,
@@ -26,30 +25,18 @@ import { TextInput } from 'ui/inputs/TextInput';
 import { PageHeader } from 'ui/layouts/PageHeader';
 import Moment from 'ui/Moment';
 
-type Params = {
-  id: string;
-};
-
-export type ManageWorkflowDetailPageProps = {
-  id?: string;
-  onClose?: () => void;
-};
-
-export const ManageWorkflowDetailPage = memo(({ id: propID = null, onClose = null }: ManageWorkflowDetailPageProps) => {
+export const ManageWorkflowDetailPage = memo(() => {
   const { t } = useTranslation(['manageWorkflowDetail']);
-  const { id: paramID } = useParams<Params>();
+  const paramID = useAppPathParams<'/manage/workflow/detail/:id'>()?.id;
   const theme = useTheme();
   const { c12nDef, user: currentUser } = useALContext();
   const { showErrorMessage } = useMySnackbar();
 
-  const id = useMemo<string>(() => propID || paramID, [paramID, propID]);
-
   const workflow = useAPIQuery<Workflow>({
-    url: `/api/v4/workflow/${id}/`,
-    disabled: !id || !currentUser.roles.includes('workflow_view'),
+    url: `/api/v4/workflow/${paramID}/`,
+    disabled: !paramID || !currentUser.roles.includes('workflow_view'),
     onFailure: ({ api_error_message }) => {
       showErrorMessage(api_error_message);
-      !onClose ? null : onClose();
     }
   });
 
@@ -64,19 +51,19 @@ export const ManageWorkflowDetailPage = memo(({ id: propID = null, onClose = nul
       <div style={{ textAlign: 'left' }}>
         <PageHeader
           primary={t('title')}
-          secondary={id}
+          secondary={paramID}
           secondaryLoading={!workflow}
           slotProps={{
             root: { style: { marginBottom: theme.spacing(2) } }
           }}
           actions={
             <>
-              <RunWorkflowAction id={id} workflow={workflow.data} />
-              <ShowRelatedAlertsAction id={id} workflow={workflow.data} />
-              <DuplicateWorkflowAction id={id} workflow={workflow.data} />
-              <EditWorkflowAction id={id} workflow={workflow.data} />
-              <EnableWorkflowAction id={id} workflow={workflow.data} onChange={() => workflow.refetch()} />
-              <DeleteWorkflowAction id={id} workflow={workflow.data} />
+              <RunWorkflowAction id={paramID} workflow={workflow.data} />
+              <ShowRelatedAlertsAction id={paramID} workflow={workflow.data} />
+              <DuplicateWorkflowAction id={paramID} workflow={workflow.data} />
+              <EditWorkflowAction id={paramID} workflow={workflow.data} />
+              <EnableWorkflowAction id={paramID} workflow={workflow.data} onChange={() => workflow.refetch()} />
+              <DeleteWorkflowAction id={paramID} workflow={workflow.data} />
             </>
           }
         />
@@ -217,13 +204,13 @@ export const ManageWorkflowDetailPage = memo(({ id: propID = null, onClose = nul
         {!currentUser.roles.includes('alert_view') ? null : (
           <>
             <Grid size={{ xs: 12 }} style={{ paddingTop: '10px' }}>
-              <AlertHistogram id={id} />
+              <AlertHistogram id={paramID} />
             </Grid>
             <Grid size={{ xs: 12 }} style={{ paddingTop: '10px', paddingBottom: '10px' }}>
               <Typography variant="h6">{t('last10')}</Typography>
             </Grid>
             <Grid size={{ xs: 12 }} style={{ paddingTop: '10px' }}>
-              <AlertResults id={id} />
+              <AlertResults id={paramID} />
             </Grid>
           </>
         )}

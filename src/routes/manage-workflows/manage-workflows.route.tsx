@@ -4,50 +4,29 @@ import EventOutlinedIcon from '@mui/icons-material/EventOutlined';
 import { Grid, IconButton, Tooltip, useTheme } from '@mui/material';
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
-import { createAppRoute } from 'core/router';
+import { createAppRoute, useAppNavigate, useAppSearchSnapshot } from 'core/router';
 import { AppPageContainer } from 'core/template/branding/AppPageContainer';
 import { AppPageFullWidth } from 'core/template/branding/AppPageFullWidth';
-import { createSearchParams, SearchParamsProvider, useSearchParams } from 'features/search-params';
+import type { SearchResult } from 'models/api/search';
 import type { IndexDefinition } from 'models/api/user';
 import type { WorkflowIndexed } from 'models/base/workflow';
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BiNetworkChart } from 'react-icons/bi';
-import { useLocation, useNavigate } from 'react-router';
-import WorkflowTable from 'routes/search/components/workflow';
+import { WorkflowTable } from 'routes/search/components/workflow';
 import { PageHeader } from 'ui/layouts/PageHeader';
 import { DEFAULT_SUGGESTION } from 'ui/SearchBar/search-textfield';
 import SearchHeader from 'ui/SearchBar/SearchHeader';
 
-type SearchResults = {
-  items: WorkflowIndexed[];
-  offset: number;
-  rows: number;
-  total: number;
-};
-
-const WORKFLOWS_PARAMS = createSearchParams(p => ({
-  query: p.string(''),
-  offset: p.number(0).min(0).source('transient').ephemeral(),
-  rows: p.number(25).locked().source('transient').ephemeral(),
-  sort: p.string('last_seen desc').ephemeral(),
-  filters: p.filters([]),
-  track_total_hits: p.number(10000).nullable().ephemeral(),
-  refresh: p.boolean(false).source('transient').ephemeral()
-}));
-
-type WorkflowsParams = typeof WORKFLOWS_PARAMS;
-
-export const ManageWorkflowsContent = memo(() => {
+export const ManageWorkflowsPage = memo(() => {
   const { t } = useTranslation(['manageWorkflows']);
   const theme = useTheme();
-  const location = useLocation();
-  const navigate = useNavigate();
+  const navigate = useAppNavigate<'/manage/workflows'>();
+  const search = useAppSearchSnapshot<'/manage/workflows'>();
   const { apiCall } = useMyAPI();
   const { indexes, user: currentUser } = useALContext();
-  const { search, setSearchParams, setSearchObject } = useSearchParams<WorkflowsParams>();
 
-  const [workflowResults, setWorkflowResults] = useState<SearchResults>(null);
+  const [workflowResults, setWorkflowResults] = useState<SearchResult<WorkflowIndexed>>(null);
   const [searching, setSearching] = useState<boolean>(false);
 
   const suggestions = useMemo<IndexDefinition>(
@@ -57,12 +36,18 @@ export const ManageWorkflowsContent = memo(() => {
 
   const handleToggleFilter = useCallback(
     (filter: string) => {
-      setSearchObject(o => {
-        const filters = o.filters.includes(filter) ? o.filters.filter(f => f !== filter) : [...o.filters, filter];
-        return { ...o, offset: 0, filters };
-      });
+      navigate.here<'/manage/workflows'>().update(s => ({
+        ...s,
+        search: {
+          ...s.search,
+          offset: 0,
+          filters: s.search.filters.includes(filter)
+            ? s.search.filters.filter(f => f !== filter)
+            : [...s.search.filters, filter]
+        }
+      }));
     },
-    [setSearchObject]
+    [navigate]
   );
 
   const handleReload = useCallback(
@@ -76,18 +61,13 @@ export const ManageWorkflowsContent = memo(() => {
           .set(o => ({ ...o, query: o.query || '*' }))
           .omit(['refresh'])
           .toObject(),
-        onSuccess: ({ api_response }) => setWorkflowResults(api_response as SearchResults),
+        onSuccess: ({ api_response }) => setWorkflowResults(api_response),
         onEnter: () => setSearching(true),
         onExit: () => setSearching(false)
       });
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [currentUser.roles]
-  );
-
-  const setWorkflowID = useCallback(
-    (wf_id: string) => navigate(`${location.pathname}${location.search}#/detail/${wf_id}`),
-    [location.pathname, location.search, navigate]
   );
 
   useEffect(() => {
@@ -97,14 +77,16 @@ export const ManageWorkflowsContent = memo(() => {
 
   useEffect(() => {
     function reload() {
-      setSearchObject(o => ({ ...o, offset: 0, refresh: !o.refresh }));
+      navigate
+        .here<'/manage/workflows'>()
+        .update(s => ({ ...s, search: { ...s.search, offset: 0, refresh: !s.search.refresh } }));
     }
 
     window.addEventListener('reloadWorkflows', reload);
     return () => {
       window.removeEventListener('reloadWorkflows', reload);
     };
-  }, [setSearchObject]);
+  }, [navigate]);
 
   return (
     <AppPageFullWidth>
@@ -121,7 +103,7 @@ export const ManageWorkflowsContent = memo(() => {
                   style={{
                     color: theme.palette.mode === 'dark' ? theme.palette.success.light : theme.palette.success.dark
                   }}
-                  onClick={() => navigate(`${location.pathname}${location.search}#/create/`)}
+                  onClick={() => navigate.to().create({ route: '/manage/workflow/create' })}
                   size="large"
                 >
                   <AddCircleOutlineOutlinedIcon />
@@ -143,7 +125,11 @@ export const ManageWorkflowsContent = memo(() => {
                 ? t(`filtered${workflowResults?.total === 1 ? '' : 's'}`)
                 : t(`total${workflowResults?.total === 1 ? '' : 's'}`)
             }
-            onChange={v => setSearchParams(v)}
+            onChange={v =>
+              navigate
+                .here()
+                .update(s => ({ ...s, search: { ...s.search, ...ManageWorkflowsRoute.search.full(v).toObject() } }))
+            }
             paramDefaults={search.defaults().toObject()}
             searchInputProps={{ placeholder: t('filter'), options: suggestions }}
             actionProps={[
@@ -175,19 +161,11 @@ export const ManageWorkflowsContent = memo(() => {
       </AppPageContainer>
 
       <div style={{ paddingTop: theme.spacing(2), paddingLeft: theme.spacing(0.5), paddingRight: theme.spacing(0.5) }}>
-        <WorkflowTable workflowResults={workflowResults} setWorkflowID={setWorkflowID} />
+        <WorkflowTable workflowResults={workflowResults} />
       </div>
     </AppPageFullWidth>
   );
 });
-
-ManageWorkflowsContent.displayName = 'ManageWorkflowsContent';
-
-export const ManageWorkflowsPage = memo(() => (
-  <SearchParamsProvider params={WORKFLOWS_PARAMS}>
-    <ManageWorkflowsContent />
-  </SearchParamsProvider>
-));
 
 ManageWorkflowsPage.displayName = 'ManageWorkflowsPage';
 

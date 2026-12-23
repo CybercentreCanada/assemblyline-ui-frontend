@@ -2,16 +2,14 @@ import { loader } from '@monaco-editor/react';
 import FindInPageOutlinedIcon from '@mui/icons-material/FindInPageOutlined';
 import { Alert, Box, Grid, Paper, styled, Tab, Tabs, Typography, useTheme } from '@mui/material';
 import useMyAPI from 'core/api/hooks/useMyAPI';
-import useALContext from 'core/config/useALContext';
-import { createAppRoute } from 'core/router';
+import { createAppRoute, useAppBlocker } from 'core/router';
 import { AppPageFullSize } from 'core/template/branding/AppPageFullSize';
 import { memo, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import LibMagic from 'routes/admin-identify/components/libmagic';
-import Mimes from 'routes/admin-identify/components/mimes';
-import Patterns from 'routes/admin-identify/components/patterns';
-import Yara from 'routes/admin-identify/components/yara';
-import { RouterPrompt } from 'ui/RouterPrompt';
+import { LibMagic } from 'routes/admin-identify/components/libmagic';
+import { Mimes } from 'routes/admin-identify/components/mimes';
+import { Patterns } from 'routes/admin-identify/components/patterns';
+import { Yara } from 'routes/admin-identify/components/yara';
 
 loader.config({ paths: { vs: '/cdn/monaco_0.35.0/vs' } });
 
@@ -25,18 +23,26 @@ const TabContent = styled('div')(({ theme }) => ({
 export const AdminIdentifyPage = memo(() => {
   const { t, i18n } = useTranslation(['adminIdentify']);
   const theme = useTheme();
-  const { user: currentUser } = useALContext();
   const { apiCall } = useMyAPI();
 
   const [value, setValue] = useState('magic');
-  const [magicFile, setMagicFile] = useState(null);
-  const [originalMagicFile, setOriginalMagicFile] = useState(null);
-  const [yaraFile, setYaraFile] = useState(null);
-  const [originalYaraFile, setOriginalYaraFile] = useState(null);
-  const [mimesFile, setMimesFile] = useState(null);
-  const [originalMimesFile, setOriginalMimesFile] = useState(null);
-  const [patternsFile, setPatternsFile] = useState(null);
-  const [originalPatternsFile, setOriginalPatternsFile] = useState(null);
+  const [magicFile, setMagicFile] = useState<string | null>(null);
+  const [originalMagicFile, setOriginalMagicFile] = useState<string | null>(null);
+  const [yaraFile, setYaraFile] = useState<string | null>(null);
+  const [originalYaraFile, setOriginalYaraFile] = useState<string | null>(null);
+  const [mimesFile, setMimesFile] = useState<string | null>(null);
+  const [originalMimesFile, setOriginalMimesFile] = useState<string | null>(null);
+  const [patternsFile, setPatternsFile] = useState<string | null>(null);
+  const [originalPatternsFile, setOriginalPatternsFile] = useState<string | null>(null);
+
+  useAppBlocker(() =>
+    magicFile !== originalMagicFile ||
+    mimesFile !== originalMimesFile ||
+    patternsFile !== originalPatternsFile ||
+    yaraFile !== originalYaraFile
+      ? 'unsaved_changes'
+      : null
+  );
 
   useEffect(() => {
     // I cannot find a way to hot switch monaco editor's locale but at least I can load
@@ -46,14 +52,13 @@ export const AdminIdentifyPage = memo(() => {
     } else {
       loader.config({ 'vs/nls': { availableLanguages: { '*': '' } } });
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleChange = (event, newValue) => {
     setValue(newValue);
   };
 
-  const loadMagic = (defValue, autoOpen) => {
+  const loadMagic = (defValue?: boolean, autoOpen?: (open: boolean) => void) => {
     apiCall({
       method: 'GET',
       url: `/api/v4/system/identify/magic/${defValue ? '?default' : ''}`,
@@ -65,7 +70,7 @@ export const AdminIdentifyPage = memo(() => {
     });
   };
 
-  const loadYara = (defValue, autoOpen) => {
+  const loadYara = (defValue?: boolean, autoOpen?: (open: boolean) => void) => {
     apiCall({
       method: 'GET',
       url: `/api/v4/system/identify/yara/${defValue ? '?default' : ''}`,
@@ -77,7 +82,7 @@ export const AdminIdentifyPage = memo(() => {
     });
   };
 
-  const loadMimes = (defValue, autoOpen) => {
+  const loadMimes = (defValue?: boolean, autoOpen?: (open: boolean) => void) => {
     apiCall({
       method: 'GET',
       url: `/api/v4/system/identify/mimes/${defValue ? '?default' : ''}`,
@@ -89,7 +94,7 @@ export const AdminIdentifyPage = memo(() => {
     });
   };
 
-  const loadPatterns = (defValue, autoOpen) => {
+  const loadPatterns = (defValue?: boolean, autoOpen?: (open: boolean) => void) => {
     apiCall({
       method: 'GET',
       url: `/api/v4/system/identify/patterns/${defValue ? '?default' : ''}`,
@@ -102,15 +107,7 @@ export const AdminIdentifyPage = memo(() => {
   };
 
   return (
-    <AppPageFullSize margin={4}>
-      <RouterPrompt
-        when={
-          magicFile !== originalMagicFile ||
-          mimesFile !== originalMimesFile ||
-          patternsFile !== originalPatternsFile ||
-          yaraFile !== originalYaraFile
-        }
-      />
+    <AppPageFullSize>
       <div style={{ marginBottom: theme.spacing(2), textAlign: 'left' }}>
         <Grid container alignItems="center" spacing={1}>
           <Grid size={{ xs: 12 }}>

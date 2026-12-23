@@ -15,7 +15,7 @@ import {
 import Autocomplete from '@mui/material/Autocomplete';
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
-import { createAppRoute } from 'core/router';
+import { createAppRoute, useAppBlocker, useAppNavigate } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
 import { AppPageFullWidth } from 'core/template/branding/AppPageFullWidth';
 import { HASHES } from 'models/base/badlist';
@@ -28,25 +28,12 @@ import {
 } from 'models/base/safelist';
 import { memo, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate, useParams } from 'react-router';
 import { HASH_MAP, MD5_REGEX, SHA1_REGEX, SHA256_REGEX, SSDEEP_REGEX, TLSH_REGEX } from 'shared/utils/constants';
 import Classification from 'ui/Classification';
 import DatePicker from 'ui/DatePicker';
-import { RouterPrompt } from 'ui/RouterPrompt';
 
-type ParamProps = {
-  id: string;
-};
-
-export type ManageSafelistAddPageProps = {
-  safelist_id?: string;
-  close?: () => void;
-};
-
-// eslint-disable-next-line no-empty-pattern
-export const ManageSafelistAddPage = memo(({}: ManageSafelistAddPageProps) => {
+export const ManageSafelistAddPage = memo(() => {
   const { t } = useTranslation(['manageSafelistAdd']);
-  const { id } = useParams<ParamProps>();
   const theme = useTheme();
   const [safelist, setSafelist] = useState<Safelist>(DEFAULT_SAFELIST);
   const [waiting, setWaiting] = useState<boolean>(false);
@@ -58,7 +45,9 @@ export const ManageSafelistAddPage = memo(({}: ManageSafelistAddPageProps) => {
   const { user: currentUser, c12nDef, indexes } = useALContext();
   const { showSuccessMessage } = useMySnackbar();
   const { apiCall } = useMyAPI();
-  const navigate = useNavigate();
+  const navigate = useAppNavigate();
+
+  useAppBlocker(() => (modified ? 'unsaved_changes' : null), [modified]);
 
   useEffect(() => {
     const tempTags = Object.keys(indexes.result)
@@ -198,7 +187,7 @@ export const ManageSafelistAddPage = memo(({}: ManageSafelistAddPageProps) => {
         setModified(false);
         showSuccessMessage(t('add.success'));
         setTimeout(() => {
-          void navigate(`/manage/safelist#${resp.api_response.hash}`);
+          navigate.here().create({ route: '/manage/safelist/detail/:id', path: { id: resp.api_response.hash } });
           window.dispatchEvent(new CustomEvent('reloadSafelist'));
         }, 1000);
       },
@@ -219,29 +208,17 @@ export const ManageSafelistAddPage = memo(({}: ManageSafelistAddPageProps) => {
 
   return (
     <AppPageFullWidth>
-      <RouterPrompt when={modified} />
-      <div
-        style={{
-          alignItems: 'start',
-          display: 'flex',
-          float: 'right',
-          marginTop: theme.spacing(-8),
-          marginRight: theme.spacing(-1),
-          position: 'sticky',
-          top: theme.spacing(2),
-          zIndex: 10
-        }}
-      >
-        <Button variant="contained" onClick={saveSafelist} disabled={!ready || waiting}>
-          {t('save')}
-          {waiting && <CircularProgress size={24} sx={{ position: 'absolute' }} />}
-        </Button>
-      </div>
       <Grid container spacing={2}>
         <Grid size={{ xs: 'grow' }}>
           <Typography variant="h4">{t('title')}</Typography>
         </Grid>
-        <Grid size={{ xs: 12, md: 'auto' }} alignSelf="end">
+        <Grid size={{ xs: 'auto' }}>
+          <Button variant="contained" onClick={saveSafelist} disabled={!ready || waiting}>
+            {t('save')}
+            {waiting && <CircularProgress size={24} sx={{ position: 'absolute' }} />}
+          </Button>
+        </Grid>
+        <Grid size={{ xs: 12 }} alignSelf="end" sx={{ display: 'flex', justifyContent: 'end' }}>
           <FormControl required>
             <FormLabel id="type-radio-buttons-group-label">{t('type.title')}</FormLabel>
             <RadioGroup

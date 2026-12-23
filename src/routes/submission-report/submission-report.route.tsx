@@ -6,17 +6,16 @@ import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import ListAltOutlinedIcon from '@mui/icons-material/ListAltOutlined';
 import PrintOutlinedIcon from '@mui/icons-material/PrintOutlined';
 import type { TooltipProps } from '@mui/material';
-import { Box, Grid, IconButton, Skeleton, styled, Tooltip, Typography, useTheme } from '@mui/material';
+import { Box, Grid, Skeleton, styled, Tooltip, Typography, useTheme } from '@mui/material';
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
-import { createAppRoute } from 'core/router';
+import { createAppRoute, useAppNavigate, useAppPathParams } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
 import { AppPageCenter } from 'core/template/branding/AppPageCenter';
 import useAssistant from 'layout/assistant/assistant.hooks';
 import type { SubmissionReport } from 'models/api/submission_report';
 import { memo, useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate, useParams } from 'react-router';
 import AISummarySection from 'routes/submission-detail/components/ai_summary';
 import Attack from 'routes/submission-report/components/attack';
 import AttributionBanner from 'routes/submission-report/components/attribution_banner';
@@ -26,11 +25,8 @@ import Heuristics from 'routes/submission-report/components/heuristics';
 import Metadata from 'routes/submission-report/components/metadata';
 import Tags from 'routes/submission-report/components/tags';
 import { filterObject } from 'shared/utils/utils';
+import { IconButton } from 'ui/buttons/IconButton';
 import Classification from 'ui/Classification';
-
-type ParamProps = {
-  id: string;
-};
 
 const NoPrintTooltip = memo(
   styled(Tooltip)<TooltipProps>(() => ({
@@ -42,10 +38,10 @@ const NoPrintTooltip = memo(
 
 export const SubmissionReportPage = memo(() => {
   const { t } = useTranslation(['submissionReport']);
-  const { id } = useParams<ParamProps>();
+  const { id = null } = useAppPathParams<'/submission/report/:id'>();
   const { user: currentUser, c12nDef, configuration, settings } = useALContext();
   const { showErrorMessage, showWarningMessage } = useMySnackbar();
-  const navigate = useNavigate();
+  const navigate = useAppNavigate();
   const { apiCall } = useMyAPI();
   const theme = useTheme();
   const { addInsight, removeInsight } = useAssistant();
@@ -141,10 +137,10 @@ export const SubmissionReportPage = memo(() => {
         onFailure: api_data => {
           if (api_data.api_status_code === 425) {
             showWarningMessage(t('error.too_early'));
-            void navigate(`/submission/detail/${id}`);
+            navigate.to().create({ route: '/submission/detail/:id', path: { id } });
           } else if (api_data.api_status_code === 404) {
             showErrorMessage(t('error.notfound'));
-            void navigate('/notfound');
+            navigate.to().create({ route: '/not-found' });
           } else {
             showErrorMessage(api_data.api_error_message);
           }
@@ -242,7 +238,11 @@ export const SubmissionReportPage = memo(() => {
                       </IconButton>
                     </NoPrintTooltip>
                     <Tooltip title={t('detail_view')}>
-                      <IconButton component={Link} to={`/submission/detail/${report.sid}`} size="large">
+                      <IconButton
+                        nav={nav => nav.here().update({ route: '/submission/detail/:id', path: { id: report.sid } })}
+                        navDeps={[report.sid]}
+                        size="large"
+                      >
                         <ListAltOutlinedIcon />
                       </IconButton>
                     </Tooltip>

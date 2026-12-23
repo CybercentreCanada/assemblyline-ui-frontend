@@ -3,7 +3,7 @@ import { Dialog, DialogActions, DialogContent, DialogTitle, Skeleton, useTheme }
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
 import { useAppTheme } from 'core/template/components/app/hooks';
-import React, { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import ReactResizeDetector from 'react-resize-detector';
 import { Button } from 'ui/buttons/Button';
@@ -55,7 +55,14 @@ const magicConfig = {
   brackets: []
 };
 
-function WrappedLibMagic({ reload, magicFile, originalMagicFile, setMagicFile }) {
+export type LibMagicProps = {
+  reload: (defValue?: boolean, autoOpen?: (open: boolean) => void) => void;
+  magicFile: string | null;
+  originalMagicFile: string | null;
+  setMagicFile: (value: string | null | undefined) => void;
+};
+
+export const LibMagic = memo(({ reload, magicFile, originalMagicFile, setMagicFile }: LibMagicProps) => {
   const { t, i18n } = useTranslation(['adminIdentify']);
   const theme = useTheme();
   const containerEL = useRef<HTMLDivElement>(null);
@@ -218,7 +225,4 @@ function WrappedLibMagic({ reload, magicFile, originalMagicFile, setMagicFile })
       </div>
     </>
   );
-}
-
-const LibMagic = React.memo(WrappedLibMagic);
-export default LibMagic;
+});

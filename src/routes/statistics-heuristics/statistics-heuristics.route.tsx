@@ -4,29 +4,34 @@ import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
 import { AppPageFullWidth } from 'core/template/branding/AppPageFullWidth';
-import { memo, useCallback, useEffect, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Cell } from 'ui/Table/enhanced_table';
 import EnhancedTable from 'ui/Table/enhanced_table';
+
+type HeuristicStat = {
+  heur_id: string;
+  name: string;
+  count: number;
+  min: number;
+  avg: number;
+  max: number;
+  classification?: string;
+};
 
 export const StatisticsHeuristicsPage = memo(() => {
   const { t } = useTranslation(['statisticsHeuristics']);
   const { apiCall } = useMyAPI();
   const theme = useTheme();
   const { c12nDef } = useALContext();
-  const [signatureStats, setSignatureStats] = useState(null);
-
-  const handleRowClick = useCallback(row => {
-    // navigate to manage signature detail page
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const [heuristicStats, setHeuristicStats] = useState<HeuristicStat[]>(null);
 
   useEffect(() => {
     apiCall({
       method: 'GET',
       url: '/api/v4/heuristics/stats/',
       onSuccess: api_data => {
-        setSignatureStats(api_data.api_response);
+        setHeuristicStats(api_data.api_response as HeuristicStat[]);
       }
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -57,14 +62,13 @@ export const StatisticsHeuristicsPage = memo(() => {
         <Typography variant="h4">{t('title')}</Typography>
       </div>
 
-      {signatureStats ? (
+      {heuristicStats ? (
         <EnhancedTable
           cells={cells}
-          rows={signatureStats}
-          linkPrefix="/manage/heuristic/"
+          rows={heuristicStats}
+          linkPrefix="/manage/heuristic/detail/"
           linkField="heur_id"
           defaultOrderBy="heur_id"
-          onClick={handleRowClick}
         />
       ) : (
         <Skeleton height="10rem" />

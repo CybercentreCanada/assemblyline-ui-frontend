@@ -3,7 +3,7 @@ import { Dialog, DialogActions, DialogContent, DialogTitle, Skeleton, useTheme }
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
 import { useAppTheme } from 'core/template/components/app/hooks';
-import React, { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import ReactResizeDetector from 'react-resize-detector';
 import { Button } from 'ui/buttons/Button';
@@ -11,7 +11,14 @@ import { PageHeader } from 'ui/layouts/PageHeader';
 
 loader.config({ paths: { vs: '/cdn/monaco_0.35.0/vs' } });
 
-function WrappedMimes({ reload, mimesFile, originalMimesFile, setMimesFile }) {
+export type MimesProps = {
+  reload: (defValue?: boolean, autoOpen?: (open: boolean) => void) => void;
+  mimesFile: string | null;
+  originalMimesFile: string | null;
+  setMimesFile: (value: string | null | undefined) => void;
+};
+
+export const Mimes = memo(({ reload, mimesFile, originalMimesFile, setMimesFile }: MimesProps) => {
   const { t, i18n } = useTranslation(['adminIdentify']);
   const theme = useTheme();
   const containerEL = useRef<HTMLDivElement>(null);
@@ -163,7 +170,4 @@ function WrappedMimes({ reload, mimesFile, originalMimesFile, setMimesFile }) {
       </div>
     </>
   );
-}
-
-const Mimes = React.memo(WrappedMimes);
-export default Mimes;
+});

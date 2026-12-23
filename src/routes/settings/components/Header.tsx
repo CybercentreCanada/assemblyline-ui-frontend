@@ -2,6 +2,7 @@ import { Alert, Tooltip, Typography, useTheme } from '@mui/material';
 import { useAPIMutation } from 'core/api/hooks/useApiMutation';
 import { invalidateAPIQuery } from 'core/api/utils/invalidateApiQuery';
 import useALContext from 'core/config/useALContext';
+import { useAppBlocker } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
@@ -16,7 +17,18 @@ import {
 } from 'routes/settings/settings.utils';
 import { Button } from 'ui/buttons/Button';
 import { PageHeader } from 'ui/layouts/PageHeader';
-import { RouterPrompt } from 'ui/RouterPrompt';
+
+type SettingsChangesBlockerProps = {
+  /** Whether the active profile has unsaved changes. */
+  modified: boolean;
+};
+
+const SettingsChangesBlocker = React.memo(({ modified }: SettingsChangesBlockerProps) => {
+  useAppBlocker(() => (modified ? 'unsaved_changes' : null), [modified]);
+  return null;
+});
+
+SettingsChangesBlocker.displayName = 'SettingsChangesBlocker';
 
 export const HeaderSection = React.memo(() => {
   const { t } = useTranslation(['settings', 'submit']);
@@ -66,16 +78,7 @@ export const HeaderSection = React.memo(() => {
       }
       children={([tab, loading, submitting, modified, hasReset]) => (
         <>
-          {modified && (
-            <RouterPrompt
-              when={modified}
-              onAccept={() => {
-                form.setFieldValue('settings', s => resetPreviousSubmissionValues(s));
-                return true;
-              }}
-            />
-          )}
-
+          <SettingsChangesBlocker modified={modified} />
           <PageHeader
             primary={
               !tab

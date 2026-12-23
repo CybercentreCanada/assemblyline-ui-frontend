@@ -1,32 +1,32 @@
 import KeyOutlinedIcon from '@mui/icons-material/KeyOutlined';
 import { Backdrop, Button, Typography, useTheme } from '@mui/material';
 import useALContext from 'core/config/useALContext';
-import { createAppRoute } from 'core/router';
+import { createAppRoute, useAppSearchSnapshot } from 'core/router';
 import { AppPageCardCentered } from 'core/template/branding/AppPageCardCentered';
 import useAppBannerVert from 'core/template/components/app/hooks/useAppBannerVert';
 import type { Role, Scope } from 'models/base/user';
 import { SCOPES } from 'models/base/user';
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useLocation, useNavigate } from 'react-router';
+import { useNavigate } from 'react-router';
 import getXSRFCookie from 'shared/utils/xsrf';
 
 const VALID_SCOPES: Omit<Scope, 'c'>[] = SCOPES.filter(s => s !== 'c');
 
 export const AuthorizePage = memo(() => {
-  const location = useLocation();
   const navigate = useNavigate();
+  const search = useAppSearchSnapshot<'/authorize'>();
   const { t } = useTranslation(['authorize']);
   const theme = useTheme();
   const banner = useAppBannerVert();
   const { configuration, user: currentUser } = useALContext();
 
-  const params = new URLSearchParams(location.search);
-  const rUrl = params.get('redirect_url');
-  const clientID = params.get('client_id');
-  const scope = params.get('scope');
-  const rolesP = params.get('roles');
-  const server = params.get('server');
+  const params = search.toParams();
+  const rUrl = search.get('redirect_url');
+  const clientID = search.get('client_id');
+  const scope = search.get('scope');
+  const rolesP = search.get('roles');
+  const server = search.get('server');
 
   let roles = [];
   if (rolesP) {
@@ -48,6 +48,7 @@ export const AuthorizePage = memo(() => {
           ) : !rUrl || !clientID || (!scope && !roles) || !server || (scope && VALID_SCOPES.indexOf(scope) === -1) ? (
             <>
               <div style={{ marginBottom: '3rem' }}>{t('invalid')}</div>
+              {/** TODO: fix this, so that navigating either navigates back or brings you back to the login page */}
               <Button variant="contained" color="primary" onClick={() => navigate(-1)}>
                 {t('button.back')}
               </Button>
@@ -99,7 +100,7 @@ export const AuthorizePage = memo(() => {
                 <Button
                   variant="contained"
                   color="primary"
-                  href={`/api/v4/auth/obo_token/?XSRF_TOKEN=${getXSRFCookie()}&${location.search.substring(1)}`}
+                  href={`/api/v4/auth/obo_token/?XSRF_TOKEN=${getXSRFCookie()}&${params.toString()}`}
                 >
                   {t('button.allow')}
                 </Button>
@@ -118,13 +119,12 @@ export const AuthorizeRoute = createAppRoute({
   component: AuthorizePage,
 
   path: '/authorize',
-  // TODO: revise in the new version
   search: s => ({
-    redirect_url: s.string(''),
-    client_id: s.string(''),
-    server: s.string(''),
-    scope: s.string(''),
-    roles: s.string('')
+    client_id: s.string(null).nullable(),
+    redirect_url: s.string(null).nullable(),
+    roles: s.string(null).nullable(),
+    scope: s.string(null).nullable(),
+    server: s.string(null).nullable()
   }),
 
   shortname: () => ['app_route.authorize.shortname', { ns: 'authorize' }],

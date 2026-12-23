@@ -6,42 +6,27 @@ import VerifiedUserOutlinedIcon from '@mui/icons-material/VerifiedUserOutlined';
 import { useTheme } from '@mui/material';
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
-import { createAppRoute } from 'core/router';
+import { createAppRoute, useAppNavigate, useAppSearchSnapshot } from 'core/router';
 import { AppPageContainer } from 'core/template/branding/AppPageContainer';
 import { AppPageFullWidth } from 'core/template/branding/AppPageFullWidth';
-import { createSearchParams, SearchParamsProvider, useSearchParams } from 'features/search-params';
 import type { SearchResult } from 'models/api/search';
 import type { IndexDefinition } from 'models/api/user';
 import type { Safelist } from 'models/base/safelist';
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useLocation, useNavigate } from 'react-router';
-import SafelistTable from 'routes/search/components/safelist';
+import { SafelistTable } from 'routes/search/components/safelist';
 import { IconButton } from 'ui/buttons/IconButton';
 import { PageHeader } from 'ui/layouts/PageHeader';
 import { DEFAULT_SUGGESTION } from 'ui/SearchBar/search-textfield';
 import SearchHeader from 'ui/SearchBar/SearchHeader';
 
-const SAFELIST_PARAMS = createSearchParams(p => ({
-  query: p.string(''),
-  offset: p.number(0).min(0).source('transient').ephemeral(),
-  rows: p.number(25).locked().source('transient').ephemeral(),
-  sort: p.string('added desc').ephemeral(),
-  filters: p.filters([]),
-  track_total_hits: p.number(10000).nullable().ephemeral(),
-  refresh: p.boolean(false).source('transient').ephemeral()
-}));
-
-type SafelistParams = typeof SAFELIST_PARAMS;
-
-export const ManageSafelistsContent = memo(() => {
-  const { t } = useTranslation(['manageSafelist']);
+export const ManageSafelistsPage = memo(() => {
+  const { t } = useTranslation(['manageSafelists']);
   const theme = useTheme();
-  const location = useLocation();
-  const navigate = useNavigate();
+  const navigate = useAppNavigate<'/manage/safelists'>();
+  const search = useAppSearchSnapshot<'/manage/safelists'>();
   const { apiCall } = useMyAPI();
   const { indexes, user: currentUser } = useALContext();
-  const { search, setSearchParams, setSearchObject } = useSearchParams<SafelistParams>();
 
   const [safelistResults, setSafelistResults] = useState<SearchResult<Safelist>>(null);
   const [searching, setSearching] = useState<boolean>(false);
@@ -53,12 +38,18 @@ export const ManageSafelistsContent = memo(() => {
 
   const handleToggleFilter = useCallback(
     (filter: string) => {
-      setSearchObject(o => {
-        const filters = o.filters.includes(filter) ? o.filters.filter(f => f !== filter) : [...o.filters, filter];
-        return { ...o, offset: 0, filters };
-      });
+      navigate.here().update(s => ({
+        ...s,
+        search: {
+          ...s.search,
+          offset: 0,
+          filters: s.search.filters.includes(filter)
+            ? s.search.filters.filter(f => f !== filter)
+            : [...s.search.filters, filter]
+        }
+      }));
     },
-    [setSearchObject]
+    [navigate]
   );
 
   const handleReload = useCallback(
@@ -81,13 +72,6 @@ export const ManageSafelistsContent = memo(() => {
     [currentUser.roles]
   );
 
-  const setSafelistID = useCallback(
-    (wf_id: string) => {
-      void navigate(`${location.pathname}${location.search || ''}#${wf_id}`);
-    },
-    [location.pathname, location.search, navigate]
-  );
-
   useEffect(() => {
     handleReload(search);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -95,14 +79,14 @@ export const ManageSafelistsContent = memo(() => {
 
   useEffect(() => {
     function reload() {
-      setSearchObject(o => ({ ...o, offset: 0, refresh: !o.refresh }));
+      navigate.here().update(s => ({ ...s, search: { ...s.search, offset: 0, refresh: !s.search.refresh } }));
     }
 
     window.addEventListener('reloadSafelist', reload);
     return () => {
       window.removeEventListener('reloadSafelist', reload);
     };
-  }, [setSearchObject]);
+  }, [navigate]);
 
   return (
     <AppPageFullWidth>
@@ -117,7 +101,7 @@ export const ManageSafelistsContent = memo(() => {
             preventRender={!currentUser.roles.includes('safelist_manage')}
             size="large"
             sx={{ color: theme.palette.mode === 'dark' ? theme.palette.success.light : theme.palette.success.dark }}
-            onClick={() => navigate(`${location.pathname}${location.search || ''}#new`)}
+            onClick={() => navigate.to().create({ route: '/manage/safelist/add' })}
           >
             <AddCircleOutlineOutlinedIcon />
           </IconButton>
@@ -135,7 +119,11 @@ export const ManageSafelistsContent = memo(() => {
                 ? t(`filtered${safelistResults?.total === 1 ? '' : 's'}`)
                 : t(`total${safelistResults?.total === 1 ? '' : 's'}`)
             }
-            onChange={v => setSearchParams(v)}
+            onChange={v =>
+              navigate
+                .here()
+                .update(s => ({ ...s, search: { ...s.search, ...ManageSafelistsRoute.search.full(v).toObject() } }))
+            }
             paramDefaults={search.defaults().toObject()}
             searchInputProps={{ placeholder: t('filter'), options: suggestions }}
             actionProps={[
@@ -173,19 +161,11 @@ export const ManageSafelistsContent = memo(() => {
       </AppPageContainer>
 
       <div style={{ paddingTop: theme.spacing(2), paddingLeft: theme.spacing(0.5), paddingRight: theme.spacing(0.5) }}>
-        <SafelistTable safelistResults={safelistResults} setSafelistID={setSafelistID} />
+        <SafelistTable safelistResults={safelistResults} />
       </div>
     </AppPageFullWidth>
   );
 });
-
-ManageSafelistsContent.displayName = 'ManageSafelistsContent';
-
-export const ManageSafelistsPage = memo(() => (
-  <SearchParamsProvider params={SAFELIST_PARAMS}>
-    <ManageSafelistsContent />
-  </SearchParamsProvider>
-));
 
 ManageSafelistsPage.displayName = 'ManageSafelistsPage';
 

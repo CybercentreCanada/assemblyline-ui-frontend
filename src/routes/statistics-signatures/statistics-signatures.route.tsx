@@ -4,33 +4,36 @@ import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
 import { AppPageFullWidth } from 'core/template/branding/AppPageFullWidth';
-import { memo, useCallback, useEffect, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Cell } from 'ui/Table/enhanced_table';
 import EnhancedTable from 'ui/Table/enhanced_table';
+
+type SignatureStat = {
+  id: string;
+  type: string;
+  source: string;
+  name: string;
+  count: number;
+  min: number;
+  avg: number;
+  max: number;
+  classification?: string;
+};
 
 export const StatisticsSignaturesPage = memo(() => {
   const { t } = useTranslation(['statisticsSignatures']);
   const { apiCall } = useMyAPI();
   const theme = useTheme();
   const { c12nDef } = useALContext();
-  const [signatureStats, setSignatureStats] = useState(null);
-
-  const handleSignatureDelete = () => {
-    setTimeout(() => window.dispatchEvent(new CustomEvent('reloadSignatures')), 1000);
-  };
-
-  const handleRowClick = useCallback(row => {
-    // navigate to manage signature detail page
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const [signatureStats, setSignatureStats] = useState<SignatureStat[]>(null);
 
   useEffect(() => {
     apiCall({
       method: 'GET',
       url: '/api/v4/signature/stats/',
       onSuccess: api_data => {
-        setSignatureStats(api_data.api_response);
+        setSignatureStats(api_data.api_response as SignatureStat[]);
       }
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -66,10 +69,9 @@ export const StatisticsSignaturesPage = memo(() => {
         <EnhancedTable
           cells={cells}
           rows={signatureStats}
-          linkPrefix="/manage/signature/"
+          linkPrefix="/manage/signature/detail/"
           linkField="id"
           defaultOrderBy="type"
-          onClick={handleRowClick}
         />
       ) : (
         <Skeleton height="10rem" />

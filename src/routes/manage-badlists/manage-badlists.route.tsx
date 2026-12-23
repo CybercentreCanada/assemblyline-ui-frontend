@@ -6,39 +6,25 @@ import PersonOutlineOutlinedIcon from '@mui/icons-material/PersonOutlineOutlined
 import { useTheme } from '@mui/material';
 import { useALQuery } from 'core/api/hooks/useAppQuery';
 import useALContext from 'core/config/useALContext';
-import { createAppRoute } from 'core/router';
+import { createAppRoute, useAppNavigate, useAppSearchSnapshot } from 'core/router';
 import { AppPageContainer } from 'core/template/branding/AppPageContainer';
 import { AppPageFullWidth } from 'core/template/branding/AppPageFullWidth';
-import { createSearchParams, SearchParamsProvider, useSearchParams } from 'features/search-params';
 import type { IndexDefinition } from 'models/api/user';
-import { memo, useCallback, useEffect, useMemo } from 'react';
+import { memo, useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useLocation, useNavigate } from 'react-router';
-import BadlistTable from 'routes/search/components/badlist';
+import { BadlistTable } from 'routes/search/components/badlist';
 import { IconButton } from 'ui/buttons/IconButton';
 import { PageHeader } from 'ui/layouts/PageHeader';
 import { DEFAULT_SUGGESTION } from 'ui/SearchBar/search-textfield';
 import SearchHeader from 'ui/SearchBar/SearchHeader';
 
-const BADLIST_PARAMS = createSearchParams(p => ({
-  query: p.string(''),
-  offset: p.number(0).min(0).source('transient').ephemeral(),
-  rows: p.number(25).locked().source('transient').ephemeral(),
-  sort: p.string('added desc').ephemeral(),
-  filters: p.filters([]),
-  track_total_hits: p.number(10000).nullable().ephemeral(),
-  refresh: p.boolean(false).source('transient').ephemeral()
-}));
-
-export type BadlistParams = typeof BADLIST_PARAMS;
-
-export const ManageBadlistsContent = memo(() => {
-  const { t } = useTranslation(['manageBadlist']);
+export const ManageBadlistsPage = memo(() => {
+  const { t } = useTranslation(['manageBadlists']);
   const theme = useTheme();
-  const location = useLocation();
-  const navigate = useNavigate();
-  const { indexes, user: currentUser } = useALContext();
-  const { search, setSearchParams, setSearchObject } = useSearchParams<BadlistParams>();
+  const navigate = useAppNavigate<'/manage/badlists'>();
+  const search = useAppSearchSnapshot<'/manage/badlists'>();
+  const { indexes } = useALContext();
+  const { user: currentUser } = useALContext();
 
   const suggestions = useMemo<IndexDefinition>(
     () => ({ ...indexes.badlist, ...DEFAULT_SUGGESTION }),
@@ -57,24 +43,19 @@ export const ManageBadlistsContent = memo(() => {
 
   const handleToggleFilter = useCallback(
     (filter: string) => {
-      setSearchObject(o => {
-        const filters = o.filters.includes(filter) ? o.filters.filter(f => f !== filter) : [...o.filters, filter];
-        return { ...o, offset: 0, filters };
-      });
+      navigate.here().update(s => ({
+        ...s,
+        search: {
+          ...s.search,
+          offset: 0,
+          filters: s.search.filters.includes(filter)
+            ? s.search.filters.filter(f => f !== filter)
+            : [...s.search.filters, filter]
+        }
+      }));
     },
-    [setSearchObject]
+    [navigate]
   );
-
-  useEffect(() => {
-    function reload() {
-      setSearchObject(o => ({ ...o, offset: 0, refresh: !o.refresh }));
-    }
-
-    window.addEventListener('reloadBadlist', reload);
-    return () => {
-      window.removeEventListener('reloadBadlist', reload);
-    };
-  }, [setSearchObject]);
 
   return (
     <AppPageFullWidth>
@@ -89,7 +70,7 @@ export const ManageBadlistsContent = memo(() => {
             preventRender={!currentUser.roles.includes('badlist_manage')}
             size="large"
             sx={{ color: theme.palette.mode === 'dark' ? theme.palette.success.light : theme.palette.success.dark }}
-            onClick={() => navigate(`${location.pathname}${location.search || ''}#new`)}
+            onClick={() => navigate.to().create({ route: '/manage/badlist/add' })}
           >
             <AddCircleOutlineOutlinedIcon />
           </IconButton>
@@ -107,7 +88,11 @@ export const ManageBadlistsContent = memo(() => {
                 ? t(`filtered${badlists.data?.total === 1 ? '' : 's'}`)
                 : t(`total${badlists.data?.total === 1 ? '' : 's'}`)
             }
-            onChange={v => setSearchParams(v)}
+            onChange={v =>
+              navigate
+                .here()
+                .update(s => ({ ...s, search: { ...s.search, ...ManageBadlistsRoute.search.full(v).toObject() } }))
+            }
             paramDefaults={search.defaults().toObject()}
             searchInputProps={{ placeholder: t('filter'), options: suggestions }}
             actionProps={[
@@ -145,19 +130,11 @@ export const ManageBadlistsContent = memo(() => {
       </AppPageContainer>
 
       <div style={{ paddingTop: theme.spacing(2), paddingLeft: theme.spacing(0.5), paddingRight: theme.spacing(0.5) }}>
-        <BadlistTable badlistResults={badlists.data} isLoading={badlists.isLoading} />
+        <BadlistTable badlistResults={badlists.data} />
       </div>
     </AppPageFullWidth>
   );
 });
-
-ManageBadlistsContent.displayName = 'ManageBadlistsContent';
-
-export const ManageBadlistsPage = memo(() => (
-  <SearchParamsProvider params={BADLIST_PARAMS}>
-    <ManageBadlistsContent />
-  </SearchParamsProvider>
-));
 
 ManageBadlistsPage.displayName = 'ManageBadlistsPage';
 

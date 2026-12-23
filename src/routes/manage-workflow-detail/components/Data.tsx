@@ -4,7 +4,7 @@ import type { SearchResult } from 'models/api/search';
 import type { Alert } from 'models/base/alert';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import AlertsTable from 'routes/search/components/alerts';
+import { AlertsTable } from 'routes/search/components/alerts';
 import Histogram from 'ui/Histogram';
 
 type AlertHistogramProps = {
