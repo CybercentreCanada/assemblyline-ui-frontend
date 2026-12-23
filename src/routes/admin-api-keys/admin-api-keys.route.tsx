@@ -8,14 +8,12 @@ import { createAppRoute } from 'core/router';
 import PageContainer from 'core/template/branding/AppPageContainer';
 import PageFullWidth from 'core/template/components/pages/PageFullWidth';
 import { createSearchParams, SearchParamsProvider, useSearchParams } from 'features/search-params';
-import useDrawer from 'layout/drawer/deprecated/useDrawer';
 import type { SearchResult } from 'models/api/search';
 import type { IndexDefinition } from 'models/api/user';
 import type { ApiKey } from 'models/base/user';
 import { memo, useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useLocation, useNavigate } from 'react-router';
-import { AdminAPIKeyDetailPage } from 'routes/admin-api-key-detail/admin-api-key-detail.route';
 import ApikeysTable from 'routes/search/components/apikeys';
 import { safeFieldValue } from 'shared/utils/utils';
 import SearchHeader from 'ui/SearchBar/SearchHeader';
@@ -39,7 +37,6 @@ const AdminAPIKeysContent = memo(() => {
   const navigate = useNavigate();
   const theme = useTheme();
   const { apiCall } = useMyAPI();
-  const { globalDrawerOpened, setGlobalDrawer, closeGlobalDrawer } = useDrawer();
   const { user: currentUser } = useALContext();
   const { search, setSearchParams, setSearchObject } = useSearchParams<APIKeysParams>();
 
@@ -90,25 +87,6 @@ const AdminAPIKeysContent = memo(() => {
     handleReload(search);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [handleReload, search.toString()]);
-
-  useEffect(() => {
-    if (!location.hash || globalDrawerOpened || !apikeySearchResults) return;
-    void navigate(`${location.pathname}${location.search || ''}`);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [globalDrawerOpened]);
-
-  useEffect(() => {
-    if (!location.hash) closeGlobalDrawer();
-    else {
-      setGlobalDrawer(
-        <AdminAPIKeyDetailPage
-          key_id={location.hash.slice(1)}
-          onClose={() => navigate(`${location.pathname}${location.search}`)}
-        />
-      );
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [location.hash]);
 
   useEffect(() => {
     if (!currentUser.is_admin) return;

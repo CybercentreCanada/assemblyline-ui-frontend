@@ -11,7 +11,6 @@ import PageContainer from 'core/template/branding/AppPageContainer';
 import { useAppUser } from 'core/template/components/app/hooks';
 import PageFullWidth from 'core/template/components/pages/PageFullWidth';
 import { createSearchParams, SearchParamsProvider, useSearchParams } from 'features/search-params';
-import useDrawer from 'layout/drawer/deprecated/useDrawer';
 import type { SearchResult } from 'models/api/search';
 import type { CustomUser, IndexDefinition } from 'models/api/user';
 import type { Safelist } from 'models/base/safelist';
@@ -19,8 +18,6 @@ import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router';
 import { ForbiddenPage } from 'routes/forbidden/forbidden.page';
-import { ManageSafelistAddPage } from 'routes/manage-safelist-add/manage-safelist-add.route';
-import { ManageSafelistDetailPage } from 'routes/manage-safelist-detail/manage-safelist-detail.route';
 import SafelistTable from 'routes/search/components/safelist';
 import { IconButton } from 'ui/buttons/IconButton';
 import { PageHeader } from 'ui/layouts/PageHeader';
@@ -47,7 +44,6 @@ export const ManageSafelistsContent = memo(() => {
   const { apiCall } = useMyAPI();
   const { indexes } = useALContext();
   const { user: currentUser } = useAppUser<CustomUser>();
-  const { globalDrawerOpened, setGlobalDrawer, closeGlobalDrawer } = useDrawer();
   const { search, setSearchParams, setSearchObject } = useSearchParams<SafelistParams>();
 
   const [safelistResults, setSafelistResults] = useState<SearchResult<Safelist>>(null);
@@ -94,19 +90,6 @@ export const ManageSafelistsContent = memo(() => {
     },
     [location.pathname, location.search, navigate]
   );
-
-  useEffect(() => {
-    if (!location.hash || globalDrawerOpened || !safelistResults) return;
-    void navigate(`${location.pathname}${location.search || ''}`);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [globalDrawerOpened]);
-
-  useEffect(() => {
-    if (!location.hash) closeGlobalDrawer();
-    else if (location.hash === '#new') setGlobalDrawer(<ManageSafelistAddPage close={closeGlobalDrawer} />);
-    else setGlobalDrawer(<ManageSafelistDetailPage safelist_id={location.hash.slice(1)} close={closeGlobalDrawer} />);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [location.hash]);
 
   useEffect(() => {
     handleReload(search);

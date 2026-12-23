@@ -9,7 +9,6 @@ import PageContainer from 'core/template/branding/AppPageContainer';
 import { useAppUser } from 'core/template/components/app/hooks';
 import PageFullWidth from 'core/template/components/pages/PageFullWidth';
 import { createSearchParams, SearchParamsProvider, useSearchParams } from 'features/search-params';
-import useDrawer from 'layout/drawer/deprecated/useDrawer';
 import type { SearchResult } from 'models/api/search';
 import type { CustomUser, IndexDefinition } from 'models/api/user';
 import type { Signature } from 'models/base/signature';
@@ -17,7 +16,6 @@ import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router';
 import { ForbiddenPage } from 'routes/forbidden/forbidden.page';
-import { ManageSignatureDetailPage } from 'routes/manage-signature-detail/manage-signature-detail.route';
 import SignaturesTable from 'routes/search/components/signatures';
 import { FileDownloader } from 'ui/buttons/FileDownloader';
 import { PageHeader } from 'ui/layouts/PageHeader';
@@ -45,7 +43,6 @@ export const ManageSignaturesContent = memo(() => {
 
   const { indexes } = useALContext();
   const { user: currentUser } = useAppUser<CustomUser>();
-  const { globalDrawerOpened, setGlobalDrawer, closeGlobalDrawer } = useDrawer();
   const { search, setSearchParams, setSearchObject } = useSearchParams<SignaturesParams>();
 
   const [signatureResults, setSignatureResults] = useState<SearchResult<Signature>>(null);
@@ -102,37 +99,6 @@ export const ManageSignaturesContent = memo(() => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [location.search]
   );
-
-  const handleSignatureUpdated = () => {
-    if (!isXL) closeGlobalDrawer();
-    setTimeout(() => window.dispatchEvent(new CustomEvent('reloadSignatures')), 1000);
-  };
-
-  const handleSignatureDeleted = () => {
-    closeGlobalDrawer();
-    setTimeout(() => window.dispatchEvent(new CustomEvent('reloadSignatures')), 1000);
-  };
-
-  useEffect(() => {
-    if (!location.hash || globalDrawerOpened || !signatureResults) return;
-    void navigate(`${location.pathname}${location.search || ''}`);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [globalDrawerOpened]);
-
-  useEffect(() => {
-    if (location.hash) {
-      setGlobalDrawer(
-        <ManageSignatureDetailPage
-          signature_id={location.hash.substr(1)}
-          onUpdated={handleSignatureUpdated}
-          onDeleted={handleSignatureDeleted}
-        />
-      );
-    } else {
-      closeGlobalDrawer();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [location.hash]);
 
   useEffect(() => {
     handleReload(search);

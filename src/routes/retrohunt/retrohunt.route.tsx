@@ -8,15 +8,12 @@ import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
 import PageContainer from 'core/template/branding/AppPageContainer';
 import PageFullWidth from 'core/template/components/pages/PageFullWidth';
-import useDrawer from 'layout/drawer/deprecated/useDrawer';
 import type { SearchResult } from 'models/api/search';
 import type { IndexDefinition } from 'models/api/user';
 import type { Retrohunt, RetrohuntIndexed, RetrohuntProgress } from 'models/base/retrohunt';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useLocation, useNavigate } from 'react-router';
-import { RetrohuntCreatePage } from 'routes/retrohunt-create/retrohunt-create.route';
-import { RetrohuntDetailPage } from 'routes/retrohunt-detail/retrohunt-detail.route';
 import RetrohuntTable from 'routes/search/components/retrohunt';
 import type { Socket } from 'socket.io-client';
 import { io } from 'socket.io-client';
@@ -50,7 +47,6 @@ export const RetrohuntPage = memo(() => {
   const location = useLocation();
   const navigate = useNavigate();
   const { apiCall } = useMyAPI();
-  const { setGlobalDrawer, globalDrawerOpened } = useDrawer();
   const { user: currentUser, indexes, configuration } = useALContext();
   const downSM = useMediaQuery(theme.breakpoints.down('md'));
 
@@ -149,20 +145,9 @@ export const RetrohuntPage = memo(() => {
 
   const handleOpenCreatePage = useCallback(() => {
     if (currentUser.roles.includes('retrohunt_run') && configuration?.retrohunt?.enabled) {
-      setGlobalDrawer(<RetrohuntCreatePage isDrawer onCreateRetrohunt={handleCreateRetrohunt} />, {
-        hasMaximize: true
-      });
       void navigate(`${location.pathname}?${query.getDeltaString()}`);
     }
-  }, [
-    configuration?.retrohunt?.enabled,
-    currentUser.roles,
-    handleCreateRetrohunt,
-    location.pathname,
-    navigate,
-    query,
-    setGlobalDrawer
-  ]);
+  }, [configuration?.retrohunt?.enabled, currentUser.roles, location.pathname, navigate, query]);
 
   const handleRowClick = useCallback(
     (item: RetrohuntIndexed) => {
@@ -189,19 +174,6 @@ export const RetrohuntPage = memo(() => {
   useEffect(() => {
     setQuery(new SimpleSearchQuery(location.search, DEFAULT_QUERY));
   }, [location.search]);
-
-  useEffect(() => {
-    if (retrohuntResults !== null && !globalDrawerOpened && location.hash) {
-      void navigate(`${location.pathname}${location.search ? location.search : ''}`);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [globalDrawerOpened]);
-
-  useEffect(() => {
-    if (location.hash) {
-      setGlobalDrawer(<RetrohuntDetailPage search_key={location.hash.substr(1)} isDrawer />, { hasMaximize: true });
-    }
-  }, [location.hash, setGlobalDrawer]);
 
   useEffect(() => {
     const socket = io(SOCKETIO_NAMESPACE);

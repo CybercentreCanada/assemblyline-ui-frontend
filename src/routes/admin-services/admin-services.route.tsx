@@ -26,7 +26,6 @@ import useMySnackbar from 'core/snackbar/snackbar.hooks';
 import { useAppUser } from 'core/template/components/app/hooks';
 import PageFullWidth from 'core/template/components/pages/PageFullWidth';
 import { useEffectOnce } from 'core/template/components/utils/hooks/useEffectOnce';
-import useDrawer from 'layout/drawer/deprecated/useDrawer';
 import type { JSONFeedItem } from 'layout/notifications/notifications.hooks';
 import { useNotificationFeed } from 'layout/notifications/notifications.hooks';
 import type { CustomUser } from 'models/api/user';
@@ -35,7 +34,6 @@ import type { ChangeEvent } from 'react';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useLocation, useNavigate } from 'react-router';
-import { AdminServiceDetailPage } from 'routes/admin-service-detail/admin-service-detail.route';
 import CommunityServiceTable from 'routes/admin-services/components/CommunityServiceTable';
 import NewServiceTable from 'routes/admin-services/components/NewServiceTable';
 import ServiceTable from 'routes/search/components/service';
@@ -53,7 +51,6 @@ export const AdminServicesPage = memo(() => {
   const { apiCall } = useMyAPI();
   const { user: currentUser } = useAppUser<CustomUser>();
   const { showSuccessMessage, showInfoMessage, showErrorMessage } = useMySnackbar();
-  const { setGlobalDrawer, closeGlobalDrawer, globalDrawerOpened } = useDrawer();
 
   const [serviceResults, setServiceResults] = useState<ServiceIndexed[]>(null);
   const [updates, setUpdates] = useState<ServiceUpdates>(null);
@@ -219,18 +216,6 @@ export const AdminServicesPage = memo(() => {
     [pollInstalling]
   );
 
-  const onUpdated = useCallback(() => {
-    if (!isXL) closeGlobalDrawer();
-    setTimeout(() => window.dispatchEvent(new CustomEvent('reloadServicesEvent')), 1000);
-    invalidateAPIQuery(({ url }) => '/api/v4/user/whoami/' === url, 3000);
-  }, [closeGlobalDrawer, isXL]);
-
-  const onDeleted = useCallback(() => {
-    closeGlobalDrawer();
-    setTimeout(() => window.dispatchEvent(new CustomEvent('reloadServicesEvent')), 1000);
-    invalidateAPIQuery(({ url }) => '/api/v4/user/whoami/' === url, 3000);
-  }, [closeGlobalDrawer]);
-
   useEffectOnce(() => {
     if (currentUser.is_admin) {
       reload();
@@ -241,24 +226,6 @@ export const AdminServicesPage = memo(() => {
       window.removeEventListener('reloadServicesEvent', reload);
     };
   });
-
-  useEffect(() => {
-    if (serviceResults !== null && !globalDrawerOpened && location.hash) {
-      void navigate(`${location.pathname}${location.search ? location.search : ''}`);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [globalDrawerOpened]);
-
-  useEffect(() => {
-    if (location.hash) {
-      setGlobalDrawer(
-        <AdminServiceDetailPage name={location.hash.slice(1)} onDeleted={onDeleted} onUpdated={onUpdated} />
-      );
-    } else {
-      closeGlobalDrawer();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [location.hash, serviceNames]);
 
   const setService = useCallback(
     (service_name: string) => {

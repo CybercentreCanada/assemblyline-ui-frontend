@@ -9,14 +9,12 @@ import PageContainer from 'core/template/branding/AppPageContainer';
 import { useAppUser } from 'core/template/components/app/hooks';
 import PageFullWidth from 'core/template/components/pages/PageFullWidth';
 import { createSearchParams, SearchParamsProvider, useSearchParams } from 'features/search-params';
-import useDrawer from 'layout/drawer/deprecated/useDrawer';
 import type { FacetResult, HistogramResult, SearchResult } from 'models/api/search';
 import type { CustomUser, IndexDefinition } from 'models/api/user';
 import type { Error } from 'models/base/error';
 import { memo, useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useLocation, useNavigate } from 'react-router';
-import { AdminErrorDetailPage } from 'routes/admin-error-detail/admin-error-detail.route';
 import ErrorsTable from 'routes/search/components/errors';
 import { safeFieldValue } from 'shared/utils/utils';
 import { DateTimeRangePicker } from 'ui/DateTime/DateTimeRangePicker';
@@ -51,7 +49,6 @@ const AdminErrorViewerContent = memo(() => {
   const navigate = useNavigate();
   const { apiCall } = useMyAPI();
   const { user: currentUser } = useAppUser<CustomUser>();
-  const { globalDrawerOpened, setGlobalDrawer, closeGlobalDrawer } = useDrawer();
   const { search, setSearchParams, setSearchObject } = useSearchParams<ErrorViewerParams>();
 
   const [errorResults, setErrorResults] = useState<SearchResult<Error>>(null);
@@ -163,18 +160,6 @@ const AdminErrorViewerContent = memo(() => {
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  useEffect(() => {
-    if (!location.hash || globalDrawerOpened || !errorResults) return;
-    void navigate(`${location.pathname}${location.search || ''}`);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [globalDrawerOpened]);
-
-  useEffect(() => {
-    if (location.hash) setGlobalDrawer(<AdminErrorDetailPage error_key={location.hash.substr(1)} />);
-    else closeGlobalDrawer();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [location.hash]);
 
   return currentUser.is_admin ? (
     <PageFullWidth margin={4}>

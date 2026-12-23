@@ -2,7 +2,6 @@ import { CrashPage } from 'core/error/error.route';
 import { LoadingPage } from 'layout/auth/loading/loading.route';
 import { LogoutPage } from 'layout/auth/log-out/log-out.route';
 import { ToSPage } from 'layout/auth/terms-of-service/terms-of-service.route';
-import useDrawer from 'layout/drawer/deprecated/useDrawer';
 import { lazy, memo, Suspense, useEffect, useState } from 'react';
 import { matchPath, Navigate, Route, Routes, useLocation } from 'react-router';
 import { AdminActionsPage } from 'routes/admin-actions/admin-actions.route';
@@ -87,7 +86,6 @@ const APP_NAME = 'AL4';
 function RouteActions() {
   const { pathname } = useLocation();
   const [oldID, setOldID] = useState(null);
-  const { closeTemporaryDrawer } = useDrawer();
 
   useEffect(() => {
     // Scroll to top
@@ -105,8 +103,6 @@ function RouteActions() {
     document.title = `${APP_NAME} | ${
       currentLocation ? currentLocation.charAt(0).toUpperCase() + currentLocation.slice(1) : 'Submit'
     }`;
-
-    closeTemporaryDrawer();
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);

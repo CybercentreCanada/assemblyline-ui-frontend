@@ -16,7 +16,6 @@ import useMySnackbar from 'core/snackbar/snackbar.hooks';
 import { useAppUser } from 'core/template/components/app/hooks';
 import PageCenter from 'core/template/components/pages/PageCenter';
 import useAssistant from 'layout/assistant/assistant.hooks';
-import useDrawer from 'layout/drawer/deprecated/useDrawer';
 import type { File } from 'models/api/file';
 import type { CustomUser } from 'models/api/user';
 import type { Error } from 'models/base/error';
@@ -38,8 +37,6 @@ import TagSection from 'routes/file-detail/components/tags';
 import URIIdentificationSection from 'routes/file-detail/components/uriIdent';
 import { DEFAULT_TAB, TAB_OPTIONS } from 'routes/file-viewer/file-viewer.route';
 import { ForbiddenPage } from 'routes/forbidden/forbidden.page';
-import { ManageHeuristicDetailPage } from 'routes/manage-heuristic-detail/manage-heuristic-detail.route';
-import { ManageSignatureDetailPage } from 'routes/manage-signature-detail/manage-signature-detail.route';
 import AISummarySection from 'routes/submission-detail/components/ai_summary';
 import { FileDownloader } from 'ui/buttons/FileDownloader';
 import { IconButton } from 'ui/buttons/IconButton';
@@ -77,7 +74,6 @@ export const FileDetailContent = memo(
     const { user: currentUser } = useAppUser<CustomUser>();
     const { showSuccessMessage } = useMySnackbar();
     const { addInsight, removeInsight } = useAssistant();
-    const { setGlobalDrawer, globalDrawerOpened } = useDrawer();
 
     const [file, setFile] = useState<File | null>(null);
     const [safelistDialog, setSafelistDialog] = useState<boolean>(false);
@@ -322,30 +318,6 @@ export const FileDetailContent = memo(
     useEffect(() => {
       setInsideDrawer(document.getElementById('drawerContent')?.contains(ref.current) || false);
     }, [file]);
-
-    useEffect(() => {
-      if (insideDrawer === false) {
-        setLoaded(true);
-        if (!location.hash) {
-          setGlobalDrawer(null);
-        } else if (file) {
-          // Set the drawer content based on the hash
-          const id = location.hash.slice(1);
-          if (heuristics.includes(id)) {
-            setGlobalDrawer(<ManageHeuristicDetailPage heur_id={id} />);
-          } else {
-            setGlobalDrawer(<ManageSignatureDetailPage signature_id={id} />);
-          }
-        }
-      }
-    }, [insideDrawer, location.hash, setGlobalDrawer, file]);
-
-    useEffect(() => {
-      if (loaded && insideDrawer === false && !globalDrawerOpened && location.hash) {
-        void navigate(`${location.pathname}${location.search ? location.search : ''}`);
-      }
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [insideDrawer, globalDrawerOpened]);
 
     return currentUser.roles.includes('submission_view') ? (
       <div id="fileDetailTop" ref={ref} style={{ textAlign: 'left' }}>

@@ -18,12 +18,10 @@ import { createAppRoute } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
 import PageFullSize from 'core/template/branding/AppPageCenter';
 import { useAppUser } from 'core/template/components/app/hooks';
-import useDrawer from 'layout/drawer/deprecated/useDrawer';
 import type { CustomUser } from 'models/api/user';
 import type { Retrohunt, RetrohuntIndex } from 'models/base/retrohunt';
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useLocation } from 'react-router';
 import { ForbiddenPage } from 'routes/forbidden/forbidden.page';
 import Classification from 'ui/Classification';
 import ConfirmationDialog from 'ui/ConfirmationDialog';
@@ -45,9 +43,7 @@ export const RetrohuntCreatePage = memo(
   ({ isDrawer = false, onCreateRetrohunt = () => null }: RetrohuntCreatePageProps) => {
     const { t } = useTranslation(['retrohunt']);
     const theme = useTheme();
-    const location = useLocation();
     const { apiCall } = useMyAPI();
-    const { closeGlobalDrawer } = useDrawer();
     const { showSuccessMessage, showErrorMessage } = useMySnackbar();
 
     const { c12nDef, configuration } = useALContext();
@@ -140,10 +136,6 @@ export const RetrohuntCreatePage = memo(
         onCreateRetrohunt(retrohunt);
       }
     }, [onCreateRetrohunt, retrohunt]);
-
-    useEffect(() => {
-      if (!location.pathname.startsWith('/retrohunt')) closeGlobalDrawer();
-    }, [closeGlobalDrawer, location.pathname]);
 
     useEffect(() => {
       setRetrohunt({ ...DEFAULT_RETROHUNT });
