@@ -341,7 +341,10 @@ export const ManageWorkflowCreateRootRoute = createAppRoute({
     classification: s.string('').source('transient').ephemeral(),
     name: s.string('').source('transient').ephemeral(),
     query: s.string('').source('transient').ephemeral(),
-    labels: s.filters([]).source('transient').ephemeral(),
+    labels: s
+      .object([] as string[])
+      .source('transient')
+      .ephemeral(),
     priority: s.string('').source('transient').ephemeral(),
     status: s.string('').source('transient').ephemeral(),
     enabled: s.boolean(true).source('transient').ephemeral()

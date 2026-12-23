@@ -1112,7 +1112,5 @@ export const AccountRoute = createAppRoute({
   shortname: () => ['app_route.account.shortname', { ns: 'user' }],
   fullname: () => ['app_route.account.fullname', { ns: 'user' }],
   shorticon: () => <AccountCircleOutlinedIcon />,
-  fullicon: () => <AccountCircleOutlinedIcon />,
-
-  forbidden: (_location, config) => !config.user.roles.includes('self_manage')
+  fullicon: () => <AccountCircleOutlinedIcon />
 });
