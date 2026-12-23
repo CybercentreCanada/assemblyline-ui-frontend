@@ -2,19 +2,12 @@ import type { SnackbarEvents } from '@cccsaurora/clue-ui';
 import { buildDatabase, ClueProvider, SNACKBAR_EVENT_ID } from '@cccsaurora/clue-ui';
 import useALContext from 'core/config/useALContext';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
+import type { CluePublicConfig } from 'layout/clue/clue.models';
+import { DEFAULT_CLUE_PUBLIC_CONFIG } from 'layout/clue/clue.models';
 import type { PropsWithChildren } from 'react';
 import { memo, Suspense, use, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { JSONEditor } from 'ui/JSONEditor';
-
-export type CluePublicConfig = {
-  chunk_size?: number;
-  debug_logging?: boolean;
-  default_timeout?: number;
-  iconify_url?: string;
-  max_request_count?: number;
-  silent?: boolean;
-};
 
 // Built once at module scope: the provider otherwise creates a new database on every mount.
 const CLUE_DATABASE = buildDatabase().catch((error: unknown) => {
@@ -28,12 +21,13 @@ const CLUE_DATABASE = buildDatabase().catch((error: unknown) => {
 //*****************************************************************************************
 
 const AppClueLayout = memo(({ children }: PropsWithChildren) => {
-  const i18next = useTranslation('clue');
+  const i18next = useTranslation(['clue']);
   const { configuration } = useALContext();
   const database = use(CLUE_DATABASE);
   const { showSuccessMessage, showErrorMessage, showInfoMessage, showWarningMessage } = useMySnackbar();
 
-  const clueConfig = configuration?.ui?.api_proxies?.clue as CluePublicConfig;
+  const clueConfig =
+    (configuration?.ui?.api_proxies?.clue as CluePublicConfig | undefined) ?? DEFAULT_CLUE_PUBLIC_CONFIG;
 
   useEffect(() => {
     const handleMessage = (event: CustomEvent<SnackbarEvents>) => {
