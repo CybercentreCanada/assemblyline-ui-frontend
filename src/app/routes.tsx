@@ -2,7 +2,7 @@ import { CrashPage } from 'core/error/error.route';
 import { LoadingPage } from 'layout/auth/loading/loading.route';
 import { LogoutPage } from 'layout/auth/log-out/log-out.route';
 import { ToSPage } from 'layout/auth/terms-of-service/terms-of-service.route';
-import useDrawer from 'layout/drawer/drawer.hooks';
+import useDrawer from 'layout/drawer/deprecated/useDrawer';
 import { lazy, memo, Suspense, useEffect, useState } from 'react';
 import { matchPath, Navigate, Route, Routes, useLocation } from 'react-router';
 import { AdminActionsPage } from 'routes/admin-actions/admin-actions.route';
