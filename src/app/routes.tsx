@@ -1,5 +1,3 @@
-import { Typography } from '@mui/material';
-import useALContext from 'core/config/useALContext';
 import { CrashPage } from 'core/error/error.route';
 import { LoadingPage } from 'layout/auth/loading/loading.route';
 import { LogoutPage } from 'layout/auth/log-out/log-out.route';
@@ -112,8 +110,6 @@ function RouteActions() {
 }
 
 const WrappedRoutes = () => {
-  const { configuration } = useALContext();
-
   return (
     <Suspense fallback={<LoadingPage showImage={false} />}>
       <RouteActions />
@@ -188,25 +184,6 @@ const WrappedRoutes = () => {
         <Route path="/tos" element={<ToSPage />} />
         <Route path="*" element={<Navigate to="/notfound" replace />} />
       </Routes>
-      {configuration.system && configuration.system.type !== 'production' && (
-        <Typography
-          className="no-print"
-          variant="body2"
-          style={{
-            position: 'fixed',
-            bottom: '8px',
-            marginLeft: '32px',
-            opacity: '0.4',
-            zIndex: 10000,
-            marginTop: 'auto',
-            marginRight: 'auto',
-            pointerEvents: 'none'
-          }}
-        >
-          {`Assemblyline ${configuration.system.version} :: `}
-          <span style={{ textTransform: 'capitalize' }}>{configuration.system.type}</span>
-        </Typography>
-      )}
     </Suspense>
   );
 };

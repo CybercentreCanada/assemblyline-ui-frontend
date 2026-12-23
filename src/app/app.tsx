@@ -35,6 +35,7 @@ import useMyUser from 'layout/auth/auth.hooks';
 import { AppAuthLayout } from 'layout/auth/components/AppAuthLayout';
 import CarouselProvider from 'layout/carousel/carousel.providers';
 import { AppClueProvider } from 'layout/clue';
+import { AppDebugLayout } from 'layout/debug';
 import DrawerProvider from 'layout/drawer/drawer.providers';
 import { ExternalLookupProvider } from 'layout/external-lookup/external-lookup.providers';
 import HighlightProvider from 'layout/highlighter/highlighter.providers';
@@ -52,13 +53,15 @@ import { BrowserRouter } from 'react-router-dom';
 const AppLayouts = memo(({ children }: PropsWithChildren) => (
   <AppAuthLayout>
     <AssistantProvider>
-      <CarouselProvider>
-        <DrawerProvider>
-          <AppDrawerContainer>
-            <AppLayoutContent>{children}</AppLayoutContent>
-          </AppDrawerContainer>
-        </DrawerProvider>
-      </CarouselProvider>
+      <AppDebugLayout>
+        <CarouselProvider>
+          <DrawerProvider>
+            <AppDrawerContainer>
+              <AppLayoutContent>{children}</AppLayoutContent>
+            </AppDrawerContainer>
+          </DrawerProvider>
+        </CarouselProvider>
+      </AppDebugLayout>
     </AssistantProvider>
   </AppAuthLayout>
 ));
