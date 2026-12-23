@@ -112,10 +112,10 @@ export type SubmissionParams = {
 /** Submission-Relevant Times */
 export type Times = {
   /** Date at which the submission finished scanning */
-  completed?: string & Date;
+  completed?: string;
 
   /** Date at which the submission started scanning */
-  submitted: string & Date;
+  submitted: string;
 };
 
 /** Submission Verdict */
@@ -135,7 +135,7 @@ export type Metadata = {
 /** Model of Submission */
 export type Submission = {
   /** Archiving timestamp (Deprecated) */
-  archive_ts?: string & Date;
+  archive_ts?: string;
 
   /** Document is present in the malware archive */
   archived: boolean;
@@ -150,7 +150,7 @@ export type Submission = {
   errors: string[];
 
   /** Expiry timestamp */
-  expiry_ts?: string & Date;
+  expiry_ts?: string;
 
   /** Total number of files in the submission */
   file_count: number;

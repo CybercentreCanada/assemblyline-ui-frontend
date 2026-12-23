@@ -21,7 +21,7 @@ export type Workflow = {
   classification: string;
 
   /** Creation date of the workflow */
-  creation_date: string & Date;
+  creation_date: string;
 
   /** UID of the creator of the workflow */
   creator: string;
@@ -36,7 +36,7 @@ export type Workflow = {
   enabled: boolean;
 
   /** Date of first hit on workflow */
-  first_seen?: string & Date;
+  first_seen?: string;
 
   /** Number of times there was a workflow hit */
   hit_count: number;
@@ -48,10 +48,10 @@ export type Workflow = {
   labels: string[];
 
   /** Date of last edit on workflow */
-  last_edit: string & Date;
+  last_edit: string;
 
   /** Date of last hit on workflow */
-  last_seen?: string & Date;
+  last_seen?: string;
 
   /** Name of the workflow */
   name: string;

@@ -28,7 +28,7 @@ export type Retrohunt = {
   description: string;
 
   /** Expiry timestamp of this retrohunt job */
-  expiry_ts?: string & Date;
+  expiry_ts?: string;
 
   /** Earliest expiry group this search will include */
   start_group: number;
@@ -37,13 +37,13 @@ export type Retrohunt = {
   end_group: number;
 
   /** Start time for the search. */
-  created_time: string & Date;
+  created_time: string;
 
   /** Start time for the search. */
-  started_time: string & Date;
+  started_time: string;
 
   /** Time that the search ended */
-  completed_time?: string & Date;
+  completed_time?: string;
 
   /** Unique code identifying this retrohunt job */
   id: string;

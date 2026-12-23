@@ -55,10 +55,10 @@ export type Seen = {
   count: number;
 
   /** First seen timestamp */
-  first: string & Date;
+  first: string;
 
   /** Last seen timestamp */
-  last: string & Date;
+  last: string;
 };
 
 /** Label Categories Model */
@@ -94,7 +94,7 @@ export type Comment = {
   uname: string;
 
   /** Datetime the comment was made on */
-  date: string & Date;
+  date: string;
 
   /** Text of the comment written by the author */
   text: string;
@@ -106,7 +106,7 @@ export type Comment = {
 /** Model of File */
 export type File = {
   /** Archiving timestamp (Deprecated) */
-  archive_ts?: string & Date;
+  archive_ts?: string;
 
   /** Dotted ASCII representation of the first 64 bytes of the file */
   ascii: string;
@@ -121,7 +121,7 @@ export type File = {
   entropy: number;
 
   /** Expiry timestamp */
-  expiry_ts?: string & Date;
+  expiry_ts?: string;
 
   /** Was loaded from the archive */
   from_archive: boolean;

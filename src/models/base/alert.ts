@@ -112,7 +112,7 @@ export type ALResults = {
   ip_static: string[];
 
   /** Finish time of the Assemblyline submission */
-  request_end_time: string & Date;
+  request_end_time: string;
 
   /** Maximum score found in the submission */
   score: number;
@@ -202,7 +202,7 @@ export type Event = {
   status?: Status;
 
   /** Timestamp of event */
-  ts: string & Date;
+  ts: string;
 };
 
 /** Submission relations for an alert */
@@ -223,7 +223,7 @@ export type Alert = {
   alert_id: string;
 
   /** Archiving timestamp (Deprecated) */
-  archive_ts?: string & Date;
+  archive_ts?: string;
 
   /** ATT&CK Block */
   attack: Attack;
@@ -235,7 +235,7 @@ export type Alert = {
   events: Event[];
 
   /** Expiry timestamp */
-  expiry_ts?: string & Date;
+  expiry_ts?: string;
 
   /** Status of the extended scan */
   extended_scan: ExtendedScanValue;
@@ -271,7 +271,7 @@ export type Alert = {
   priority?: Priority;
 
   /** Alert creation timestamp */
-  reporting_ts: string & Date;
+  reporting_ts: string;
 
   /** Submission ID related to this alert */
   sid: string;
@@ -283,7 +283,7 @@ export type Alert = {
   submission_relations: Relationship[];
 
   /** File submission timestamp */
-  ts: string & Date;
+  ts: string;
 
   /** Type of alert */
   type: string;

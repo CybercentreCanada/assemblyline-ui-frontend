@@ -20,7 +20,7 @@ export type Signature = {
   id: string;
 
   /**  */
-  last_modified: string | Date;
+  last_modified: string;
 
   /**  */
   name: string;

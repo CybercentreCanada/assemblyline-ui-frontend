@@ -67,7 +67,7 @@ export type Signature = {
 /** Safelist Model */
 export type Safelist = {
   /** Date when the safelisted hash was added */
-  added: string & Date;
+  added: string;
 
   /** Computed max classification for the safe hash */
   classification: string;
@@ -100,7 +100,7 @@ export type Safelist = {
   type: SafeHashType;
 
   /** Last date when sources were added to the safe hash */
-  updated: string & Date;
+  updated: string;
 };
 
 export const DEFAULT_SAFELIST: Safelist = {
