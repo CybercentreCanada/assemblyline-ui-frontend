@@ -28,6 +28,8 @@ import drawerEN from 'layout/drawer/drawer.i18n.en.json';
 import drawerFR from 'layout/drawer/drawer.i18n.fr.json';
 import notificationEN from 'layout/notifications/notifications.i18n.en.json';
 import notificationFR from 'layout/notifications/notifications.i18n.fr.json';
+import systemVersionEN from 'layout/system-version/system-version.i18n.en.json';
+import systemVersionFR from 'layout/system-version/system-version.i18n.fr.json';
 import { initReactI18next } from 'react-i18next';
 import adminActionsEN from 'routes/admin-actions/admin-actions.i18n.en.json';
 import adminActionsFR from 'routes/admin-actions/admin-actions.i18n.fr.json';
@@ -200,6 +202,7 @@ const resources = {
     settings: settingsEN,
     statisticsHeuristics: statisticsHeuristicsEN,
     statisticsSignatures: statisticsSignaturesEN,
+    systemVersion: systemVersionEN,
     submissionDetail: submissionDetailEN,
     submissionReport: submissionReportEN,
     submissions: submissionsEN,
@@ -271,6 +274,7 @@ const resources = {
     settings: settingsFR,
     statisticsHeuristics: statisticsHeuristicsFR,
     statisticsSignatures: statisticsSignaturesFR,
+    systemVersion: systemVersionFR,
     submissionDetail: submissionDetailFR,
     submissionReport: submissionReportFR,
     submissions: submissionsFR,

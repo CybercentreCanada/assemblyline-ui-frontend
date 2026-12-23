@@ -41,6 +41,7 @@ import { ExternalLookupProvider } from 'layout/external-lookup/external-lookup.p
 import HighlightProvider from 'layout/highlighter/highlighter.providers';
 import QuotaProvider from 'layout/quota/quota.providers';
 import SafeResultsProvider from 'layout/safe-results/safe-results.providers';
+import { AppSystemVersionLayout } from 'layout/system-version';
 import type { CustomUser } from 'models/api/user';
 import type { PropsWithChildren } from 'react';
 import { memo } from 'react';
@@ -57,7 +58,9 @@ const AppLayouts = memo(({ children }: PropsWithChildren) => (
         <CarouselProvider>
           <DrawerProvider>
             <AppDrawerContainer>
-              <AppLayoutContent>{children}</AppLayoutContent>
+              <AppLayoutContent>
+                <AppSystemVersionLayout>{children}</AppSystemVersionLayout>
+              </AppLayoutContent>
             </AppDrawerContainer>
           </DrawerProvider>
         </CarouselProvider>

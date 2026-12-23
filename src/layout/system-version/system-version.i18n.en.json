@@ -1,0 +1,4 @@
+{
+  "environment.development": "Development",
+  "environment.staging": "Staging"
+}
