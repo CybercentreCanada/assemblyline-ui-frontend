@@ -21,7 +21,9 @@ const DefaultAppBreadcrumbsProvider = ({ children }: AppBreadcrumbsProviderProps
   const isUserReady = user.isReady();
 
   // States.
-  const [items, setItems] = useState<BreadcrumbItem[]>([]);
+  const [items, setItems] = useState<BreadcrumbItem[]>(() =>
+    appendRoute([getRoute('/', sitemap.routes)], getRoute(pathname, sitemap.routes))
+  );
   const [show, setShow] = useLocalStorageItem<boolean>(LS_KEY_BREADCRUMBS_ENABLED, preferences.defaultShowBreadcrumbs);
 
   // Reset the breadcrumbs if the user ready state changes.

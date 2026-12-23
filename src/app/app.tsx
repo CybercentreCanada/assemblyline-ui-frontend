@@ -1,5 +1,5 @@
 // TODO: change syntax to "import type {theme}" to avoid potential problems like type-only imports being incorrectly bundled.
-import { useClue } from '@cccsaurora/clue-ui';
+import { ClueDatabaseContext, ClueProvider, useClue } from '@cccsaurora/clue-ui';
 import { DEFAULT_APP_CONFIG_STORE } from 'app/core.config';
 import { DEFAULT_APP_INTERFACE_STORE } from 'app/core.interface';
 import { APP_PREFERENCE_SCHEMA, APP_PREFERENCE_STORAGE_KEY, DEFAULT_APP_PREFERENCE_STORE } from 'app/core.preference';
@@ -12,6 +12,7 @@ import { useBootstrapQuery } from 'core/api/hooks/useBootstrapQuery';
 import type { LoginParamsProps } from 'core/api/hooks/useMyAPI';
 import { AppConfigStoreProvider } from 'core/config';
 import useALContext from 'core/config/useALContext';
+import { AppErrorProvider } from 'core/error';
 import { AppInterfaceStoreProvider } from 'core/interface';
 import { AppPreferenceProvider, AppPreferenceStoreProvider } from 'core/preference';
 import {
@@ -22,29 +23,48 @@ import {
   AppRouterStoreProvider
 } from 'core/router';
 import type { AppPreferenceConfigs, AppSiteMapConfigs, AppTheme } from 'core/template/components/app/AppConfigs';
+import { AppDrawerContainer } from 'core/template/components/app/AppDrawerContainer';
 import AppProvider from 'core/template/components/app/AppProvider';
 import type { AppUserService } from 'core/template/components/app/AppUserService';
 import { useAppLayout } from 'core/template/components/app/hooks';
 import { useAppSwitcher } from 'core/template/components/app/hooks/useAppSwitcher';
+import AppBarProvider from 'core/template/components/app/providers/AppBarProvider';
+import AppBreadcrumbsProvider from 'core/template/components/app/providers/AppBreadcrumbsProvider';
+import { AppDrawerProvider } from 'core/template/components/app/providers/AppDrawerProvider';
+import { AppLayoutContent, AppLayoutProvider } from 'core/template/components/app/providers/AppLayoutProvider';
+import AppLeftNavProvider from 'core/template/components/app/providers/AppLeftNavProvider';
+import AppSnackbarProvider from 'core/template/components/app/providers/AppSnackbarProvider';
+import AppUserProvider from 'core/template/components/app/providers/AppUserProvider';
 import useMyTheme from 'core/template/useMyTheme';
+import AssistantProvider from 'layout/assistant/assistant.providers';
 import useMyUser from 'layout/auth/auth.hooks';
 import { LoadingPage } from 'layout/auth/loading/loading.route';
 import { LockedPage } from 'layout/auth/locked/locked.route';
 import { LoginPage } from 'layout/auth/log-in/log-in.route';
 import { QuotaPage } from 'layout/auth/quota/quota.route';
 import { ToSPage } from 'layout/auth/terms-of-service/terms-of-service.route';
+import CarouselProvider from 'layout/carousel/carousel.providers';
+import DrawerProvider from 'layout/drawer/drawer.providers';
+import { ExternalLookupProvider } from 'layout/external-lookup/external-lookup.providers';
+import HighlightProvider from 'layout/highlighter/highlighter.providers';
 import QuotaProvider from 'layout/quota/quota.providers';
 import SafeResultsProvider from 'layout/safe-results/safe-results.providers';
-import type { CustomUser } from 'models/api/user';
+import type { CustomUser, WhoAmIProps } from 'models/api/user';
 import type { PropsWithChildren } from 'react';
-import React, { memo, useCallback, useEffect, useState } from 'react';
+import { memo, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { BrowserRouter } from 'react-router-dom';
 import setMomentFRLocale from 'shared/utils/moment-fr-locale';
 import { getProvider, getSAMLData } from 'shared/utils/utils';
+import JSONEditor from 'ui/JSONEditor';
+
+//*****************************************************************************************
+// App Main
+//*****************************************************************************************
 
 type PossibleApps = 'load' | 'locked' | 'login' | 'routes' | 'tos' | 'quota';
 
-const MyAppMain = () => {
+const MyAppMain = memo(() => {
   const storedLoginParams = localStorage.getItem('loginParams');
   const defaultLoginParams = storedLoginParams ? JSON.parse(storedLoginParams) : null;
 
@@ -111,16 +131,54 @@ const MyAppMain = () => {
     tos: <ToSPage />,
     quota: <QuotaPage />
   }[renderedApp];
+});
+
+MyAppMain.displayName = 'MyAppMain';
+
+//*****************************************************************************************
+// App Layouts
+//*****************************************************************************************
+
+const AppLayouts = memo(({ children }: PropsWithChildren) => (
+  <AssistantProvider>
+    <CarouselProvider>
+      <DrawerProvider>
+        <AppDrawerContainer>
+          <AppLayoutContent>{children}</AppLayoutContent>
+        </AppDrawerContainer>
+      </DrawerProvider>
+    </CarouselProvider>
+  </AssistantProvider>
+));
+
+AppLayouts.displayName = 'AppLayouts';
+
+//*****************************************************************************************
+// App Providers
+//*****************************************************************************************
+
+export type CluePublicConfig = {
+  chunk_size?: number;
+  debug_logging?: boolean;
+  default_timeout?: number;
+  iconify_url?: string;
+  max_request_count?: number;
 };
 
-export const MyApp: React.FC = () => {
+export const AppProviders = memo(({ children }: PropsWithChildren) => {
   const appRoutes = useAppRoutes();
   const myPreferences: AppPreferenceConfigs = useMyPreferences();
   const myThemes: AppTheme[] = useMyTheme();
   const mySitemap: AppSiteMapConfigs = useMySitemap();
   const myUser: AppUserService<CustomUser> = useMyUser();
-  // TODO: add this back in
-  // const mySearch: AppSearchService<SearchItem> = useMySearch();
+
+  const i18next = useTranslation('clue');
+  const database = useContext(ClueDatabaseContext);
+
+  const clueConfig = useMemo<CluePublicConfig>(
+    () => (myUser as unknown as WhoAmIProps)?.configuration?.ui?.api_proxies?.clue as CluePublicConfig,
+    [myUser]
+  );
 
   return (
     <BrowserRouter basename="/">
@@ -128,16 +186,47 @@ export const MyApp: React.FC = () => {
         <APIProvider>
           <SafeResultsProvider>
             <QuotaProvider>
-              <AppProvider
-                preferences={myPreferences}
-                themes={myThemes}
-                sitemap={mySitemap}
-                user={myUser}
-                // search={mySearch}
-              >
-                <AppLocationParamProvider routes={appRoutes}>
-                  <MyAppMain />
-                </AppLocationParamProvider>
+              <AppProvider preferences={myPreferences} themes={myThemes} sitemap={mySitemap}>
+                <AppErrorProvider>
+                  <AppUserProvider service={myUser}>
+                    <AppSnackbarProvider>
+                      <ClueProvider
+                        baseURL={location.origin + '/api/v4/proxy/clue'}
+                        chunkSize={clueConfig?.chunk_size || 200}
+                        database={database}
+                        debugLogging={clueConfig?.debug_logging || false}
+                        defaultTimeout={clueConfig?.default_timeout || 60}
+                        i18next={i18next}
+                        maxRequestCount={clueConfig?.max_request_count || 3}
+                        ReactJson={JSONEditor}
+                        {...(clueConfig?.iconify_url
+                          ? {
+                              customIconify: clueConfig?.iconify_url,
+                              publicIconify: false
+                            }
+                          : {
+                              publicIconify: true
+                            })}
+                      >
+                        <HighlightProvider>
+                          <ExternalLookupProvider>
+                            <AppLayoutProvider>
+                              <AppDrawerProvider>
+                                <AppBarProvider>
+                                  <AppBreadcrumbsProvider>
+                                    <AppLeftNavProvider>
+                                      <AppLocationParamProvider routes={appRoutes}>{children}</AppLocationParamProvider>
+                                    </AppLeftNavProvider>
+                                  </AppBreadcrumbsProvider>
+                                </AppBarProvider>
+                              </AppDrawerProvider>
+                            </AppLayoutProvider>
+                          </ExternalLookupProvider>
+                        </HighlightProvider>
+                      </ClueProvider>
+                    </AppSnackbarProvider>
+                  </AppUserProvider>
+                </AppErrorProvider>
               </AppProvider>
             </QuotaProvider>
           </SafeResultsProvider>
@@ -145,7 +234,9 @@ export const MyApp: React.FC = () => {
       </AppPreferenceProvider>
     </BrowserRouter>
   );
-};
+});
+
+AppProviders.displayName = 'AppProviders';
 
 //*****************************************************************************************
 // App Stores
@@ -177,7 +268,11 @@ AppStores.displayName = 'AppStores';
 
 export const App = memo(() => (
   <AppStores>
-    <MyApp />
+    <AppProviders>
+      <AppLayouts>
+        <MyAppMain />
+      </AppLayouts>
+    </AppProviders>
   </AppStores>
 ));
 
