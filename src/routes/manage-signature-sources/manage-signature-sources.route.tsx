@@ -28,9 +28,7 @@ import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
-import { useAppUser } from 'core/template/components/app/hooks';
 import PageFullWidth from 'core/template/components/pages/PageFullWidth';
-import type { CustomUser } from 'models/api/user';
 import type { UpdateConfig, UpdateSource } from 'models/base/service';
 import { DEFAULT_SOURCE } from 'models/base/service';
 import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
@@ -595,7 +593,7 @@ export const ManageSignatureSourcesPage = memo(() => {
   const { t } = useTranslation(['manageSignatureSources']);
   const theme = useTheme();
   const { apiCall } = useMyAPI();
-  const { user: currentUser } = useAppUser<CustomUser>();
+  const { user: currentUser } = useALContext();
 
   const [sources, setSources] = useState<Record<string, UpdateConfig>>(null);
 

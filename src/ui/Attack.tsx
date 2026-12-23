@@ -3,11 +3,9 @@ import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
 import SelectAllOutlinedIcon from '@mui/icons-material/SelectAllOutlined';
 import { Menu, MenuItem } from '@mui/material';
 import useALContext from 'core/config/useALContext';
-import { useAppUser } from 'core/template/components/app/hooks';
 import useClipboard from 'layout/clipboard/clipboard.hooks';
 import useHighlighter from 'layout/highlighter/highlighter.hooks';
 import useSafeResults from 'layout/safe-results/safe-results.hooks';
-import type { CustomUser } from 'models/api/user';
 import React, { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -48,8 +46,7 @@ const WrappedAttack: React.FC<AttackProps> = ({
   const { isHighlighted, triggerHighlight } = useHighlighter();
   const { copy } = useClipboard();
   const { showSafeResults } = useSafeResults();
-  const { scoreToVerdict } = useALContext();
-  const { user: currentUser } = useAppUser<CustomUser>();
+  const { user: currentUser, scoreToVerdict } = useALContext();
 
   const handleClick = useCallback(() => triggerHighlight(highlight_key), [triggerHighlight, highlight_key]);
 

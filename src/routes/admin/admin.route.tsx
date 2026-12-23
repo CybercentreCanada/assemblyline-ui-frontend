@@ -1,15 +1,15 @@
 import BusinessOutlinedIcon from '@mui/icons-material/BusinessOutlined';
+import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
-import { useAppConfigs, useAppUser } from 'core/template/components/app/hooks';
+import { useAppConfigs } from 'core/template/components/app/hooks';
 import PageCenter from 'core/template/components/pages/PageCenter';
-import type { CustomUser } from 'models/api/user';
 import { memo } from 'react';
 import { Navigate } from 'react-router';
 import LinkGrid from 'ui/linkgrid';
 
 export const AdminPage = memo(() => {
   const { preferences: layout } = useAppConfigs();
-  const { user: currentUser, validateProps } = useAppUser<CustomUser>();
+  const { user: currentUser, validateProps } = useALContext();
   const items = [];
   for (const item of layout.leftnav.elements) {
     if (item.type === 'group' && item.element.id === 'adminmenu') {

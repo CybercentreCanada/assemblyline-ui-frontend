@@ -30,9 +30,7 @@ import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
-import { useAppUser } from 'core/template/components/app/hooks';
 import PageCenter from 'core/template/components/pages/PageCenter';
-import type { CustomUser } from 'models/api/user';
 import type { User } from 'models/base/user';
 import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -1098,7 +1096,7 @@ export const AdminUserDetailRoute = createAppRoute({
 });
 
 export const AccountPage = memo(() => {
-  const { user: currentUser } = useAppUser<CustomUser>();
+  const { user: currentUser } = useALContext();
   return <UserPage username={currentUser.username} />;
 });
 

@@ -20,9 +20,8 @@ import Autocomplete from '@mui/material/Autocomplete';
 import match from 'autosuggest-highlight/match';
 import parse from 'autosuggest-highlight/parse';
 import useMyAPI from 'core/api/hooks/useMyAPI';
+import useALContext from 'core/config/useALContext';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
-import { useAppUser } from 'core/template/components/app/hooks';
-import type { CustomUser } from 'models/api/user';
 import type { AlertItem } from 'models/base/alert';
 import { LABELS, PRIORITIES, STATUSES, type Label, type Priority, type Status } from 'models/base/workflow';
 import type { SyntheticEvent } from 'react';
@@ -61,7 +60,7 @@ export const AlertWorkflowDrawer = React.memo(
     const { t } = useTranslation(['alerts']);
     const theme = useTheme();
     const { apiCall } = useMyAPI();
-    const { user: currentUser } = useAppUser<CustomUser>();
+    const { user: currentUser } = useALContext();
     const { showErrorMessage, showSuccessMessage } = useMySnackbar();
 
     const [body, setBody] = useState<WorkflowBody>(initialBody);
@@ -355,7 +354,7 @@ type Props = {
 const WrappedAlertWorkflows = ({ alerts = [] }: Props) => {
   const { t } = useTranslation('alerts');
   const theme = useTheme();
-  const { user: currentUser } = useAppUser<CustomUser>();
+  const { user: currentUser } = useALContext();
   const { search } = useSearchParams<AlertSearchParams>();
 
   const [open, setOpen] = useState<boolean>(false);

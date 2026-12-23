@@ -8,9 +8,7 @@ import { Card, Grid, Skeleton, styled, Switch, Tooltip, Typography, useTheme } f
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
-import { useAppUser } from 'core/template/components/app/hooks';
 import PageFullWidth from 'core/template/components/pages/PageFullWidth';
-import type { CustomUser } from 'models/api/user';
 import type { AlerterMessage } from 'models/messages/alerter_heartbeat';
 import type { ArchiveMessage } from 'models/messages/archive_heartbeat';
 import type { DispatcherMessage } from 'models/messages/dispatcher_heartbeat';
@@ -116,7 +114,7 @@ type IngestCardProps = {
 const WrappedIngestCard = ({ ingester, status, handleStatusChange }: IngestCardProps) => {
   const { t } = useTranslation(['dashboard']);
   const theme = useTheme();
-  const { user: currentUser } = useAppUser<CustomUser>();
+  const { user: currentUser } = useALContext();
 
   const [timer, setTimer] = useState<NodeJS.Timeout>(null);
   const [error, setError] = useState<string>(null);
@@ -370,7 +368,7 @@ const WrappedDispatcherCard = ({ dispatcher, up, down, status, handleStatusChang
   const startQueue = dispatcher.queues.start.reduce((x, y) => x + y, 0);
   const resultQueue = dispatcher.queues.result.reduce((x, y) => x + y, 0);
   const commandQueue = dispatcher.queues.command.reduce((x, y) => x + y, 0);
-  const { user: currentUser } = useAppUser<CustomUser>();
+  const { user: currentUser } = useALContext();
 
   useEffect(() => {
     if (dispatcher.initialized && dispatcher.queues.ingest >= dispatcher.inflight.max / 10) {

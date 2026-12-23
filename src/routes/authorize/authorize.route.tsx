@@ -3,9 +3,7 @@ import { Backdrop, Button, Typography, useTheme } from '@mui/material';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
 import PageCardCentered from 'core/template/branding/AppPageCardCentered';
-import { useAppUser } from 'core/template/components/app/hooks';
 import useAppBannerVert from 'core/template/components/app/hooks/useAppBannerVert';
-import type { CustomUser } from 'models/api/user';
 import type { Role, Scope } from 'models/base/user';
 import { SCOPES } from 'models/base/user';
 import { memo } from 'react';
@@ -21,8 +19,7 @@ export const AuthorizePage = memo(() => {
   const { t } = useTranslation(['authorize']);
   const theme = useTheme();
   const banner = useAppBannerVert();
-  const { user: currentUser } = useAppUser<CustomUser>();
-  const { configuration } = useALContext();
+  const { configuration, user: currentUser } = useALContext();
 
   const params = new URLSearchParams(location.search);
   const rUrl = params.get('redirect_url');

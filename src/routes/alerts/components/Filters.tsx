@@ -20,9 +20,8 @@ import {
   useTheme
 } from '@mui/material';
 import useMyAPI from 'core/api/hooks/useMyAPI';
-import { useAppUser } from 'core/template/components/app/hooks';
+import useALContext from 'core/config/useALContext';
 import useClipboard from 'layout/clipboard/clipboard.hooks';
-import type { CustomUser } from 'models/api/user';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { AlertSearchParams } from 'routes/alerts/alerts.route';
@@ -439,7 +438,7 @@ const WrappedAlertFilters = () => {
   const { apiCall } = useMyAPI();
   const { copy } = useClipboard();
   const { search, setSearchParams } = useSearchParams<AlertSearchParams>();
-  const { user: currentUser } = useAppUser<CustomUser>();
+  const { user: currentUser } = useALContext();
   const alertValues = useAlerts();
   const isMDUp = useMediaQuery(theme.breakpoints.up('md'));
 

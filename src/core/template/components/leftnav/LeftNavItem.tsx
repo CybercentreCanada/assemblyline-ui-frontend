@@ -1,6 +1,7 @@
 import { Box, ListItem, ListItemButton, ListItemIcon, ListItemText, Tooltip, useTheme } from '@mui/material';
+import useALContext from 'core/config/useALContext';
 import type { AppLeftNavItem } from 'core/template/components/app/AppConfigs';
-import { useAppLeftNav, useAppUser } from 'core/template/components/app/hooks';
+import { useAppLeftNav } from 'core/template/components/app/hooks';
 import { memo, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -45,12 +46,12 @@ const LeftNavItemInner = ({ item, context, popover, hideIcon, label, leftnavOpen
 
 const LeftNavItem = ({ item, context = 'item', popover = false, hideIcon = false, onClick }: LeftNavItemProps) => {
   const { t } = useTranslation();
-  const user = useAppUser();
+  const { validateProps } = useALContext();
   const leftnav = useAppLeftNav();
   const { text, i18nKey, nested, route, render, userPropValidators } = item;
   const label = i18nKey ? t(i18nKey) : text;
 
-  return user.validateProps(userPropValidators) ? (
+  return validateProps(userPropValidators) ? (
     <ListItem disablePadding>
       {render ? (
         render(leftnav.open)

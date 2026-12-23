@@ -21,8 +21,6 @@ import {
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
-import { useAppUser } from 'core/template/components/app/hooks';
-import type { CustomUser } from 'models/api/user';
 import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { AlertSearchParams } from 'routes/alerts/alerts.route';
@@ -63,8 +61,7 @@ const AddFavorite: React.FC<AddFavoriteProps> = React.memo(
     const { t } = useTranslation('favorites');
     const theme = useTheme();
     const { apiCall } = useMyAPI();
-    const { c12nDef } = useALContext();
-    const { user: currentUser } = useAppUser<CustomUser>();
+    const { c12nDef, user: currentUser } = useALContext();
     const { showSuccessMessage, showErrorMessage } = useMySnackbar();
 
     const [open, setOpen] = useState<boolean>(false);
@@ -157,8 +154,7 @@ const UpdateFavorite: React.FC<UpdateFavoriteProps> = React.memo(
     const { t } = useTranslation('favorites');
     const theme = useTheme();
     const { apiCall } = useMyAPI();
-    const { c12nDef } = useALContext();
-    const { user: currentUser } = useAppUser<CustomUser>();
+    const { c12nDef, user: currentUser } = useALContext();
     const { showSuccessMessage, showErrorMessage } = useMySnackbar();
 
     const [open, setOpen] = useState<boolean>(false);
@@ -262,7 +258,7 @@ const DeleteFavorite: React.FC<DeleteFavoriteProps> = React.memo(
     const { t } = useTranslation('favorites');
     const theme = useTheme();
     const { apiCall } = useMyAPI();
-    const { user: currentUser } = useAppUser<CustomUser>();
+    const { user: currentUser } = useALContext();
     const { showSuccessMessage, showErrorMessage } = useMySnackbar();
 
     const [open, setOpen] = useState<boolean>(false);
@@ -337,8 +333,7 @@ const DeleteFavorite: React.FC<DeleteFavoriteProps> = React.memo(
 const WrappedAlertFavorites = () => {
   const { t } = useTranslation('favorites');
   const theme = useTheme();
-  const { c12nDef } = useALContext();
-  const { user: currentUser } = useAppUser<CustomUser>();
+  const { c12nDef, user: currentUser } = useALContext();
   const { userFavorites, globalFavorites, defaultFavorite, updateFavorite, deleteFavorite } = useAlerts();
   const { setSearchObject } = useSearchParams<AlertSearchParams>();
 

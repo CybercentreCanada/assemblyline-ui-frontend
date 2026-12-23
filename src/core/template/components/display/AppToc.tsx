@@ -1,5 +1,6 @@
 import { styled, useTheme } from '@mui/material';
-import { useAppBar, useAppLayout, useAppUser } from 'core/template/components/app/hooks';
+import useALContext from 'core/config/useALContext';
+import { useAppBar, useAppLayout } from 'core/template/components/app/hooks';
 import { memo, type ReactNode, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
@@ -78,7 +79,7 @@ const AppTocElement: React.FC<AppTocElementProps> = ({ translation, item }) => {
   const { t } = useTranslation([translation]);
   const currentHash = location.hash && location.hash !== '' ? location.hash.substring(1) : null;
   const active = currentHash && currentHash.startsWith(item.id) ? 'active' : null;
-  const { user: currentUser } = useAppUser();
+  const { user: currentUser } = useALContext();
 
   return (
     (!item.is_admin || (currentUser.is_admin && item.is_admin)) && (

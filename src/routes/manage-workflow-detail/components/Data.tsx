@@ -1,7 +1,6 @@
 import { useAPIQuery } from 'core/api/hooks/useApiQuery';
-import { useAppUser } from 'core/template/components/app/hooks';
+import useALContext from 'core/config/useALContext';
 import type { SearchResult } from 'models/api/search';
-import type { CustomUser } from 'models/api/user';
 import type { Alert } from 'models/base/alert';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
@@ -14,8 +13,7 @@ type AlertHistogramProps = {
 
 export const AlertHistogram: React.FC<AlertHistogramProps> = ({ id }) => {
   const { t } = useTranslation(['manageWorkflowDetail']);
-
-  const { user: currentUser } = useAppUser<CustomUser>();
+  const { user: currentUser } = useALContext();
 
   const histogram = useAPIQuery<Record<string, number>>({
     url: '/api/v4/search/histogram/alert/reporting_ts/',
@@ -46,7 +44,7 @@ type AlertResultsProps = {
 };
 
 export const AlertResults: React.FC<AlertResultsProps> = ({ id }) => {
-  const { user: currentUser } = useAppUser<CustomUser>();
+  const { user: currentUser } = useALContext();
 
   const results = useAPIQuery<SearchResult<Alert>>({
     url: `/api/v4/search/alert/?query=events.entity_id:${id}&rows=10`,

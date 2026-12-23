@@ -31,9 +31,7 @@ import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
 import PageFullSize from 'core/template/branding/AppPageCenter';
-import { useAppUser } from 'core/template/components/app/hooks';
 import useAssistant from 'layout/assistant/assistant.hooks';
-import type { CustomUser } from 'models/api/user';
 import type { File } from 'models/base/file';
 import type { Submission } from 'models/base/submission';
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
@@ -82,9 +80,8 @@ export const FileViewerContent = memo(() => {
 
   const { addInsight, removeInsight } = useAssistant();
   const { apiCall } = useMyAPI();
-  const { configuration } = useALContext();
+  const { configuration, user: currentUser } = useALContext();
   const { id: sha256, tab: paramTab } = useParams<ParamProps>();
-  const { user: currentUser } = useAppUser<CustomUser>();
   const { closeSnackbar, showSuccessMessage } = useMySnackbar();
 
   const [type, setType] = useState<string>('unknown');

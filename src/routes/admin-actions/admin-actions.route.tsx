@@ -2,11 +2,11 @@ import Editor, { DiffEditor, loader } from '@monaco-editor/react';
 import PlaylistPlayOutlinedIcon from '@mui/icons-material/PlaylistPlayOutlined';
 import { Dialog, DialogActions, DialogContent, DialogTitle, Skeleton, useTheme } from '@mui/material';
 import useMyAPI from 'core/api/hooks/useMyAPI';
+import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
 import PageFullSize from 'core/template/branding/AppPageCenter';
-import { useAppTheme, useAppUser } from 'core/template/components/app/hooks';
-import type { CustomUser } from 'models/api/user';
+import { useAppTheme } from 'core/template/components/app/hooks';
 import { memo, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import ReactResizeDetector from 'react-resize-detector';
@@ -27,7 +27,7 @@ export const AdminActionsPage = memo(() => {
   const [open, setOpen] = useState(false);
   const { showSuccessMessage } = useMySnackbar();
   const { apiCall } = useMyAPI();
-  const { user: currentUser } = useAppUser<CustomUser>();
+  const { user: currentUser } = useALContext();
   const { isDark: isDarkTheme } = useAppTheme();
 
   useEffect(() => {

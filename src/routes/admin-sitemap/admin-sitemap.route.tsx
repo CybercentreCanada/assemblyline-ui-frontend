@@ -17,10 +17,8 @@ import {
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
-import { useAppUser } from 'core/template/components/app/hooks';
 import PageFullWidth from 'core/template/components/pages/PageFullWidth';
 import type { SiteMapResponse } from 'models/api';
-import type { CustomUser } from 'models/api/user';
 import type { Role } from 'models/base/user';
 import { memo, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -50,7 +48,7 @@ export const AdminSiteMapPage = memo(() => {
   const theme = useTheme();
   const { configuration } = useALContext();
   const { apiCall } = useMyAPI();
-  const { user: currentUser } = useAppUser<CustomUser>();
+  const { user: currentUser } = useALContext();
 
   const [siteMap, setSiteMap] = useState<SiteMapResponse>(null);
 

@@ -1,9 +1,10 @@
+import useALContext from 'core/config/useALContext';
 import { CssBaseline, styled, useMediaQuery, useTheme } from '@mui/material';
 import { type AppLayoutMode } from 'core/template/components/app/AppConfigs';
 import { AppStorageKeys } from 'core/template/components/app/AppConstants';
 import { AppLayoutContext } from 'core/template/components/app/AppContexts';
 import { AppQuickNav } from 'core/template/components/app/AppQuickNav';
-import { useAppConfigs, useAppLayout, useAppUser } from 'core/template/components/app/hooks';
+import { useAppConfigs, useAppLayout } from 'core/template/components/app/hooks';
 import LeftNavDrawer from 'core/template/components/leftnav/LeftNavDrawer';
 import AppBar from 'core/template/components/topnav/AppBar';
 import useLocalStorageItem from 'core/template/components/utils/hooks/useLocalStorageItem';
@@ -60,7 +61,7 @@ AppVerticalRight.displayName = 'AppVerticalRight';
 
 export const AppLayoutContent = memo(({ children }: PropsWithChildren) => {
   const muiTheme = useTheme();
-  const user = useAppUser();
+  const user = useALContext();
   const { current, ready: layoutReady, showNavs } = useAppLayout();
 
   const isSM = useMediaQuery(muiTheme.breakpoints.only('sm'));

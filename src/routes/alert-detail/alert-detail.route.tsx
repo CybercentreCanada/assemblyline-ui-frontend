@@ -18,13 +18,11 @@ import Alert from '@mui/material/Alert';
 import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
-import { useAppUser } from 'core/template/components/app/hooks';
 import PageFullWidth from 'core/template/components/pages/PageFullWidth';
 import ListCarousel from 'deprecated/components/lists/carousel/ListCarousel';
 import ListNavigator from 'deprecated/components/lists/navigator/ListNavigator';
 import useAssistant from 'layout/assistant/assistant.hooks';
 import useClipboard from 'layout/clipboard/clipboard.hooks';
-import type { CustomUser } from 'models/api/user';
 import type { AlertItem } from 'models/base/alert';
 import React, { memo, useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -112,9 +110,8 @@ export const AlertDetailContent = memo(
     const { apiCall } = useMyAPI();
     const { copy } = useClipboard();
     const { addInsight, removeInsight } = useAssistant();
-    const { c12nDef, configuration } = useALContext();
+    const { c12nDef, configuration, user: currentUser } = useALContext();
     const { id: paramId } = useParams<Params>();
-    const { user: currentUser } = useAppUser<CustomUser>();
     const fetchers = useClueFetcherSelector(s => s.fetchers);
 
     const [alert, setAlert] = useState<AlertItem>(null);

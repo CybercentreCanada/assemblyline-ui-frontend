@@ -1,5 +1,6 @@
 import { styled, useTheme } from '@mui/material';
-import { useAppBar, useAppLayout, useAppUser } from 'core/template/components/app/hooks';
+import useALContext from 'core/config/useALContext';
+import { useAppBar, useAppLayout } from 'core/template/components/app/hooks';
 import type { ReactNode } from 'react';
 import React, { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -79,7 +80,7 @@ const ContentWithTOCItem: React.FC<ContentWithTOCItemProps> = ({ translation, it
   const { t } = useTranslation([translation]);
   const currentHash = location.hash && location.hash !== '' ? location.hash.substring(1) : null;
   const active = currentHash && currentHash.startsWith(item.id) ? 'active' : null;
-  const { user: currentUser } = useAppUser();
+  const { user: currentUser } = useALContext();
 
   return (
     (!item.is_admin || (currentUser.is_admin && item.is_admin)) && (

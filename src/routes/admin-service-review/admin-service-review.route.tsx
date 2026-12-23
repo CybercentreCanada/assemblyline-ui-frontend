@@ -6,11 +6,10 @@ import type { TypographyProps } from '@mui/material';
 import { Grid, IconButton, MenuItem, Select, Skeleton, Tooltip, Typography, useTheme } from '@mui/material';
 import FormControl from '@mui/material/FormControl';
 import useMyAPI from 'core/api/hooks/useMyAPI';
+import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
-import { useAppUser } from 'core/template/components/app/hooks';
 import PageFullWidth from 'core/template/components/pages/PageFullWidth';
 import type { ServiceStats as ServiceStatsData } from 'models/api/service';
-import type { CustomUser } from 'models/api/user';
 import type { Service as ServiceData } from 'models/base/service';
 import type { Dispatch, SetStateAction } from 'react';
 import { memo, useEffect, useState } from 'react';
@@ -209,7 +208,7 @@ export const AdminServiceReviewPage = memo(() => {
   const [stats2, setStats2] = useState<ServiceStats>(null);
 
   const { apiCall } = useMyAPI();
-  const { user: currentUser } = useAppUser<CustomUser>();
+  const { user: currentUser } = useALContext();
 
   const handleServiceChange = event => {
     setVersion1('');

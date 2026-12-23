@@ -17,8 +17,6 @@ import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
 import PageFullSize from 'core/template/branding/AppPageCenter';
-import { useAppUser } from 'core/template/components/app/hooks';
-import type { CustomUser } from 'models/api/user';
 import type { Retrohunt, RetrohuntIndex } from 'models/base/retrohunt';
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -45,9 +43,7 @@ export const RetrohuntCreatePage = memo(
     const theme = useTheme();
     const { apiCall } = useMyAPI();
     const { showSuccessMessage, showErrorMessage } = useMySnackbar();
-
-    const { c12nDef, configuration } = useALContext();
-    const { user: currentUser } = useAppUser<CustomUser>();
+    const { c12nDef, configuration, user: currentUser } = useALContext();
 
     const DEFAULT_RETROHUNT = useMemo<RetrohuntData>(
       () => ({

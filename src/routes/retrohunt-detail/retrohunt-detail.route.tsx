@@ -21,9 +21,8 @@ import useMyAPI from 'core/api/hooks/useMyAPI';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
 import PageFullSize from 'core/template/branding/AppPageCenter';
-import { useAppUser } from 'core/template/components/app/hooks';
 import type { SearchResult } from 'models/api/search';
-import type { CustomUser, IndexDefinition } from 'models/api/user';
+import type { IndexDefinition } from 'models/api/user';
 import type { FileIndexed } from 'models/base/file';
 import type { Retrohunt, RetrohuntProgress } from 'models/base/retrohunt';
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -104,9 +103,8 @@ export const RetrohuntDetailPage = memo(
     const navigate = useNavigate();
     const { apiCall } = useMyAPI();
     const { indexes } = useALContext();
-    const { c12nDef, configuration } = useALContext();
+    const { c12nDef, configuration, user: currentUser } = useALContext();
     const { key: paramKey } = useParams<Params>();
-    const { user: currentUser } = useAppUser<CustomUser>();
 
     const [retrohunt, setRetrohunt] = useState<Retrohunt>(null);
     const [hitResults, setHitResults] = useState<SearchResult<FileIndexed>>(null);

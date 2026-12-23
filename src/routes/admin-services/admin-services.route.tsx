@@ -23,11 +23,9 @@ import { invalidateAPIQuery } from 'core/api/utils/invalidateApiQuery';
 import useALContext from 'core/config/useALContext';
 import { createAppRoute } from 'core/router';
 import useMySnackbar from 'core/snackbar/snackbar.hooks';
-import { useAppUser } from 'core/template/components/app/hooks';
 import PageFullWidth from 'core/template/components/pages/PageFullWidth';
 import type { JSONFeedItem } from 'layout/notifications/notifications.hooks';
 import { useNotificationFeed } from 'layout/notifications/notifications.hooks';
-import type { CustomUser } from 'models/api/user';
 import type { ServiceIndexed, ServiceUpdateData, ServiceUpdates } from 'models/base/service';
 import type { ChangeEvent } from 'react';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -48,7 +46,7 @@ export const AdminServicesPage = memo(() => {
   const { configuration } = useALContext();
   const { fetchJSONNotifications } = useNotificationFeed();
   const { apiCall } = useMyAPI();
-  const { user: currentUser } = useAppUser<CustomUser>();
+  const { user: currentUser } = useALContext();
   const { showSuccessMessage, showInfoMessage, showErrorMessage } = useMySnackbar();
 
   const [serviceResults, setServiceResults] = useState<ServiceIndexed[]>(null);
